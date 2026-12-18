@@ -1,0 +1,26 @@
+---
+title: "Eggy CLI Reference"
+description: "Complete command reference for @eggysh/cli (create, clone, init, task, push, release, production, hotfix, vercel, coolify)."
+slug: "/guides/cli"
+order: 3
+---
+
+# Eggy CLI Reference (`@eggysh/cli`)
+
+`@eggysh/cli` is a zero-runtime-dependency Node 24 CLI (`eggy`).
+
+```sh
+npx @eggysh/cli task feat "add passkey login" --desc "Implement WebAuthn passkeys"
+npx @eggysh/cli push
+npx @eggysh/cli release --stage
+npx @eggysh/cli production
+```
+
+## Key Commands
+
+- `eggy create` — Provision a governed GitHub repository, baseline `v0.0.1`, and cloud deployment.
+- `eggy task [type]` — Open a governed Issue + linked branch (`--hotfix` cuts from `hotfix/v*`, `--release` targets active `release/v*`).
+- `eggy push` — Validate verifiers, sync cascade-replayed `Verified` commits cleanly, wait for CI & CodeRabbit, and squash-merge.
+- `eggy release` & `eggy production` — Cut `release/v*` Staging UAT PRs and publish signed annotated tags + production deployments.
+
+Learn how CI automation works in [Eggy GitOps Marketplace Action (`@eggysh/gitops`)](/guides/gitops).

@@ -1,0 +1,41 @@
+{
+  "name": "@eggysh/docs",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Official public documentation for Eggy (docs.eggy.sh) — guides, CLI reference, GitHub Marketplace Action setup, Zero-PAT OIDC architecture, and 3-Tier Zero-Sync-Commit GitFlow handbook.",
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Eggy",
+    "url": "https://github.com/eggysh"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/eggysh/docs.git"
+  },
+  "homepage": "https://docs.eggy.sh",
+  "bugs": {
+    "url": "https://github.com/eggysh/docs/issues"
+  },
+  "keywords": [
+    "eggy",
+    "eggysh",
+    "documentation",
+    "gitops",
+    "gitflow",
+    "oidc",
+    "cli",
+    "github-action"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "node src/build-docs.mjs",
+    "check": "node --check src/build-docs.mjs test/docs.test.mjs scripts/verify-production-readiness.mjs",
+    "check:production": "node scripts/verify-production-readiness.mjs",
+    "test": "node --test test/docs.test.mjs",
+    "verify": "pnpm check:production && pnpm check && pnpm build && pnpm test"
+  },
+  "packageManager": "pnpm@12.26.0"
+}

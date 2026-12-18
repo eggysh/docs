@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - run: pnpm run verify
+
+  release:
+    needs: [verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.gitops.outputs.version }}
+      tag: ${{ steps.gitops.outputs.tag }}
+    steps:
+      - id: gitops
+        uses: eggysh/gitops@20376e75230351b5d96cf31ce7e874d1eb91cc02 # v0.0.1
+        with:
+          mode: release
+          use-oidc: "false"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
