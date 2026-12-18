@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import {
+  buildDocumentationSite,
+  escapeHtml,
+  loadAndValidateDocs,
+  parseFrontmatterDocument,
+} from '../src/build-docs.mjs'
+
+test('@eggysh/docs validates frontmatter, internal cross-links, XSS escaping, and static search manifest', () => {
+  assert.equal(escapeHtml('<script>alert("xss")</script>'), '&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;')
+
+  assert.throws(
+    () => parseFrontmatterDocument('# Missing frontmatter', 'bad.md'),
+    /missing YAML frontmatter/
+  )
+
+  const pages = loadAndValidateDocs()
+  assert.ok(pages.length >= 7)
+  assert.equal(pages[0]?.slug, '/')
+
+  const outDir = mkdtempSync(join(tmpdir(), 'eggy-docs-dist-'))
+  try {
+    const manifest = buildDocumentationSite({ distDir: outDir })
+    assert.equal(manifest.package, '@eggysh/docs')
+    assert.equal(manifest.version, '0.0.1')
+    assert.equal(manifest.release_version, 'v0.0.1')
+    assert.equal(manifest.pageCount, pages.length)
+    assert.equal(existsSync(join(outDir, 'index.html')), true)
+    assert.equal(existsSync(join(outDir, 'version.json')), true)
+    assert.equal(existsSync(join(outDir, 'health.json')), true)
+    assert.equal(existsSync(join(outDir, 'guides/quickstart.html')), true)
+    assert.equal(existsSync(join(outDir, 'guides/gitflow.html')), true)
+    assert.equal(existsSync(join(outDir, 'guides/gitops.html')), true)
+    const quickstartHtml = readFileSync(join(outDir, 'guides/quickstart.html'), 'utf8')
+    assert.match(quickstartHtml, /npx @eggysh\/cli create/)
+    assert.match(quickstartHtml, /v0\.0\.1/)
+  } finally {
+    rmSync(outDir, { recursive: true, force: true })
+  }
+})
