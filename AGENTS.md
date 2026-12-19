@@ -3,6 +3,7 @@
 Instructions for AI coding agents working in **@eggysh/docs** (the official open-source documentation repository for `docs.eggy.sh`).
 
 Mandatory specifications referenced by this repository:
+- `eggy/GITFLOW_STRICT.md`
 - `eggy/PRODUCTION_READINESS.md`
 - `eggy/AI_AUTOPILOT.md`
 
@@ -17,4 +18,4 @@ Mandatory specifications referenced by this repository:
 
 1. **Zero broken links or unescaped HTML.** Every Markdown document in `content/` must include valid frontmatter and pass `pnpm verify`.
 2. **Never expose private SaaS secrets or internal credentials.** Keep all examples using safe placeholders (`<40-char-sha>`, `eggy_cli_...`, `https://api.eggy.sh`).
-3. **Follow GitOps discipline.** Do not commit, tag, or push unless explicitly requested by the user.
+3. **Strict Eggy GitFlow & post-task auto-commit (`eggy/GITFLOW_STRICT.md`).** Never commit directly on protected branches (`main`, `dev`, `release/*`, `hotfix/*`) and never push, tag, release, or deploy unless explicitly requested by the user. Whenever a task on an active work branch (`<type>/<slug>`) passes 100% of checks (`pnpm verify`), always sync from `origin/dev` first, resolve any conflicts semantically, fast re-check uncommitted files (`eggy commit --check`) until 100% pass, and auto-commit locally via `eggy commit` (without pushing).
