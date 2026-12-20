@@ -23,7 +23,7 @@ npx @eggysh/cli deps status
 npx @eggysh/cli deps init-pool
 ```
 
-- Provisions the permanent `chore: dependabot` tracking Issue (labeled `dependencies`, `do-not-close`, `priority: low`), links `chore/dependabot` 1:1 from `dev`, and ensures `Eggy dependabot Pool Protection` is active.
+- Provisions the `chore: dependabot` tracking Issue (labeled `dependencies`, `do-not-close`, with native GitHub Issue Field `Priority: Low`), links `chore/dependabot` 1:1 from `dev`, and ensures `Eggy dependabot Pool Protection` is active.
 
 ## Rebase
 
@@ -42,5 +42,5 @@ npx @eggysh/cli deps promote --all
 ```
 
 - Opens or reuses a `chore: dependabot` PR from `chore/dependabot` into `dev`, waits for required CI + CodeRabbit checks, and performs a GitHub-signed Squash & Merge into `dev`.
-- After promotion, `chore/dependabot` is safely reset or recreated from `dev` with zero extra sync commits.
+- After promotion, the old `chore: dependabot` Issue is automatically closed and `chore/dependabot` is automatically deleted, then Eggy creates a fresh `chore: dependabot` Issue and linked `chore/dependabot` branch from `dev` for the next cycle.
 - Also available via alias [`eggy dependabot promote`](/cli/dependabot#promote).
