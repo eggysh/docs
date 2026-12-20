@@ -8,6 +8,7 @@ import {
   escapeHtml,
   loadAndValidateDocs,
   parseFrontmatterDocument,
+  renderSafeMarkdownHtml,
 } from '../src/build-docs.mjs'
 
 test('@eggysh/docs validates frontmatter, internal cross-links, XSS escaping, and static search manifest', () => {
@@ -44,6 +45,12 @@ test('@eggysh/docs validates frontmatter, internal cross-links, XSS escaping, an
     const quickstartHtml = readFileSync(join(outDir, 'guides/quickstart.html'), 'utf8')
     assert.match(quickstartHtml, /npx @eggysh\/cli create/)
     assert.match(quickstartHtml, /v0\.0\.1/)
+
+    const renderedFence = renderSafeMarkdownHtml('```text\n```sh\necho hi\n```')
+    assert.equal(
+      renderedFence,
+      '<pre><code class="language-text">```sh\necho hi</code></pre>'
+    )
   } finally {
     rmSync(outDir, { recursive: true, force: true })
   }
