@@ -170,23 +170,24 @@ export function renderSafeMarkdownHtml(markdown) {
   }
 
   for (const line of lines) {
-    const fence = /^```([A-Za-z0-9_-]*)\s*$/.exec(line)
-    if (fence) {
-      closeList()
-      if (!inCodeBlock) {
+    if (!inCodeBlock) {
+      const openFence = /^```([A-Za-z0-9_-]*)\s*$/.exec(line)
+      if (openFence) {
+        closeList()
         inCodeBlock = true
-        codeLang = fence[1] || ''
+        codeLang = openFence[1] || ''
         codeLines = []
-      } else {
+        continue
+      }
+    } else {
+      if (/^```\s*$/.test(line)) {
         const langAttr = codeLang ? ` class="language-${escapeHtml(codeLang)}"` : ''
         html.push(`<pre><code${langAttr}>${escapeHtml(codeLines.join('\n'))}</code></pre>`)
         inCodeBlock = false
         codeLang = ''
         codeLines = []
+        continue
       }
-      continue
-    }
-    if (inCodeBlock) {
       codeLines.push(line)
       continue
     }
