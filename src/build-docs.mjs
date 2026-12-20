@@ -102,6 +102,133 @@ export function loadAndValidateDocs(contentDir = CONTENT_DIR) {
   return pages
 }
 
+function slugifyHeading(text) {
+  return String(text ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[`*_~]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+}
+
+function isSafeLinkHref(rawHref) {
+  const href = String(rawHref ?? '').trim()
+  return (
+    href.startsWith('/') ||
+    href.startsWith('#') ||
+    href.startsWith('https://') ||
+    href.startsWith('http://')
+  )
+}
+
+function renderInlineMarkdown(rawLine) {
+  const tokenRe = /(`[^`]+`|\[[^\]]+\]\([^)]+\))/g
+  let out = ''
+  let lastIndex = 0
+  let match
+  while ((match = tokenRe.exec(rawLine)) !== null) {
+    if (match.index > lastIndex) {
+      out += escapeHtml(rawLine.slice(lastIndex, match.index))
+    }
+    const token = match[0]
+    if (token.startsWith('`') && token.endsWith('`')) {
+      out += `<code>${escapeHtml(token.slice(1, -1))}</code>`
+    } else {
+      const linkMatch = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token)
+      if (linkMatch && isSafeLinkHref(linkMatch[2])) {
+        const labelHtml = linkMatch[1].startsWith('`') && linkMatch[1].endsWith('`')
+          ? `<code>${escapeHtml(linkMatch[1].slice(1, -1))}</code>`
+          : escapeHtml(linkMatch[1])
+        out += `<a href="${escapeHtml(linkMatch[2].trim())}">${labelHtml}</a>`
+      } else {
+        out += escapeHtml(token)
+      }
+    }
+    lastIndex = match.index + token.length
+  }
+  if (lastIndex < rawLine.length) {
+    out += escapeHtml(rawLine.slice(lastIndex))
+  }
+  return out
+}
+
+export function renderSafeMarkdownHtml(markdown) {
+  const lines = String(markdown ?? '').split(/\r?\n/)
+  const html = []
+  let inCodeBlock = false
+  let codeLang = ''
+  let codeLines = []
+  let inList = false
+
+  const closeList = () => {
+    if (inList) {
+      html.push('</ul>')
+      inList = false
+    }
+  }
+
+  for (const line of lines) {
+    const fence = /^```([A-Za-z0-9_-]*)\s*$/.exec(line)
+    if (fence) {
+      closeList()
+      if (!inCodeBlock) {
+        inCodeBlock = true
+        codeLang = fence[1] || ''
+        codeLines = []
+      } else {
+        const langAttr = codeLang ? ` class="language-${escapeHtml(codeLang)}"` : ''
+        html.push(`<pre><code${langAttr}>${escapeHtml(codeLines.join('\n'))}</code></pre>`)
+        inCodeBlock = false
+        codeLang = ''
+        codeLines = []
+      }
+      continue
+    }
+    if (inCodeBlock) {
+      codeLines.push(line)
+      continue
+    }
+
+    const trimmed = line.trim()
+    if (!trimmed) {
+      closeList()
+      continue
+    }
+
+    const heading = /^(#{1,6})\s+(.+)$/.exec(trimmed)
+    if (heading) {
+      closeList()
+      const level = heading[1].length
+      const id = slugifyHeading(heading[2])
+      const idAttr = id ? ` id="${escapeHtml(id)}"` : ''
+      html.push(`<h${level}${idAttr}>${renderInlineMarkdown(heading[2])}</h${level}>`)
+      continue
+    }
+
+    const listItem = /^[-*]\s+(.+)$/.exec(trimmed)
+    if (listItem) {
+      if (!inList) {
+        html.push('<ul>')
+        inList = true
+      }
+      html.push(`<li>${renderInlineMarkdown(listItem[1])}</li>`)
+      continue
+    }
+
+    closeList()
+    html.push(`<p>${renderInlineMarkdown(trimmed)}</p>`)
+  }
+
+  closeList()
+  if (inCodeBlock) {
+    const langAttr = codeLang ? ` class="language-${escapeHtml(codeLang)}"` : ''
+    html.push(`<pre><code${langAttr}>${escapeHtml(codeLines.join('\n'))}</code></pre>`)
+  }
+  return html.join('\n')
+}
+
 function renderStaticHtmlPage(page, allPages, releaseVersion) {
   const navItems = allPages
     .map(
@@ -126,7 +253,7 @@ function renderStaticHtmlPage(page, allPages, releaseVersion) {
     <main>
       <h1>${escapeHtml(page.title)}</h1>
       <p>${escapeHtml(page.description)}</p>
-      <pre>${escapeHtml(page.body)}</pre>
+      <article>${renderSafeMarkdownHtml(page.body)}</article>
     </main>
   </body>
 </html>

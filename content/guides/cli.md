@@ -25,7 +25,7 @@ npx @eggysh/cli production
 - `eggy task [type]` — Open a governed Issue + linked branch (`--hotfix` cuts from `hotfix/v*`, `--release` targets active `release/v*`).
 - `eggy commit` — Sync latest remote/local base branch, run fast uncommitted checks (`--check`), stage all/tracked/specific files (`--staged`, `-u/--tracked`, `-f/--file`, `-C/--cwd <dir>`), guard NUL-delimited staged paths & content against secrets/BiDi/symlinks/gitlinks, and commit locally with Eggy convention + diff description without pushing (automatically executed by AI coding agents at the end of every completed prompt that modifies files: `1 prompt = 1 local commit`).
 - `eggy push` — Run `eggy commit` (with full `-C`, `-m`, `-d`, `-s`, `-b`, `-u`, `-f`, `--check`, `--ai` flag parity), push, keep `1 Issue = 1 Branch = 1 PR` synchronized, wait for CI & CodeRabbit with live heartbeats, and squash-merge.
-- `eggy deps` (alias `eggy dependabot`) — Inspect (`status`), provision (`init-pool`), rebase (`rebase`), and promote (`promote --pool` / `--all`) Dependabot updates from `chore/dependabot` or Virtual Draft Pool into `dev` via GitHub-signed squash merge.
+- [`eggy deps`](/cli/deps#promote) (alias [`eggy dependabot`](/cli/dependabot#promote)) — Inspect (`status`), provision (`init-pool`), rebase (`rebase`), and promote (`promote --pool` / `--all`) Dependabot updates from `chore/dependabot` or Virtual Draft Pool into `dev` via GitHub-signed squash merge.
 - `eggy release` & `eggy production` — Cut `release/v*` Staging UAT PRs and publish signed annotated tags + production deployments.
 
 Learn how CI automation works in [Eggy GitOps Marketplace Action (`@eggysh/gitops`)](/guides/gitops).
