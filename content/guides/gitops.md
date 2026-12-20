@@ -23,4 +23,9 @@ steps:
 
 `@eggysh/gitops` reads `.github/eggy.json` automatically unless explicit workflow inputs override a branch rule, and revokes any OIDC-minted installation token in its `post` step (`always()`).
 
+## Dependabot Pool & 5-Environment GitHub App Matrix
+
+- **Dependabot Governance Modes (`dependabotMode`)**: Defaults to `'branch-pool'` (`chore/dependabot`) in Eggy App mode and `'draft-pool'` (`dev`) in standalone Actions mode (`'auto-merge'` also supported). Dependabot Security PRs targeting `main` are automatically retargeted onto the active pool target branch, minor/patch PRs are CI-gated before pooling, and major bumps stay parked as Drafts.
+- **5-Environment GitHub App Isolation**: Hosted SaaS deployments isolate each GitFlow stage with dedicated GitHub Apps (`eggysh` for Production/`main`, `eggysh-hot` for Hotfix/`hotfix/v*`, `eggysh-stg` for Release Staging/`release/v*`, `eggysh-dev` for Development/`dev` & `chore/dependabot`, and `eggysh-local` for Local Development), using `EGGY_WEBHOOK_STAGE_SCOPE=auto` and multi-app `bypass_actors` on `dev`, `release`, and `chore/dependabot` rulesets (keeping `main` and tags strictly at `0` bypasses).
+
 Read [Zero-PAT OIDC Security Architecture](/guides/security-oidc) for token-broker verification details.
