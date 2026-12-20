@@ -22,4 +22,13 @@ Eggy eliminates synthetic `Merge branch 'main' into dev` pollution after every r
 2. **Tier 2 (Linear Verified Tree Replay)**: When `dev` already has new `feat/*` commits while a `release/v*` or `hotfix/v*` lands on `main`, Eggy replays those unique `dev` commits linearly onto `main`'s new SHA via GitHub's Git Data API (preserving `Verified` commit signatures) and cascade-replays open work PRs.
 3. **Tier 3 (Fail-Closed Conflict Alert)**: If a true line-level conflict occurs during back-sync, Eggy opens an automated conflict-resolution Draft PR rather than corrupting history.
 
+## Bot-Only Dependabot Pool (`chore/dependabot`)
+
+To keep `dev` completely clean of dependency noise while retaining GitHub-signed commits:
+
+- **Day-0 Pool Provisioning**: `eggy create` and `eggy init` (plus `eggy deps init-pool`) automatically create an open `chore: dependabot` tracking Issue, a 1:1 linked `chore/dependabot` branch from `dev`, and the 6th Ruleset (`Eggy dependabot Pool Protection`).
+- **Bot-Only Isolation & Auto-Retarget**: Only verified dependency bots (`dependabot[bot]`) may merge into `chore/dependabot`; human commits directly to `chore/dependabot` are blocked. Dependabot Security Updates targeting `main` are automatically retargeted onto `chore/dependabot` and rebased.
+- **CI-Gated Minor/Patch Pooling vs. Major Draft Parking**: Minor and patch bumps passing 100% of CI checks and 0 unresolved review threads auto-squash-merge into `chore/dependabot`. Major bumps (and `0.x` bumps) park as Draft PRs for explicit review, and `chore/dependabot -> dev` never auto-merges without human promotion (`eggy deps promote --pool`).
+- **Continuous Zero-Sync Alignment & Reset**: Every push to `dev` syncs `dev -> chore/dependabot` via the same 3-Tier Zero-Sync-Commit protocol, and merging `chore/dependabot -> dev` cleanly recreates or atomically resets `chore/dependabot` to the new `dev` SHA.
+
 See also [Eggy GitOps Marketplace Action (`@eggysh/gitops`)](/guides/gitops).
