@@ -44,3 +44,15 @@ npx @eggysh/cli deps promote --all
 - Opens or reuses a `chore: dependabot` PR from `chore/dependabot` into `dev`, waits for required CI + CodeRabbit checks, and performs a GitHub-signed Squash & Merge into `dev`.
 - After promotion, the old `chore: dependabot` Issue is automatically closed and `chore/dependabot` is automatically deleted, then Eggy creates a fresh `chore: dependabot` Issue and linked `chore/dependabot` branch from `dev` for the next cycle.
 - Also available via alias [`eggy dependabot promote`](/cli/dependabot#promote).
+
+## 3-Layer Smart Promotion & Cooldown
+
+- **Layer 1 — 7-Day Supply-Chain Cooldown (`cooldown.default-days: 7`)**: Scaffolded `.github/dependabot.yml` waits 7 days before opening non-security updates so malicious releases can be detected and yanked first.
+- **Layer 2 — Default Weekly Rolling PR (`dependabotPromote.mode: "rolling-pr"`)**: Every Wednesday at `09:00 UTC` (if `chore/dependabot` is ahead of `dev`), Eggy opens or refreshes a single idempotent Rolling PR (`chore: dependabot` -> `dev`), promotes it from Draft to Ready for Review once CI passes, and stops before merge so maintainers retain final approval. Security advisories (`CVE`/`GHSA`/`security`) fast-track immediately outside the Wednesday window with a `security` label.
+- **Layer 3 — Opt-In Guarded Auto-Merge (`dependabotPromote.mode: "auto-merge"`)**: Configure `"dependabotPromote": { "mode": "auto-merge", "schedule": "biweekly", "day": "wednesday" }` (or `"monthly"`, Mon–Thu only) in `.github/eggy.json` to enable automated squash-merge protected by 6 hard guardrails:
+  1. Kill-switch labels (`do-not-merge`, `pause-automerge`) immediately block auto-merge.
+  2. Strict allowlist of dependency manifests, lockfiles, and workflow YAML files.
+  3. Minor/patch-only enforcement (major bumps / `BREAKING CHANGE` stay held for human review).
+  4. Workflow 40-char SHA-pinning & `package.json` install-script (`preinstall`/`install`/`postinstall`/`prepare`/`prepublishOnly`) guard.
+  5. Pool soak window (`poolSoakHours: 24` default) before merging.
+  6. Dormancy guard (`dormancyDays: 90` default) & zero human-review bypass (`REVIEW_REQUIRED` enables native GitHub auto-merge and waits for human approval).

@@ -36,4 +36,5 @@ npx @eggysh/cli dependabot promote --all
 ```
 
 - Promotes pooled dependency updates from `chore/dependabot` (or parked Draft Pool PRs) into `dev` via a GitHub-signed Squash & Merge PR titled `chore: dependabot`.
-- See [`eggy deps promote`](/cli/deps#promote) for full promotion flags and workflow details.
+- Scheduled promotions default to a weekly Wednesday `rolling-pr` (with 7-day Dependabot cooldown and immediate Security Advisory fast-track), or opt-in `biweekly`/`monthly` `auto-merge` with 6 hard security guardrails.
+- See [`eggy deps promote`](/cli/deps#promote) for full promotion flags, scheduling options, and guardrail details.
