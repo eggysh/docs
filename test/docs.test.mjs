@@ -27,8 +27,9 @@ test('@eggysh/docs validates frontmatter, internal cross-links, XSS escaping, an
   try {
     const manifest = buildDocumentationSite({ distDir: outDir })
     assert.equal(manifest.package, '@eggysh/docs')
-    assert.equal(manifest.version, '0.0.1')
-    assert.equal(manifest.release_version, 'v0.0.1')
+    assert.match(manifest.version, /^\d+\.\d+\.\d+/)
+    assert.notEqual(manifest.version, '0.0.1', 'Docs build must resolve the latest Git release version (>= 0.1.0) automatically')
+    assert.equal(manifest.release_version, `v${manifest.version}`)
     assert.equal(manifest.pageCount, pages.length)
     assert.equal(existsSync(join(outDir, 'index.html')), true)
     assert.equal(existsSync(join(outDir, 'version.json')), true)
@@ -56,6 +57,30 @@ test('@eggysh/docs validates frontmatter, internal cross-links, XSS escaping, an
       longerCloser,
       '<pre><code class="language-sh">echo hi</code></pre>\n<h2 id="promote">Promote</h2>'
     )
+
+    const commitResolved = buildDocumentationSite({
+      distDir: outDir,
+      useGitHistory: false,
+      env: { APP_VERSION: 'v0.0.1', VERCEL_GIT_COMMIT_MESSAGE: 'release: v0.2.0 (#19)\n\nNotes' },
+    })
+    assert.equal(commitResolved.version, '0.2.0')
+    assert.equal(commitResolved.release_version, 'v0.2.0')
+
+    const branchResolved = buildDocumentationSite({
+      distDir: outDir,
+      useGitHistory: false,
+      env: { APP_VERSION: '0.0.1', VERCEL_GIT_COMMIT_REF: 'release/v0.3.0' },
+    })
+    assert.equal(branchResolved.version, '0.3.0')
+    assert.equal(branchResolved.release_version, 'v0.3.0')
+
+    const baselineResolved = buildDocumentationSite({
+      distDir: outDir,
+      useGitHistory: false,
+      env: {},
+    })
+    assert.equal(baselineResolved.version, '0.0.1')
+    assert.equal(baselineResolved.release_version, 'v0.0.1')
   } finally {
     rmSync(outDir, { recursive: true, force: true })
   }

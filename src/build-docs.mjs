@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -6,10 +7,84 @@ const ROOT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const CONTENT_DIR = join(ROOT_DIR, 'content')
 const DIST_DIR = join(ROOT_DIR, 'dist')
 
-function readDocsVersion() {
+const SEMVER_PART =
+  '(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)(?:-(?:alpha|beta|rc)\\.(?:0|[1-9]\\d*))?'
+const SEMVER_EXACT_RE = new RegExp(`^v?(${SEMVER_PART})$`, 'i')
+const STAGE_BRANCH_RE = new RegExp(`^(?:release|hotfix)\\/v?(${SEMVER_PART})$`, 'i')
+const RELEASE_SUBJECT_RE = new RegExp(`^release:\\s+v(${SEMVER_PART})(?:\\s*\\(#\\d+\\))?$`, 'i')
+
+function parseSemverTuple(raw) {
+  const m = /^v?(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)\.(\d+))?$/i.exec(String(raw ?? '').trim())
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] ? `${m[4]}.${m[5]}` : ''] : null
+}
+
+function compareSemver(a, b) {
+  const pa = parseSemverTuple(a)
+  const pb = parseSemverTuple(b)
+  if (!pa || !pb) return 0
+  if (pa[0] !== pb[0]) return pa[0] - pb[0]
+  if (pa[1] !== pb[1]) return pa[1] - pb[1]
+  if (pa[2] !== pb[2]) return pa[2] - pb[2]
+  if (!pa[3] && pb[3]) return 1
+  if (pa[3] && !pb[3]) return -1
+  return pa[3].localeCompare(pb[3])
+}
+
+export function readDocsVersion({ env = process.env, version, useGitHistory = true } = {}) {
+  const explicit = String(version ?? '').trim().replace(/^v/i, '')
+  if (explicit && SEMVER_EXACT_RE.test(explicit)) return explicit
+
+  for (const raw of [env.APP_VERSION, env.NEXT_PUBLIC_APP_VERSION]) {
+    const cleaned = String(raw ?? '').trim().replace(/^v/i, '')
+    if (cleaned && cleaned !== '0.0.1' && cleaned !== '0.0.0-development' && SEMVER_EXACT_RE.test(cleaned)) {
+      return cleaned
+    }
+  }
+
+  const branchRef = String(env.VERCEL_GIT_COMMIT_REF ?? env.GITHUB_REF_NAME ?? env.COOLIFY_BRANCH ?? '').trim()
+  const branchMatch = STAGE_BRANCH_RE.exec(branchRef)
+  if (branchMatch?.[1]) return branchMatch[1]
+
+  const msgSubject = String(env.VERCEL_GIT_COMMIT_MESSAGE ?? '').split(/\r?\n/, 1)[0]?.trim() || ''
+  const msgMatch = RELEASE_SUBJECT_RE.exec(msgSubject)
+  if (msgMatch?.[1]) return msgMatch[1]
+
+  if (useGitHistory) {
+    let best = ''
+    try {
+      const logOut = execFileSync('git', ['log', '-n', '200', '--format=%s'], {
+        cwd: ROOT_DIR,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+        timeout: 2500,
+      })
+      for (const line of logOut.split(/\r?\n/)) {
+        const m = line.trim().match(RELEASE_SUBJECT_RE)
+        if (m?.[1] && (!best || compareSemver(m[1], best) > 0)) best = m[1]
+      }
+    } catch {
+      // Ignore if .git is unavailable
+    }
+    try {
+      const tagOut = execFileSync('git', ['tag', '--merged', 'HEAD', '--list', 'v*'], {
+        cwd: ROOT_DIR,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+        timeout: 2500,
+      })
+      for (const line of tagOut.split(/\r?\n/)) {
+        const m = line.trim().match(SEMVER_EXACT_RE)
+        if (m?.[1] && (!best || compareSemver(m[1], best) > 0)) best = m[1]
+      }
+    } catch {
+      // Ignore if .git is unavailable
+    }
+    if (best) return best
+  }
+
   try {
     const pkg = JSON.parse(readFileSync(join(ROOT_DIR, 'package.json'), 'utf8'))
-    const clean = String(pkg.version || '0.0.1').trim().replace(/^v/, '')
+    const clean = String(pkg.version || '0.0.1').trim().replace(/^v/i, '')
     return clean || '0.0.1'
   } catch {
     return '0.0.1'
@@ -265,8 +340,14 @@ function renderStaticHtmlPage(page, allPages, releaseVersion) {
 `
 }
 
-export function buildDocumentationSite({ contentDir = CONTENT_DIR, distDir = DIST_DIR } = {}) {
-  const version = readDocsVersion()
+export function buildDocumentationSite({
+  contentDir = CONTENT_DIR,
+  distDir = DIST_DIR,
+  env = process.env,
+  version: explicitVersion,
+  useGitHistory = true,
+} = {}) {
+  const version = readDocsVersion({ env, version: explicitVersion, useGitHistory })
   const releaseVersion = `v${version}`
   const pages = loadAndValidateDocs(contentDir)
   rmSync(distDir, { recursive: true, force: true })
