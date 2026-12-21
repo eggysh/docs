@@ -15,7 +15,9 @@ const RELEASE_SUBJECT_RE = new RegExp(`^release:\\s+v(${SEMVER_PART})(?:\\s*\\(#
 
 function parseSemverTuple(raw) {
   const m = /^v?(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)\.(\d+))?$/i.exec(String(raw ?? '').trim())
-  return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] ? `${m[4]}.${m[5]}` : ''] : null
+  return m
+    ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] ? m[4].toLowerCase() : '', m[5] ? Number(m[5]) : -1]
+    : null
 }
 
 function compareSemver(a, b) {
@@ -27,7 +29,8 @@ function compareSemver(a, b) {
   if (pa[2] !== pb[2]) return pa[2] - pb[2]
   if (!pa[3] && pb[3]) return 1
   if (pa[3] && !pb[3]) return -1
-  return pa[3].localeCompare(pb[3])
+  if (pa[3] !== pb[3]) return pa[3].localeCompare(pb[3])
+  return pa[4] - pb[4]
 }
 
 export function readDocsVersion({ env = process.env, version, useGitHistory = true } = {}) {

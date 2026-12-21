@@ -16,7 +16,7 @@ permissions:
 
 steps:
   - id: gitops
-    uses: eggysh/gitops@2727f2d5e953117f4d840d04d33d27fb5a27f8bc # v0.1.0
+    uses: eggysh/gitops@d6aee6d0685a8ccdcab0341c18b7a8a81c4d5752 # v0.1.2
     with:
       use-oidc: "true"
 ```
