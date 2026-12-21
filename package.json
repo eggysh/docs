@@ -37,5 +37,5 @@
     "test": "node --test test/docs.test.mjs",
     "verify": "pnpm check:production && pnpm check && pnpm build && pnpm test"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.30.1"
 }

@@ -8,6 +8,7 @@ import {
   escapeHtml,
   loadAndValidateDocs,
   parseFrontmatterDocument,
+  renderSafeMarkdownHtml,
 } from '../src/build-docs.mjs'
 
 test('@eggysh/docs validates frontmatter, internal cross-links, XSS escaping, and static search manifest', () => {
@@ -35,9 +36,26 @@ test('@eggysh/docs validates frontmatter, internal cross-links, XSS escaping, an
     assert.equal(existsSync(join(outDir, 'guides/quickstart.html')), true)
     assert.equal(existsSync(join(outDir, 'guides/gitflow.html')), true)
     assert.equal(existsSync(join(outDir, 'guides/gitops.html')), true)
+    assert.equal(existsSync(join(outDir, 'cli/deps.html')), true)
+    assert.equal(existsSync(join(outDir, 'cli/dependabot.html')), true)
+    const depsHtml = readFileSync(join(outDir, 'cli/deps.html'), 'utf8')
+    const dependabotHtml = readFileSync(join(outDir, 'cli/dependabot.html'), 'utf8')
+    assert.match(depsHtml, /<h2 id="promote">Promote<\/h2>/)
+    assert.match(dependabotHtml, /<h2 id="promote">Promote<\/h2>/)
     const quickstartHtml = readFileSync(join(outDir, 'guides/quickstart.html'), 'utf8')
     assert.match(quickstartHtml, /npx @eggysh\/cli create/)
     assert.match(quickstartHtml, /v0\.0\.1/)
+
+    const renderedFence = renderSafeMarkdownHtml('```text\n```sh\necho hi\n```')
+    assert.equal(
+      renderedFence,
+      '<pre><code class="language-text">```sh\necho hi</code></pre>'
+    )
+    const longerCloser = renderSafeMarkdownHtml('```sh\necho hi\n````\n## Promote')
+    assert.equal(
+      longerCloser,
+      '<pre><code class="language-sh">echo hi</code></pre>\n<h2 id="promote">Promote</h2>'
+    )
   } finally {
     rmSync(outDir, { recursive: true, force: true })
   }
