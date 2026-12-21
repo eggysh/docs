@@ -1,6 +1,6 @@
 # GitHub & Production Readiness Specification (Non-Negotiable)
 
-This document defines the **immutable, zero-exception GitHub Supply-Chain, Repository Governance, Security, and Production Readiness specification** for **eggy-cli**. Every AI coding agent and human contributor **MUST** obey every rule in this specification and pass `node scripts/verify-production-readiness.mjs`.
+This document defines the **immutable, zero-exception GitHub Supply-Chain, Repository Governance, Security, and Production Readiness specification** for **@eggysh/docs** (`docs.eggy.sh`). Every AI coding agent and human contributor **MUST** obey every rule in this specification and pass `node scripts/verify-production-readiness.mjs`.
 
 ---
 
@@ -19,9 +19,11 @@ This document defines the **immutable, zero-exception GitHub Supply-Chain, Repos
 
 ---
 
-## 2. Production CLI Security & Reliability Invariants
+## 2. Production Static Documentation Security & Reliability Invariants (`@eggysh/docs`)
 
-1. **Zero Runtime Dependencies, Remote Transport Allowlist, & Subprocess Safety:**
-   - Keep `src/*.ts` strictly on Node 24 built-ins, never accept tokens via CLI flags (`ps`-visible), never write tokens into `.git/config`, enforce an explicit Git remote transport allowlist (`https://`, `ssh://`, SCP SSH, `file://`, and loopback-only `http://`, rejecting `ext::`, `<helper>::`, `git://`, `ftp://`, and embedded URL credentials), and execute `git`/`gh` subprocesses exclusively via `execFileSync` with fixed argument arrays (`shell: false`).
-2. **Hardened Outbound HTTP, Secret Hygiene, & Partial-Failure Recovery:**
-   - Enforce HTTPS on `GITHUB_API_URL` (HTTP allowed only for loopback in local tests), set `redirect: "error"`, apply `AbortSignal.timeout(...)` on every `fetch`, emit actionable partial-progress recovery guidance if a post-creation GitHub step fails, and never commit `.env*` secrets or `package-lock.json` / `yarn.lock`.
+1. **Zero-Dependency Static HTML Generator & Strict XSS Escaping:**
+   - Keep `src/build-docs.mjs` strictly on Node 24 built-ins with zero npm runtime dependencies, forbid `package-lock.json` and `yarn.lock`, escape all rendered HTML text/attributes (`escapeHtml`), and allow only safe link schemes (`/`, `#`, `https://`, `http://`).
+2. **Deterministic Frontmatter, Internal Link Integrity, & Secret Hygiene:**
+   - Validate every Markdown document under `content/` for required frontmatter (`title`, `description`, `slug`, numeric `order`), unique slugs, and zero broken internal links; never include real private credentials or tokens in documentation examples.
+3. **Governed 4-Stage Vercel Static Hosting (`docs.eggy.sh`):**
+   - Deploy exclusively via Eggy GitFlow (`main -> docs.eggy.sh`, `release/v* -> docs-stg.eggy.sh`, `hotfix/v* -> docs-hot.eggy.sh`, `dev -> docs-dev.eggy.sh`) using `vercel.json` (`buildCommand: "node src/build-docs.mjs"`, `outputDirectory: "dist"`).
