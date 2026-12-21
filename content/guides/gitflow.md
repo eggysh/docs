@@ -11,8 +11,9 @@ Eggy automates the full GitFlow lifecycle from task creation through signed prod
 
 ## Task, Branch, & Pull Request Lifecycle
 
-- **Task & Linked Branch**: Opening a Conventional Commit Issue (or running `eggy task <type> "<title>"`) automatically provisions a dedicated topic branch from `dev` (or from `hotfix/v*` / `release/v*` for targeted `fix` tasks).
-- **Pull Request Gate & Auto-Close**: Each Pull Request links to its corresponding open Issue with a matching Conventional Commit title, validates against the repository branch matrix without untrusted code checkout, squash-merges cleanly, and closes the linked Issue automatically.
+- **Strict 1:1 Issue ↔ Branch ↔ PR Identity (Remote-First)**: Opening a Conventional Commit Issue (or running `eggy task <type> "<title>"`) provisions the remote Issue and linked topic branch first, fetches `origin`, and checks out the work branch locally (`perf: fast github dashboard load` ⇄ `perf/fast-github-dashboard-load`). Individual commits inside the work branch may use distinct Conventional Commit messages (`eggy commit -m "..."`), while the Issue title, work branch slug, and Pull Request title remain locked 1:1.
+- **Default Auto-Stash & Auto-Apply**: If unexpected uncommitted local edits exist when running `eggy task`, Eggy stashes them automatically and re-applies them onto the newly checked-out remote work branch by default (use `--no-carry` to keep edits in `git stash list`).
+- **Pull Request Gate, Auto-Close, & Clean Local Workspace**: Each Pull Request links to its corresponding open Issue with a matching 1:1 Conventional Commit title and work branch slug, validates against the repository branch matrix without untrusted code checkout, squash-merges cleanly, closes the linked Issue, deletes the remote branch, and returns the local repository to `<devBranch>` (`dev`) while pruning ephemeral local `release/v*`, `hotfix/v*`, `chore/dependabot`, and merged task branches so **only `<mainBranch>` and `<devBranch>`** remain locally once all tasks are merged (preserving any unrelated local WIP branch that still has unpushed commits to prevent data loss).
 
 ## 3-Tier Zero-Sync-Commit Protocol
 
