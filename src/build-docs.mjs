@@ -44,7 +44,10 @@ export function readDocsVersion({ env = process.env, version, useGitHistory = tr
     }
   }
 
-  const branchRef = String(env.VERCEL_GIT_COMMIT_REF ?? env.GITHUB_REF_NAME ?? env.COOLIFY_BRANCH ?? '').trim()
+  const branchRef =
+    [env.VERCEL_GIT_COMMIT_REF, env.GITHUB_REF_NAME, env.COOLIFY_BRANCH]
+      .map((value) => String(value ?? '').trim())
+      .find(Boolean) || ''
   const branchMatch = STAGE_BRANCH_RE.exec(branchRef)
   if (branchMatch?.[1]) return branchMatch[1]
 
