@@ -1,6 +1,6 @@
 # Strict Eggy GitFlow & Deployment Discipline (Non-Negotiable, Zero-Exception)
 
-This specification defines the **immutable, zero-exception Eggy GitFlow, Branch Governance, Post-Task Local Auto-Commit, Release, and Deployment rule** for **@eggysh/docs**. Every AI coding agent and contributor **MUST** obey every rule below without exception.
+This specification defines the **immutable, zero-exception Eggy GitFlow, Branch Governance, Post-Task Local Auto-Commit, Release, and Deployment rule** for **@eggysh/docs** (`docs.eggy.sh`). Every AI coding agent and contributor **MUST** obey every rule below without exception.
 
 ---
 
@@ -18,7 +18,16 @@ This specification defines the **immutable, zero-exception Eggy GitFlow, Branch 
 
 ---
 
-## 2. Protected Branch, Hook, & Signature Integrity
+## 2. Governed 4-Stage Documentation Domains (`docs.eggy.sh`) & Zero Out-of-Band Deployments
+
+- **Development (`dev` -> `https://docs-dev.eggy.sh`):** Updated exclusively by governed Squash Merges from `<type>/<slug>` PRs or zero-diff back-sync from `main`.
+- **Release Staging (`release/v*` -> `https://docs-stg.eggy.sh`):** Cut exclusively from `dev` (`eggy release`), verified on `stg`, promoted into `main`, and automatically deleted upon merge.
+- **Hotfix Staging (`fix/<slug> -> hotfix/v*` -> `https://docs-hot.eggy.sh`):** Cut exclusively from `main` (`eggy hotfix`), verified on `hot`, promoted into `main`, and automatically deleted upon merge.
+- **Production (`main` -> `https://docs.eggy.sh`):** Updated exclusively by merging a verified `release/v*` or `hotfix/v*` PR into `main` via GitHub-Verified Merge Commit.
+
+---
+
+## 3. Protected Branch, Hook, & Signature Integrity
 
 1. **Never Commit Directly on Protected Branches:**
    - Direct local commits and local merges on `main`, `dev`, `release/*`, and `hotfix/*` are strictly forbidden.

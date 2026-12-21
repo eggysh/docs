@@ -1,4 +1,12 @@
 {
+  "projectType": "frontend",
+  "publishPackage": false,
+  "domains": {
+    "production": "docs.eggy.sh",
+    "staging": "docs-stg.eggy.sh",
+    "hotfix": "docs-hot.eggy.sh",
+    "development": "docs-dev.eggy.sh"
+  },
   "dependabotMode": "branch-pool",
   "dependabotPoolBranch": "chore/dependabot",
   "dependabotPromote": {
