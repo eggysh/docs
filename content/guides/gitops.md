@@ -7,7 +7,7 @@ order: 4
 
 # Eggy GitOps Marketplace Action (`@eggysh/gitops`)
 
-Pin `eggysh/gitops` (`name: "Eggy GitOps"`) to an immutable 40-character commit SHA in your caller workflows:
+Pin `eggysh/gitops` (`name: "Eggysh GitOps"`) to an immutable 40-character commit SHA in your caller workflows:
 
 ```yaml
 permissions:
@@ -16,7 +16,7 @@ permissions:
 
 steps:
   - id: gitops
-    uses: eggysh/gitops@0000000000000000000000000000000000000000
+    uses: eggysh/gitops@d6aee6d0685a8ccdcab0341c18b7a8a81c4d5752 # v0.1.2
     with:
       use-oidc: "true"
 ```
