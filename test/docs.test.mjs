@@ -8,6 +8,7 @@ import {
   escapeHtml,
   loadAndValidateDocs,
   parseFrontmatterDocument,
+  readDocsVersion,
   renderSafeMarkdownHtml,
 } from '../src/build-docs.mjs'
 
@@ -28,7 +29,20 @@ test('@eggysh/docs validates frontmatter, internal cross-links, XSS escaping, an
     const manifest = buildDocumentationSite({ distDir: outDir })
     assert.equal(manifest.package, '@eggysh/docs')
     assert.match(manifest.version, /^\d+\.\d+\.\d+/)
-    assert.notEqual(manifest.version, '0.0.1', 'Docs build must resolve the latest Git release version (>= 0.1.0) automatically')
+    assert.equal(
+      readDocsVersion({
+        env: { APP_VERSION: '0.0.1', VERCEL_GIT_COMMIT_REF: 'release/v0.1.1' },
+        useGitHistory: false,
+      }),
+      '0.1.1'
+    )
+    assert.equal(
+      readDocsVersion({
+        env: { VERCEL_GIT_COMMIT_MESSAGE: 'release: v0.1.0 (#18)\n\ndetails' },
+        useGitHistory: false,
+      }),
+      '0.1.0'
+    )
     assert.equal(manifest.release_version, `v${manifest.version}`)
     assert.equal(manifest.pageCount, pages.length)
     assert.equal(existsSync(join(outDir, 'index.html')), true)
