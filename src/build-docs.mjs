@@ -158,6 +158,7 @@ export function renderSafeMarkdownHtml(markdown) {
   const lines = String(markdown ?? '').split(/\r?\n/)
   const html = []
   let inCodeBlock = false
+  let codeFenceLen = 0
   let codeLang = ''
   let codeLines = []
   let inList = false
@@ -171,19 +172,22 @@ export function renderSafeMarkdownHtml(markdown) {
 
   for (const line of lines) {
     if (!inCodeBlock) {
-      const openFence = /^```([A-Za-z0-9_-]*)\s*$/.exec(line)
+      const openFence = /^(`{3,})([A-Za-z0-9_-]*)\s*$/.exec(line)
       if (openFence) {
         closeList()
         inCodeBlock = true
-        codeLang = openFence[1] || ''
+        codeFenceLen = openFence[1].length
+        codeLang = openFence[2] || ''
         codeLines = []
         continue
       }
     } else {
-      if (/^```\s*$/.test(line)) {
+      const closeFence = /^(`{3,})\s*$/.exec(line)
+      if (closeFence && closeFence[1].length >= codeFenceLen) {
         const langAttr = codeLang ? ` class="language-${escapeHtml(codeLang)}"` : ''
         html.push(`<pre><code${langAttr}>${escapeHtml(codeLines.join('\n'))}</code></pre>`)
         inCodeBlock = false
+        codeFenceLen = 0
         codeLang = ''
         codeLines = []
         continue

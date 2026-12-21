@@ -9,10 +9,12 @@ order: 8
 
 Manage grouped Dependabot updates in Eggy's bot-only pool (`chore/dependabot`) and Virtual Draft Pool without polluting `dev` with unsigned bot commits.
 
+> **Prerequisite:** Requires `@eggysh/cli` **v0.1.0+** (released in lockstep with `@eggysh/docs` `v0.1.0`; use `@eggysh/cli@^0.1.0` to ensure `npx` does not reuse a cached `0.0.1` install).
+
 ## Status
 
 ```sh
-npx @eggysh/cli deps status
+npx @eggysh/cli@^0.1.0 deps status
 ```
 
 - Lists open bot PRs targeting `chore/dependabot` or `dev`, together with ahead/behind commit counts against `dev`.
@@ -20,7 +22,7 @@ npx @eggysh/cli deps status
 ## Initialize Pool
 
 ```sh
-npx @eggysh/cli deps init-pool
+npx @eggysh/cli@^0.1.0 deps init-pool
 ```
 
 - Provisions the `chore: dependabot` tracking Issue (labeled `dependencies`, `do-not-close`, with native GitHub Issue Field `Priority: Low`), links `chore/dependabot` 1:1 from `dev`, and ensures `Eggy dependabot Pool Protection` is active.
@@ -28,7 +30,7 @@ npx @eggysh/cli deps init-pool
 ## Rebase
 
 ```sh
-npx @eggysh/cli deps rebase
+npx @eggysh/cli@^0.1.0 deps rebase
 ```
 
 - Triggers `@dependabot rebase` on open bot PRs and re-syncs stale pool branches.
@@ -36,9 +38,9 @@ npx @eggysh/cli deps rebase
 ## Promote
 
 ```sh
-npx @eggysh/cli deps promote
-npx @eggysh/cli deps promote --pool
-npx @eggysh/cli deps promote --all
+npx @eggysh/cli@^0.1.0 deps promote
+npx @eggysh/cli@^0.1.0 deps promote --pool
+npx @eggysh/cli@^0.1.0 deps promote --all
 ```
 
 - Opens or reuses a `chore: dependabot` PR from `chore/dependabot` into `dev`, waits for required CI + CodeRabbit checks, and performs a GitHub-signed Squash & Merge into `dev`.

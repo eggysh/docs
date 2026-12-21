@@ -51,6 +51,11 @@ test('@eggysh/docs validates frontmatter, internal cross-links, XSS escaping, an
       renderedFence,
       '<pre><code class="language-text">```sh\necho hi</code></pre>'
     )
+    const longerCloser = renderSafeMarkdownHtml('```sh\necho hi\n````\n## Promote')
+    assert.equal(
+      longerCloser,
+      '<pre><code class="language-sh">echo hi</code></pre>\n<h2 id="promote">Promote</h2>'
+    )
   } finally {
     rmSync(outDir, { recursive: true, force: true })
   }
