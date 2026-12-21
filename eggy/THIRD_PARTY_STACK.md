@@ -7,5 +7,5 @@
 | **Static Hosting & Edge CDN** | **Vercel** (`docs.eggy.sh`, `docs-stg.eggy.sh`, `docs-hot.eggy.sh`, `docs-dev.eggy.sh`) | Hobby Free Tier | `vercel.json` + `.github/eggy.json` |
 | **GitOps & Governance** | **Eggy (`https://eggy.sh`)** | Free for public & solo | `.github/eggy.json` + Signed Rulesets |
 | **AI Code Review** | **CodeRabbit (`coderabbitai`)** | Free Plan | `.coderabbit.yaml` (auto-reviews Ready PRs) |
-| **Test Coverage Gate** | **Codecov (`codecov`)** | Free Plan (OIDC tokenless) | `codecov.yml` + `.github/workflows/ci.yml` |
+| **Test Coverage Reporting** | **Codecov (`codecov`)** | Free Plan (OIDC tokenless, non-blocking) | `codecov.yml` + `.github/workflows/ci.yml` |
 | **Static Security (SAST)** | **GitHub CodeQL & Dependency Review** | Free for public repos | `.github/workflows/codeql.yml` & `.github/workflows/ci.yml` |
