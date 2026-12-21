@@ -9,30 +9,32 @@ order: 9
 
 `eggy dependabot` is the canonical alias for [`eggy deps`](/cli/deps).
 
+> **Prerequisite:** Requires `@eggysh/cli` **v0.1.0+** (released in lockstep with `@eggysh/docs` `v0.1.0`; use `@eggysh/cli@^0.1.0` to ensure `npx` does not reuse a cached `0.0.1` install).
+
 ## Status
 
 ```sh
-npx @eggysh/cli dependabot status
+npx @eggysh/cli@^0.1.0 dependabot status
 ```
 
 ## Initialize Pool
 
 ```sh
-npx @eggysh/cli dependabot init-pool
+npx @eggysh/cli@^0.1.0 dependabot init-pool
 ```
 
 ## Rebase
 
 ```sh
-npx @eggysh/cli dependabot rebase
+npx @eggysh/cli@^0.1.0 dependabot rebase
 ```
 
 ## Promote
 
 ```sh
-npx @eggysh/cli dependabot promote
-npx @eggysh/cli dependabot promote --pool
-npx @eggysh/cli dependabot promote --all
+npx @eggysh/cli@^0.1.0 dependabot promote
+npx @eggysh/cli@^0.1.0 dependabot promote --pool
+npx @eggysh/cli@^0.1.0 dependabot promote --all
 ```
 
 - Promotes pooled dependency updates from `chore/dependabot` (or parked Draft Pool PRs) into `dev` via a GitHub-signed Squash & Merge PR titled `chore: dependabot`.
