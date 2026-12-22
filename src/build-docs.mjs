@@ -437,7 +437,7 @@ function renderStaticHtmlPage(page, allPages, releaseVersion) {
   </head>
   <body>
     <header>
-      <strong>Eggy Docs</strong> <span>${escapeHtml(releaseVersion)}</span>
+      <a href="https://eggy.sh"><strong>Eggy Docs</strong></a> <span>${escapeHtml(releaseVersion)}</span>
     </header>
     <nav aria-label="Documentation Navigation"><ul>${navItems}</ul></nav>
     <main>
@@ -445,6 +445,14 @@ function renderStaticHtmlPage(page, allPages, releaseVersion) {
       <p>${escapeHtml(page.description)}</p>
       <article>${renderSafeMarkdownHtml(page.body)}</article>
     </main>
+    <footer>
+      <span>&copy; ${new Date().getFullYear()} Eggy Docs. All rights reserved.</span>
+      <nav aria-label="Legal and policy links">
+        <a href="/terms">Terms of Service</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="mailto:support@eggy.sh?subject=Eggy%20Docs%20Feedback">Feedback</a>
+      </nav>
+    </footer>
   </body>
 </html>
 `

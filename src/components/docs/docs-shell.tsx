@@ -76,6 +76,7 @@ import {
   EGGY_LOCAL_DOCS_URL,
   EGGY_STUDIO_STAGE_URLS,
   resolveRuntimeStageLabel,
+  resolveStudioLandingNavigationUrl,
   type RuntimeStageLabel,
 } from "@/lib/site-config"
 import type {
@@ -170,6 +171,31 @@ function DocsLeftSidebar({
     }
   }
 
+  function handleLandingBrandClick(
+    event: React.MouseEvent<HTMLAnchorElement>
+  ) {
+    handleNavClick()
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      typeof window === "undefined"
+    ) {
+      return
+    }
+    const navUrl = resolveStudioLandingNavigationUrl(
+      stageLabel,
+      window.location.hostname
+    )
+    if (navUrl !== studioOrigin) {
+      event.preventDefault()
+      window.location.assign(navUrl)
+    }
+  }
+
   return (
     <Sidebar variant="inset" collapsible="icon">
       <SidebarHeader className="gap-2">
@@ -177,9 +203,14 @@ function DocsLeftSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
-              tooltip="Eggy Documentation Home"
+              tooltip="Back to Landing Page"
               nativeButton={false}
-              render={<Link href="/" onClick={handleNavClick} />}
+              render={
+                <a
+                  href={studioOrigin}
+                  onClick={handleLandingBrandClick}
+                />
+              }
             >
               <EggyBrandMark size="sidebar" />
               <div className="grid flex-1 text-left text-sm leading-tight">
