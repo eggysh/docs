@@ -27,6 +27,7 @@ steps:
 
 - **Automated Verification, Cloud-Signed Tags, & SLSA Attestation:** On every `release: vX.Y.Z` merge to `main`, `.github/workflows/release.yml` validates `action.yml` Marketplace metadata, requests cloud-signed annotated SemVer (`vX.Y.Z`) and floating (`vX.Y`, `vX`) tags via `https://api.eggy.sh/api/tag-sign` (`@eggyshbot` Ed25519 `SSHSIG`, zero local user GPG), publishes the GitHub Release, attaches a SLSA-attested source archive (`actions/attest` + `SHA256SUMS.txt`), and writes a 1-click Marketplace version-picker link to `$GITHUB_STEP_SUMMARY`.
 - **GitHub Marketplace Catalog Version Picker Note:** Downstream workflows referencing floating tags (`v0`, `v0.1`) or commit SHAs update automatically on release. GitHub does not expose a REST/GraphQL API for the web UI *"Publish this Action to the GitHub Marketplace"* checkbox on `/releases/edit/<tag>`, so Eggy never uses unsafe credential-scraping browser scripts and instead prints the direct 1-click edit link in the release summary.
+- **Strict `release/*` & `hotfix/v*` `fix/*`-Only Matrix Enforcement:** In `issue` and `pr-validate` modes, `@eggysh/gitops` honors `eggy-task-base` on `release/v*` or `hotfix/v*` strictly for non-breaking `fix: <bug>` Issues/PRs only (`hotfix-allowed-prefixes` hard-clamped to `fix/`), routing every non-`fix` and breaking `!` Issue/PR automatically onto `dev-branch`.
 
 ## Dependabot Pool & 5-Environment GitHub App Matrix
 

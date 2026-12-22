@@ -28,4 +28,8 @@ npx @eggysh/cli production
 - [`eggy deps`](/cli/deps#promote) (alias [`eggy dependabot`](/cli/dependabot#promote)) — Inspect (`status`), provision (`init-pool`), rebase (`rebase`), and promote (`promote --pool` / `--all`) Dependabot updates from `chore/dependabot` or Virtual Draft Pool into `dev` via GitHub-signed squash merge.
 - `eggy release` & `eggy production` — Cut `release/v*` Staging UAT PRs and publish signed annotated tags + production deployments.
 
+## Strict Release/Hotfix Routing & Default Release Freeze
+
+- **Idempotent `eggy task` Provisioning, Strict `release/*` / `hotfix/v*` `fix/*`-Only Rule, & Default Release Freeze**: Never create branches manually with `git checkout -b` or `git switch -c`. Running `eggy task <type> "<title>"` idempotently creates (or reuses) the 1:1 GitHub Issue `<type>: <title>` immediately and creates-or-checks-out `<type>/<slug>` from `origin/dev` — even when executed while checked out on `release/*`, `hotfix/v*`, `main`, or `dev`. Ephemeral `release/*` and `hotfix/v*` lanes strictly accept non-breaking `fix/*` branches only (`eggy task fix "<bug>" --release` or `eggy hotfix "<bug>"`), newer `dev` commits are strictly excluded from active `release/v*` / `hotfix/v*` by default until `eggy production` + `main -> dev` sync complete (use `--resume` to advance a frozen Draft `release/v*`, or `[NOT RECOMMENDED]` `--sync-dev` on `release/v*` only — strictly forbidden on `hotfix/v*` — and `--cherry-pick <fix-sha>` on `release/v*` or `hotfix/v*` for non-breaking `fix` commits only), and merged topic branches are automatically pruned so idle local clones keep only standing `main` and `dev` branches.
+
 Learn how CI automation works in [Eggy GitOps Marketplace Action (`@eggysh/gitops`)](/guides/gitops).
