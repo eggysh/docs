@@ -1,0 +1,184 @@
+---
+title: "eggy task, commit, push, status & sync"
+description: "Complete CLI reference and all flags for daily governed delivery: eggy task, eggy commit, eggy push, eggy status, and eggy sync."
+slug: "/cli/delivery"
+order: 11
+---
+
+# Daily Governed Delivery Commands
+
+Complete flag-by-flag reference for day-to-day Eggy development: creating linked task branches (`eggy task`), running local remote-first synced & verified commits (`eggy commit`), shipping gated Draft PRs (`eggy push`), inspecting governance state (`eggy status`), and synchronizing clones (`eggy sync`).
+
+## `eggy task`
+
+**Aliases:** `branch`, `issue`
+
+```sh
+eggy task [<commit-convention>] ["<task-title>"] [--scope <scope-name>] [--desc <description|file|@file>] [options]
+```
+
+Supported conventions: `feat`, `fix` (default `dev`, or `--hotfix` / `--release`), `security`, `perf`, `refactor`, `docs`, `build`, `ci`, `chore`, `test`, `style`, `revert` (or custom `allowedTypes` in `.github/eggy.json`).
+
+### Automated 10-Step Task Bootstrap
+
+1. Fails closed if unresolved local Git conflicts exist.
+2. Auto-stashes any uncommitted local changes (`git stash push --include-untracked`).
+3. Checks out the target base branch (`dev`, `hotfix`, or active `release/v*`).
+4. Creates GitHub Issue `<type>[(<scope>)]: <task-title>` using `--desc` (inline or external file).
+5. Assigns the newly created Issue to its creator.
+6. Creates 1:1 linked remote branch `<type>/[<scope>/]<task-slug>` (or `<type>-breaking/...`) on GitHub.
+7. Runs `git fetch --all --prune` and `git pull --all --prune --ff-only`.
+8. Verifies local base branch matches `origin/<base>` and the new branch is fetched.
+9. Prunes stale local branches whose remote tracking branches were deleted.
+10. Checks out the new branch and re-applies stashed edits by default (unless `--no-carry`).
+
+### All `eggy task` Flags
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `-s, --scope <scope-name>` | — | Optional Conventional Commit scope (`a-z`, `0-9`, `-`; max 32 chars). |
+| `-b, --breaking` | `false` | Mark task as Conventional Commits 1.0.0 breaking change (`<type>!` & `<type>-breaking/...`). |
+| `--hotfix` | `false` | (`eggy task fix` only) Cut `fix/*` branch from `<hotfix-branch>` instead of `<dev-branch>`. |
+| `--release [vX.Y.Z]` | `false` | (`eggy task fix` only) Cut `fix/*` branch from active `release/v*` branch instead of `<dev-branch>`. |
+| `--release-branch <name>` | — | (`eggy task fix` only) Explicit `release/v<semver>` branch target. |
+| `--carry`, `--pop-stash` | `true` *(default)* | Automatically re-apply stashed local changes onto the newly checked-out branch (`--no-carry` keeps stash). |
+| `-d, --desc <text\|file\|@file>` | — | Issue description text or path to a Markdown/text file (alias: `--description`). |
+| `--desc-file <path>` | — | Explicitly read Issue description from a file path. |
+| `--repo <owner/repo>` | Auto-detected | Explicit GitHub repository override. |
+| `--dev-branch <name>` | From `.github/eggy.json` or `dev` | Integration branch override. |
+| `--dry-run` | `false` | Preview validated Issue title, linked branch name, and base target without calling APIs. |
+| `--timeout-ms <ms>` | `15000` | Per-request HTTP timeout in milliseconds. |
+| `-y, --yes` | `false` | Non-interactive parity flag. |
+| `--json` | `false` | Output structured JSON result. |
+| `-h, --help` | `false` | Show command help. |
+
+---
+
+## `eggy commit`
+
+**Aliases:** `ci-local`, `checkpoint`
+
+```sh
+eggy commit [options] ["<summary>" | <file>...]
+```
+
+Executes governed local staging, remote-first `origin/<base>` sync (falling back to local `<base>` offline), fast incremental verification (`--check`), NUL-delimited staged supply-chain scanning (secrets, `50 MiB` limit, symlink escapes, orphan nested `.git` gitlinks, Trojan Source BiDi characters, conflict markers), and Conventional Commit + diff-summary generation strictly **without pushing**.
+
+### All `eggy commit` Flags
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `-t, --title <summary>` | Auto-derived | Explicit Conventional Commit header or plain summary (auto-prefixed with branch type). |
+| `-m, --message <summary>` | — | Alias for `--title`. |
+| `-d, --desc <text>` | Auto-summarized | Explicit multi-line commit body description (alias: `--description`). |
+| `-s, --scope <scope-name>` | Inherited when relevant | Explicit Conventional Commit scope override. |
+| `--no-scope` | `false` | Omit Conventional Commit scope even when task branch has a scope. |
+| `-b, --breaking` | `false` | Mark commit as breaking change (`!` + `BREAKING CHANGE:` footer). |
+| `--ai` | `false` | Synthesize commit summary & description via configured AI provider (with secret redaction & multi-key failover). |
+| `--staged` | `false` | Commit only pre-staged Git index files instead of running `git add -A`. |
+| `-u, --tracked` | `false` | Stage & commit only modified/deleted tracked files (`git add -u`), leaving untracked files untouched. |
+| `-f, --file <path>` | *(repeatable)* | Stage & commit only the specified repository file/path. |
+| `--check` | `false` | Run incremental TypeScript, ESLint, & targeted unit tests on uncommitted files before committing. |
+| `--skip-verify` | `false` | Skip fast local governance & syntax verifier checks before committing. |
+| `--no-sync` | `false` | Skip fetching/merging latest base branch before committing. |
+| `--allow-empty` | `false` | Allow creating an empty checkpoint commit when no files changed. |
+| `--set-task-title` | `false` | Persist explicit `--title` as the branch's canonical PR/Squash task title (must match branch `<type>/`). |
+| `--base <name>` | Auto-detected | Target base branch override (`branch.<name>.eggyBase` or `dev`). |
+| `--hotfix` | `false` | Target the configured hotfix branch (requires a `fix/<slug>` work branch). |
+| `--dev-branch <name>` | From `.github/eggy.json` or `dev` | Integration branch override. |
+| `-C, --cwd <dir>` | Current directory | Run as if started in `<dir>`. |
+| `--repo <owner/repo>` | Auto-detected | Explicit GitHub repository override. |
+| `--dry-run` | `false` | Preview resolved commit title, description, scope decision, & files without committing. |
+| `-y, --yes` | `false` | Non-interactive parity flag. |
+| `--json` | `false` | Output structured JSON result. |
+| `-h, --help` | `false` | Show command help. |
+
+---
+
+## `eggy push`
+
+**Aliases:** `pr`, `ship`
+
+```sh
+eggy push [options]
+```
+
+Runs `eggy commit` first, pushes the branch to `origin`, synchronizes `1 Issue = 1 Branch = 1 PR`, opens/updates a **Draft PR**, gates CI & Codecov with live progress heartbeats, promotes to **Ready for Review**, gates **CodeRabbit** AI review (or hands off to Eggy Cloud via `--async`), squash-merges into `<dev-branch>`, deletes the remote branch, checks out `<dev-branch>`, fetches & prunes, and cleans stale local branches.
+
+### All `eggy push` Flags
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `-C, --cwd <dir>` | Current directory | Run as if started in `<dir>`. |
+| `--repo <owner/repo>` | Auto-detected | Explicit GitHub repository override. |
+| `--base <name>` | Auto-detected | Target base branch override (`dev`, `hotfix`, or `release/v*`). |
+| `--hotfix` | `false` | Target configured hotfix branch (requires `fix/<slug>`). |
+| `--dev-branch <name>` | From `.github/eggy.json` or `dev` | Integration branch override. |
+| `-t, --title <summary>` | — | Override Conventional Commit / Issue / PR / Squash title (alias: `-m, --message`). |
+| `-d, --desc <text>` | — | Explicit multi-line commit body description (alias: `--description`). |
+| `-s, --scope <scope-name>` | — | Explicit Conventional Commit scope override. |
+| `--no-scope` | `false` | Omit Conventional Commit scope. |
+| `-b, --breaking` | `false` | Mark commit/PR as a breaking change (`!`). |
+| `--ai` | `false` | Synthesize commit summary & description from scrubbed staged diff. |
+| `--staged` | `false` | Commit only pre-staged Git index files. |
+| `-u, --tracked` | `false` | Commit only modified/deleted tracked files (`git add -u`). |
+| `-f, --file <path>` | *(repeatable)* | Commit only the specified repository file/path. |
+| `--check` | `false` | Run incremental TypeScript, ESLint, & targeted unit tests before pushing. |
+| `--skip-verify` | `false` | Skip fast local governance verifier scripts before pushing. |
+| `--next <type/slug>` | — | Automatically check out a fresh local work branch after squash-merging. |
+| `--draft-only` | `false` | Commit, push, and open/update Draft PR without waiting for checks or merging. |
+| `--ready-only` | `false` | Gate CI/Codecov & CodeRabbit and mark Ready for Review without auto-merging (ideal for org human reviews). |
+| `--async` | `false` | Commit, push, open/update Draft PR, and return immediately while Eggy Cloud Auto-Merge completes in background. |
+| `--dry-run` | `false` | Validate branch governance, conflicts, and planned PR/Squash title without committing or calling APIs. |
+| `--[no-]create-issue` | `true` | Auto-create matching Issue when none exists. |
+| `--wait-timeout-ms <ms>` | `900000` | Max wait time per CI/review gate in milliseconds. |
+| `--poll-interval-ms <ms>` | `5000` | Polling interval in milliseconds. |
+| `--timeout-ms <ms>` | `15000` | Per-request HTTP timeout in milliseconds. |
+| `-y, --yes` | `false` | Non-interactive parity flag. |
+| `--json` | `false` | Output structured JSON result. |
+| `-h, --help` | `false` | Show command help. |
+
+---
+
+## `eggy status`
+
+**Aliases:** `st`, `info`
+
+```sh
+eggy status [options]
+```
+
+Displays active local branch, working-tree cleanliness, linked GitHub Issue (`#N`), ahead/behind commit counts vs `dev`, active `dev` merge-queue lock state, latest published release tag, and next calculated monotonic SemVer tag.
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `--repo <owner/repo>` | Auto-detected | Target GitHub repository override. |
+| `--dev-branch <name>` | `dev` | Integration branch to compare against. |
+| `--offline` | `false` | Inspect local Git & tag state only with zero network requests. |
+| `--timeout-ms <ms>` | `15000` | Per-request HTTP timeout in milliseconds. |
+| `--json` | `false` | Output structured JSON snapshot. |
+| `-h, --help` | `false` | Show command help. |
+
+---
+
+## `eggy sync`
+
+**Alias:** `pull`
+
+```sh
+eggy sync [options]
+```
+
+Fetches and prunes remote-tracking refs & tags across `origin`, prunes stale worktrees & unlocks clean secondary worktrees holding standing branches, fast-forwards local `main` and `dev`, prunes squash-merged (`git merge-tree`) and remote-deleted local branches plus stale remote merged/orphan branches (with `0` open PRs and `0` open linked Issues), self-heals disabled Eggy Rulesets, and safely carries uncommitted working-tree changes by default.
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `--dev-branch <name>` | `dev` | Integration branch to fast-forward & check out. |
+| `--carry` | `true` | Auto-stash and re-apply uncommitted changes. |
+| `--no-carry` | `false` | Keep uncommitted changes stashed without re-applying. |
+| `--clean` | `false` | Also prune never-pushed local branches with `0` unmerged changes (still preserving any branch with unmerged commits). |
+| `--prune-remote` | `true` (online) | Prune stale merged/orphan/already-released remote branches on `origin` that have `0` open PRs and `0` open linked Issues. |
+| `--no-prune-remote` | `false` | Skip remote garbage-branch pruning on `origin`. |
+| `--dry-run` | `false` | Preview local branch & stash plan without fetching or mutating refs. |
+| `--json` | `false` | Output structured JSON result. |
+| `-h, --help` | `false` | Show command help. |
