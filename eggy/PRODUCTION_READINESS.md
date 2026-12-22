@@ -19,11 +19,11 @@ This document defines the **immutable, zero-exception GitHub Supply-Chain, Repos
 
 ---
 
-## 2. Production Static Documentation Security & Reliability Invariants (`@eggysh/docs`)
+## 2. Production Documentation Security, Design System, & Reliability Invariants (`@eggysh/docs`)
 
-1. **Zero-Dependency Static HTML Generator & Strict XSS Escaping:**
-   - Keep `src/build-docs.mjs` strictly on Node 24 built-ins with zero npm runtime dependencies, forbid `package-lock.json` and `yarn.lock`, escape all rendered HTML text/attributes (`escapeHtml`), and allow only safe link schemes (`/`, `#`, `https://`, `http://`).
-2. **Deterministic Frontmatter, Internal Link Integrity, & Secret Hygiene:**
-   - Validate every Markdown document under `content/` for required frontmatter (`title`, `description`, `slug`, numeric `order`), unique slugs, and zero broken internal links; never include real private credentials or tokens in documentation examples.
-3. **Governed 4-Stage Vercel Static Hosting (`docs.eggy.sh`):**
-   - Deploy exclusively via Eggy GitFlow (`main -> docs.eggy.sh`, `release/v* -> docs-stg.eggy.sh`, `hotfix/v* -> docs-hot.eggy.sh`, `dev -> docs-dev.eggy.sh`) using `vercel.json` (`buildCommand: "node src/build-docs.mjs"`, `outputDirectory: "dist"`).
+1. **Strict `shadcn` (`b44FiwNyC`) Design System & Next.js 16 App Router Security:**
+   - Obey `eggy/DESIGN_SYSTEM.md` (`base-maia`, `@base-ui/react`, `neutral` + `pink`, `Outfit`, `lucide-react`, `rtl: false`, untouched `src/components/ui/*` primitives) and `eggy/NEXTJS_BEST_PRACTICES.md` (`reactStrictMode: true`, `poweredByHeader: false`, HSTS + CSP + `X-Frame-Options: DENY`, non-production `X-Robots-Tag: noindex`, Server Components first), forbid `package-lock.json` and `yarn.lock`, and pass `pnpm check:ui` + `pnpm check:nextjs`.
+2. **Deterministic Frontmatter, Internal Link Integrity, XSS Escaping, & Secret Hygiene:**
+   - Keep `src/build-docs.mjs` strictly on Node 24 built-ins for Markdown frontmatter validation (`title`, `description`, `slug`, numeric `order`), unique slug verification, zero broken internal links, safe link schemes (`/`, `#`, `https://`, `http://`), strict HTML escaping (`escapeHtml`), and public manifest generation (`search-manifest.json`, `version.json`, `health.json`); never include real private credentials or tokens in documentation examples.
+3. **Governed 4-Stage Vercel Hosting (`docs.eggy.sh`):**
+   - Deploy exclusively via Eggy GitFlow (`main -> docs.eggy.sh`, `release/v* -> docs-stg.eggy.sh`, `hotfix/v* -> docs-hot.eggy.sh`, `dev -> docs-dev.eggy.sh`) using `vercel.json` (`framework: "nextjs"`, `installCommand: "pnpm install --frozen-lockfile"`, `buildCommand: "pnpm run build"`).

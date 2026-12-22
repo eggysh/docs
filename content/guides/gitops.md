@@ -1,38 +1,111 @@
 ---
 title: "Eggy GitOps Marketplace Action"
-description: "Configure eggysh/gitops for zero-dependency Node 24 GitOps governance, cloud-signed Verified SemVer releases, and single-step OIDC token exchange."
+description: "Complete reference for eggysh/gitops — all 24 action inputs, 11 outputs, 7 execution modes, automated Marketplace releases, cloud-signed Verified SemVer tags, Dependabot pool automation, and 5-environment GitHub App isolation."
 slug: "/guides/gitops"
-order: 4
+order: 6
 ---
 
 # Eggy GitOps Marketplace Action (`@eggysh/gitops`)
 
-Pin `eggysh/gitops` (`name: "Eggysh GitOps"`, listed on [GitHub Marketplace](https://github.com/marketplace/actions/eggysh-gitops)) to an immutable 40-character commit SHA in your caller workflows:
+`@eggysh/gitops` (`eggysh/gitops`, `name: "Eggysh GitOps"`, listed on [GitHub Marketplace](https://github.com/marketplace/actions/eggysh-gitops)) is a zero-runtime-dependency Node 24 GitHub Action that enforces Eggy's 3-Tier Zero-Sync-Commit GitFlow, validates Pull Requests without checking out untrusted fork code, mints and auto-revokes Zero-PAT OIDC tokens, and publishes Cloud-Signed Verified SemVer releases.
+
+## Pinned Caller Workflow Example
+
+Always pin `eggysh/gitops` to an immutable 40-character commit SHA and declare least-privilege top-level `permissions:` and job `timeout-minutes:`:
 
 ```yaml
 permissions:
   contents: read
   id-token: write
 
-steps:
-  - id: gitops
-    uses: eggysh/gitops@d6aee6d0685a8ccdcab0341c18b7a8a81c4d5752 # v0.1.2
-    with:
-      use-oidc: "true"
+jobs:
+  gitops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - id: gitops
+        uses: eggysh/gitops@d6aee6d0685a8ccdcab0341c18b7a8a81c4d5752 # v0.1.2
+        with:
+          use-oidc: "true"
+          mode: "auto"
 ```
 
-`@eggysh/gitops` reads `.github/eggy.json` automatically unless explicit workflow inputs override a branch rule, and revokes any OIDC-minted installation token in its `post` step (`always()`).
+`@eggysh/gitops` automatically reads `.github/eggy.json` unless explicit workflow inputs override a branch rule, and its `post` hook (`action/post.mjs`, `post-if: always()`) automatically revokes any OIDC-minted installation token when the job completes or fails.
 
 ## Automated Marketplace Release Pipeline & Cloud Tag Signing
 
-- **Automated Verification, Cloud-Signed Tags, & SLSA Attestation:** On every `release: vX.Y.Z` merge to `main`, `.github/workflows/release.yml` validates `action.yml` Marketplace metadata, requests cloud-signed annotated SemVer (`vX.Y.Z`) and floating (`vX.Y`, `vX`) tags via `https://api.eggy.sh/api/tag-sign` (`@eggyshbot` Ed25519 `SSHSIG`, zero local user GPG), publishes the GitHub Release, attaches a SLSA-attested source archive (`actions/attest` + `SHA256SUMS.txt`), and writes a 1-click Marketplace version-picker link to `$GITHUB_STEP_SUMMARY`.
-- **GitHub Marketplace Catalog Version Picker Note:** Downstream workflows referencing floating tags (`v0`, `v0.1`) or commit SHAs update automatically on release. GitHub does not expose a REST/GraphQL API for the web UI *"Publish this Action to the GitHub Marketplace"* checkbox on `/releases/edit/<tag>`, so Eggy never uses unsafe credential-scraping browser scripts and instead prints the direct 1-click edit link in the release summary.
-- **Strict `release/*` & `hotfix/v*` `fix/*`-Only Matrix Enforcement:** In `issue` and `pr-validate` modes, `@eggysh/gitops` honors `eggy-task-base` on `release/v*` or `hotfix/v*` strictly for non-breaking `fix: <bug>` Issues/PRs only (`hotfix-allowed-prefixes` hard-clamped to `fix/`), routing every non-`fix` and breaking `!` Issue/PR automatically onto `dev-branch`.
-- **Tier-3 Zero-Sync-Commit Linear Promotion (`/sync-dev`):** When `main -> dev` back-sync encounters a true line-level conflict (`HTTP 409`), `@eggysh/gitops` provisions one idempotent `chore/sync-<main>-<tag>` Draft PR and `1:1` Issue, validates trusted Eggy/Actions bot sync PRs, and promotes resolved branches linearly onto `dev` via `/sync-dev` with zero synthetic `chore: sync` commits.
+- **Automated Verification, Cloud-Signed Tags, & SLSA Attestation**: On every `release: vX.Y.Z` merge to `main`, `.github/workflows/release.yml` validates `action.yml` Marketplace metadata, requests cloud-signed annotated SemVer (`vX.Y.Z`) and floating (`vX.Y`, `vX`) tags via `https://api.eggy.sh/api/tag-sign` (`@eggyshbot` Ed25519 `SSHSIG`, zero local user GPG), publishes the GitHub Release, attaches a SLSA-attested source archive (`actions/attest` + `SHA256SUMS.txt`), and writes a 1-click Marketplace version-picker link to `$GITHUB_STEP_SUMMARY`.
+- **GitHub Marketplace Catalog Version Picker Note**: Downstream workflows referencing floating tags (`v0`, `v0.1`) or commit SHAs update automatically on release. GitHub does not expose a REST/GraphQL API for the web UI *"Publish this Action to the GitHub Marketplace"* checkbox on `/releases/edit/<tag>`, so Eggy never uses unsafe credential-scraping browser scripts and instead prints the direct 1-click edit link in the release summary.
+
+## 7 Execution Modes (`mode` Input)
+
+| Mode | Trigger / Use Case | Behavior |
+| :--- | :--- | :--- |
+| **`auto`** *(default)* | Any GitHub event | Automatically inspects `GITHUB_EVENT_NAME` and routes to `issue`, `pr-validate`, `pr-merge`, `pr-close`, or `release`. |
+| **`token`** | Composite / downstream jobs | Exchanges GitHub Actions OIDC JWT at `broker-url` for a masked, single-repository installation token (`steps.gitops.outputs.token`) and revokes it in `post`. |
+| **`issue`** | `issues` (`opened` / `edited`) | Validates author association and Conventional Commit Issue title, then provisions the 1:1 linked topic branch from `dev-branch` (honoring `eggy-task-base` on `release/v*` or `hotfix/v*` strictly for non-breaking `fix: <bug>` Issues only; all non-`fix` and `fix!:` Issues automatically branch from `dev-branch`). |
+| **`pr-validate`** | `pull_request_target` / `pull_request` | Enforces the strict branch matrix (`main` <- `release/v*` or `hotfix/v*` Merge Commit only; `release/v*` & `hotfix/v*` <- non-breaking `fix/*` Squash only; `dev` <- `<type>/*` or `<type>-breaking/*` Squash only), 1:1 Issue linkage, and trusted bot rules without checking out untrusted code. |
+| **`pr-merge`** | `/release`, `/production`, or `/sync-dev` comment trigger | Verifies `required-checks`, merges via the ruleset-required merge method, updates tags, and executes 3-Tier Zero-Sync-Commit back-sync (including Tier-3 linear promotion of `chore/sync-<main>-*` with zero synthetic `chore: sync` commits). |
+| **`pr-close`** | `pull_request` (`closed`) | Cleans up merged remote branches, closes linked Issues, and updates pool status. |
+| **`release`** | `push` to `main` / release merge | Calculates/validates `release: v<version>`, publishes Cloud-Signed Annotated Tag + GitHub Release with auto-generated notes, updates floating `vX` / `vX.Y` tags, and triggers 3-Tier `main -> dev` sync. |
+
+## Complete Action Inputs Reference (All 24 Inputs)
+
+| Input | Default | Description |
+| :--- | :--- | :--- |
+| **`mode`** | `"auto"` | Execution mode: `auto`, `token`, `issue`, `pr-validate`, `pr-merge`, `pr-close`, or `release`. |
+| **`use-oidc`** | `"auto"` | Mint a short-lived single-repo Verified GitHub App token via OIDC Broker (`auto`, `true`, or `false`). |
+| **`broker-url`** | `"https://api.eggy.sh"` | Origin of the Eggy OIDC Token Broker (HTTPS, origin-only with no path/query/fragment). |
+| **`audience`** | `""` *(broker origin)* | OIDC audience requested from GitHub; must equal the broker's `OIDC_AUDIENCE`. |
+| **`revoke`** | `"true"` | Automatically revoke any OIDC-minted installation token in `post` (`true` or `false`). |
+| **`github-token`** | `""` | Explicit GitHub token override when OIDC is disabled or unavailable (falls back to `GITHUB_TOKEN`). |
+| **`trusted-api-host`** | `""` | Optional exact hostname allowlist (e.g., `github.internal`) for self-hosted GitHub Enterprise Server API/GraphQL endpoints. |
+| **`main-branch`** | `""` *(`.github/eggy.json` or `main`)* | Production branch into which release PRs merge via `release: v<version>`. |
+| **`dev-branch`** | `""` *(`.github/eggy.json` or `dev`)* | Integration branch (`development` accepted automatically as an alias). |
+| **`release-branch`** | `""` *(`.github/eggy.json` or `release/v*`)* | Versioned staging release branch pattern. |
+| **`hotfix-branch`** | `""` *(`.github/eggy.json` or `hotfix/v*`)* | Versioned hotfix target branch pattern (`hotfix/v*`); set to `none` to disable. |
+| **`main-allowed-sources`** | `""` *(`[hotfix]` when `hotfix-branch` is enabled; `[]` when `none` or set empty in `.github/eggy.json`)* | Comma-separated exact same-repo branches allowed to open PRs into `main-branch` (scaffolded `.github/eggy.json` sets `mainAllowedSources: []` so `dev -> main` is forbidden and promotions use `release/v*` or `hotfix/v*`). |
+| **`main-allowed-prefixes`** | `""` *(`release/,hotfix/`)* | Comma-separated same-repo branch prefixes allowed to open PRs into `main-branch`. |
+| **`dev-allowed-sources`** | `""` *(`main`)* | Comma-separated exact same-repo branches allowed to open special-case PRs into `dev-branch` (`none` to disable). |
+| **`dev-allowed-prefixes`** | `""` *(`<type>/`, `<type>-breaking/`)* | Comma-separated source prefixes allowed for work PRs into `dev-branch`. |
+| **`hotfix-allowed-prefixes`** | `""` *(`fix/` — immutable)* | Source prefix allowed to open PRs into `release/v*` and `hotfix/v*` (hard-clamped to non-breaking `fix/` only). |
+| **`dev-allowed-bots`** | `""` *(`dependabot[bot]:dependabot/,renovate[bot]:renovate/,step-security-bot[bot]:stepsecurity/`)* | Comma-separated trusted bot rules (`bot-login:prefix/` or `prefix/`); set to `none` to disable. |
+| **`branch-matrix`** | `""` | Optional JSON object overriding or adding custom target-branch rules. |
+| **`allowed-types`** | `""` *(12 canonical types)* | Comma-separated Conventional Commit types allowed for work Issues and PRs. |
+| **`sync-floating-tags`** | `""` *(`true`)* | Automatically create/update floating `v<major>` and `v<major>.<minor>` tags on stable releases (`true` or `false`). |
+| **`branch-author-associations`** | `""` *(`OWNER,MEMBER,COLLABORATOR`)* | Comma-separated `author_association` values allowed to auto-create branches on Issue creation, or `ALL`. |
+| **`required-checks`** | `""` | Optional comma-separated CI check-run or commit-status names required before `/release` merges. |
+| **`timeout-ms`** | `"15000"` | HTTP request timeout in milliseconds (`1000`–`120000`). |
+
+## Complete Action Outputs Reference (All 11 Outputs)
+
+| Output | Available In | Description |
+| :--- | :--- | :--- |
+| **`mode`** | All modes | Resolved execution mode that executed. |
+| **`token`** | `token` / OIDC enabled | Short-lived GitHub App installation access token (automatically masked via `::add-mask::`). |
+| **`expires-at`** | `token` / OIDC enabled | ISO 8601 expiration timestamp of the OIDC-minted token. |
+| **`repository`** | `token` / OIDC enabled | Repository (`owner/repo`) the minted token is scoped to. |
+| **`branch`** | `issue` | Linked branch name provisioned from `dev-branch`. |
+| **`version`** | `release`, `pr-merge` | Published SemVer version without the `v` prefix (e.g., `1.2.0`). |
+| **`tag`** | `release`, `pr-merge` | Published Git tag name (e.g., `v1.2.0`). |
+| **`major-tag`** | `release`, `pr-merge` | Floating major tag updated on stable release (e.g., `v1` or `v0`). |
+| **`minor-tag`** | `release`, `pr-merge` | Floating minor tag updated on stable release (e.g., `v1.2` or `v0.2`). |
+| **`release-url`** | `release` | HTML URL of the published GitHub Release. |
+| **`merged-sha`** | `pr-merge` | Merge commit SHA created on `main-branch`. |
 
 ## Dependabot Pool & 5-Environment GitHub App Matrix
 
 - **Dependabot Governance Modes (`dependabotMode` & `dependabotPromote`)**: Defaults to `'branch-pool'` (`chore/dependabot`) in Eggy App mode and `'draft-pool'` (`dev`) in standalone Actions mode (`'auto-merge'` also supported). Scaffolded `.github/dependabot.yml` includes a `7-day` supply-chain `cooldown`, and `.github/eggy.json` defaults to `dependabotPromote` (`mode: 'rolling-pr'`, `schedule: 'weekly'`, `day: 'wednesday'`) so Eggy opens/updates 1 idempotent Rolling PR to `dev` (with immediate Security Advisory fast-track) without blind auto-merging; opt-in `mode: 'auto-merge'` (`biweekly`/`monthly`, Mon–Thu) enforces 6 hard security guardrails and never bypasses required human reviews.
-- **5-Environment GitHub App Isolation**: Hosted SaaS deployments isolate each GitFlow stage with dedicated GitHub Apps and API origins (`eggysh-local` → `http://localhost:3000` for Local Development, `eggysh-dev` → `https://api-dev.eggy.sh` for Development/`dev` & `chore/dependabot`, `eggysh-stg` → `https://api-stg.eggy.sh` for Release Staging/`release/v*`, `eggysh-hot` → `https://api-hot.eggy.sh` for Hotfix/`hotfix/v*`, and `eggysh` → `https://api.eggy.sh` for Production/`main`), enforcing stage-scoped routing across `issues`, `push`, `pull_request`, `pull_request_review`, `check_suite`, `check_run`, `issue_comment`, and `release` events via `EGGY_WEBHOOK_STAGE_SCOPE=auto` and multi-app `bypass_actors` on `dev`, `release`, and `chore/dependabot` rulesets (keeping `main` and tags strictly at `0` bypasses).
+- **5-Environment GitHub App Isolation**: Hosted SaaS deployments isolate each GitFlow stage with dedicated GitHub Apps and API origins:
+
+| GitHub App | Stage Scope | API Origin | Governed Branches / Events |
+| :--- | :--- | :--- | :--- |
+| **`eggysh`** | Production (`PROD`) | `https://api.eggy.sh` | `main` (`release: vX.Y.Z`), Cloud SSHSIG Tag Signing, & Production webhooks |
+| **`eggysh-stg`** | Staging (`STG`) | `https://api-stg.eggy.sh` | `release/v*` staging UAT PRs & checks |
+| **`eggysh-hot`** | Hotfix (`HOT`) | `https://api-hot.eggy.sh` | `hotfix/v*` urgent production repair flow |
+| **`eggysh-dev`** | Development (`DEV`) | `https://api-dev.eggy.sh` | `dev`, `<type>/*` work PRs, & `chore/dependabot` pool |
+| **`eggysh-local`** | Local (`LOCAL`) | `http://localhost:3001` | Local end-to-end platform webhook & Studio (`http://localhost:3000`) testing |
+
+Stage-scoped routing across `issues`, `push`, `pull_request`, `pull_request_review`, `check_suite`, `check_run`, `issue_comment`, and `release` events is enforced via `EGGY_WEBHOOK_STAGE_SCOPE=auto` with multi-app `bypass_actors` only on `dev`, `release`, and `chore/dependabot` rulesets (keeping `main` and tags strictly at `0` bypasses).
 
 Read [Zero-PAT OIDC Security & Cloud Tag Signing](/guides/security-oidc) for token-broker and cloud tag signing details.
