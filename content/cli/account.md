@@ -2,7 +2,7 @@
 title: "Account, Profile, Billing, Daemon & Manual"
 description: "Complete CLI reference and all flags for login, whoami, logout, profile, billing, device, daemon, version, help, and man."
 slug: "/cli/account"
-order: 18
+order: 19
 ---
 
 # Account, Profile, Billing, Daemon & Reference Commands

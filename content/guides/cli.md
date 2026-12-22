@@ -1,6 +1,6 @@
 ---
 title: "Eggy CLI Overview & Master Index"
-description: "Complete architecture and master 36-command index for @eggysh/cli with global options, automation flags, and direct links to every command and flag reference."
+description: "Complete architecture and master 37-command index for @eggysh/cli with global options, automation flags, and direct links to every command and flag reference."
 slug: "/guides/cli"
 order: 9
 ---
@@ -38,7 +38,7 @@ eggy version --doctor
 - **Typo-Tolerant Command Suggestions**: Bounded Levenshtein matching suggests the closest valid command if you mistype a command or help topic.
 - **Secure Local Credentials**: Eggy SaaS Cloud sessions live at `~/.config/eggy/credentials.json` (`0600` permissions inside `0700` directory); secrets for integrations and passwords are read strictly from environment variables and never accepted as raw CLI arguments.
 
-## Master 36-Command Index
+## Master 37-Command Index
 
 ### Setup & Governance Adoption
 
@@ -68,12 +68,13 @@ eggy version --doctor
 | **`eggy hotfix`** | `hf` | Sync `hotfix` from `main`, open Issue `fix: <summary>`, & check out `fix/<slug>` for urgent patch | [`eggy hotfix`](/cli/release#eggy-hotfix) |
 | **`eggy rollback`** | `undo` | Prepare an auditable signed monotonic patch revert (`fix/rollback-<tag>`) without deleting tags | [`eggy rollback`](/cli/release#eggy-rollback) |
 
-### Cloud & Self-Hosted Provisioning
+### Cloud, Self-Hosted, & NPM OIDC Provisioning
 
 | Command | Aliases | Summary | Full Flags Reference |
 | :--- | :--- | :--- | :--- |
 | **`eggy vercel`** | `serverless` | Link Vercel Serverless project, wire Supabase/Neon + NestJS suite + 3rd-party APIs, & sync envs | [`eggy vercel`](/cli/vercel) |
 | **`eggy coolify`** | `self-host`, `selfhost`, `vps` | Provision & harden a self-hosted Coolify v4 VPS over Ed25519 SSH with Tailscale, Resend, & R2 | [`eggy coolify`](/cli/coolify) |
+| **`eggy npm`** | `npmjs`, `trust-npm` | Configure 1-time tokenless `npmjs.com` OIDC Trusted Publishing (`trust`, `status`, `approve`) | [`eggy npm`](/cli/npm) |
 
 ### Eggy Studio Workspaces, Graph, Config & Observability
 

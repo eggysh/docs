@@ -147,9 +147,9 @@ test('@eggysh/docs extracts Right-Nav ToC headings, renders GFM tables, resolves
   }
 })
 
-test('@eggysh/docs covers all 19 ecosystem guides & 36 CLI commands and enforces transparent Eggy Studio & official 3rd-party icons', () => {
+test('@eggysh/docs covers all 20 ecosystem guides & 37 CLI commands and enforces transparent Eggy Studio & official 3rd-party icons', () => {
   const pages = loadAndValidateDocs()
-  assert.equal(pages.length, 19)
+  assert.equal(pages.length, 20)
 
   const expectedSlugs = [
     '/',
@@ -169,6 +169,7 @@ test('@eggysh/docs covers all 19 ecosystem guides & 36 CLI commands and enforces
     '/cli/dependabot',
     '/cli/vercel',
     '/cli/coolify',
+    '/cli/npm',
     '/cli/studio',
     '/cli/account',
   ]

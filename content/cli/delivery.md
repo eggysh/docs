@@ -169,13 +169,16 @@ Displays active local branch, working-tree cleanliness, linked GitHub Issue (`#N
 eggy sync [options]
 ```
 
-Fetches and prunes remote-tracking refs & tags across `origin`, fast-forwards local `main` and `dev`, prunes already-merged local work branches while preserving active unpushed work, and safely carries uncommitted working-tree changes by default.
+Fetches and prunes remote-tracking refs & tags across `origin`, prunes stale worktrees & unlocks clean secondary worktrees holding standing branches, fast-forwards local `main` and `dev`, prunes squash-merged (`git merge-tree`) and remote-deleted local branches plus stale remote merged/orphan branches (with `0` open PRs and `0` open linked Issues), self-heals disabled Eggy Rulesets, and safely carries uncommitted working-tree changes by default.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
 | `--dev-branch <name>` | `dev` | Integration branch to fast-forward & check out. |
 | `--carry` | `true` | Auto-stash and re-apply uncommitted changes. |
 | `--no-carry` | `false` | Keep uncommitted changes stashed without re-applying. |
+| `--clean` | `false` | Also prune never-pushed local branches with `0` unmerged changes (still preserving any branch with unmerged commits). |
+| `--prune-remote` | `true` (online) | Prune stale merged/orphan/already-released remote branches on `origin` that have `0` open PRs and `0` open linked Issues. |
+| `--no-prune-remote` | `false` | Skip remote garbage-branch pruning on `origin`. |
 | `--dry-run` | `false` | Preview local branch & stash plan without fetching or mutating refs. |
 | `--json` | `false` | Output structured JSON result. |
 | `-h, --help` | `false` | Show command help. |

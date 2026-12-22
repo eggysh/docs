@@ -68,7 +68,12 @@ Eggy strictly enforces Conventional Commits 1.0.0 across Issues, branch prefixes
   2. Pushes the branch, synchronizes `1 Issue = 1 Branch = 1 PR` title, and opens/updates a **Draft PR** assigned to the author.
   3. While Draft, waits for CI & Codecov checks with live progress heartbeats — stopping immediately with actionable diagnostics if tests fail.
   4. Promotes the PR to **Ready for Review** and gates **CodeRabbit** AI review (plus required human approvals in `organization` mode). Pass `--async` to hand off waiting and auto-merging to Eggy Cloud in the background.
-  5. Squash-merges into `dev`, auto-closes the linked Issue, deletes the remote branch, switches local clone back to `dev`, fetches & prunes, and removes merged local branches (always preserving unrelated local WIP branches that still contain unpushed commits).
+  5. Squash-merges into `dev`, auto-closes the linked Issue, deletes the remote branch, unlocks any clean secondary worktree holding `dev`, switches the local clone back to `dev`, fetches & prunes, and removes merged/squash-merged local branches (always preserving unrelated local WIP branches that still contain unpushed commits).
+
+### Zero-Garbage-Branch & Worktree Hygiene (Local & Remote)
+
+- **Idle Local Clone Invariant**: Once a task branch is squash-merged (`eggy push`) or a release ships (`eggy production`), an idle local clone retains **only `main` and `dev`** (checked out on `dev` aligned with `origin/dev`), with zero leftover merged work branches, zero local ephemeral branches (`release/v*`, `hotfix/v*`, `chore/dependabot`), and zero abandoned linked `git worktree` directories (`git worktree prune`).
+- **Squash-Merge & Remote Garbage Cleanup (`eggy sync --clean`)**: `eggy sync` uses read-only 3-way `git merge-tree --write-tree` equivalence to detect multi-commit squash-merged branches (even after intermediate `Merge origin/dev` commits) and automatically prunes stale remote merged/orphan/already-released branches on `origin` while strictly protecting `main`, `dev`, `chore/dependabot`, active open PR branches, and branches linked to open Issues. Pass `--clean` to also sweep never-pushed local branches with zero unmerged changes.
 
 ## Local Git Hooks & AI Per-Prompt Auto-Commit Discipline
 
