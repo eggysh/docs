@@ -71,19 +71,22 @@ Eggy strictly enforces Conventional Commits 1.0.0 across Issues, branch prefixes
   4. Promotes the PR to **Ready for Review** and gates **CodeRabbit** AI review (plus required human approvals in `organization` mode). Pass `--async` to hand off waiting and auto-merging to Eggy Cloud in the background.
   5. Squash-merges into `dev`, auto-closes the linked Issue, deletes the remote branch, unlocks any clean secondary worktree holding `dev`, switches the local clone back to `dev`, fetches & prunes, and removes merged/squash-merged local branches (always preserving unrelated local WIP branches that still contain unpushed commits).
 
-### Zero-Garbage-Branch & Worktree Hygiene (Local & Remote)
+### Zero-Garbage-Branch, Worktree, & Zero-Orphan-Stash Hygiene (Local & Remote)
 
-- **Idle Local Clone Invariant**: Once a task branch is squash-merged (`eggy push`) or a release ships (`eggy production`), an idle local clone retains **only `main` and `dev`** (checked out on `dev` aligned with `origin/dev`), with zero leftover merged work branches, zero local ephemeral branches (`release/v*`, `hotfix/v*`, `chore/dependabot`), and zero abandoned linked `git worktree` directories (`git worktree prune`).
-- **Squash-Merge & Remote Garbage Cleanup (`eggy sync --clean`)**: `eggy sync` uses read-only 3-way `git merge-tree --write-tree` equivalence to detect multi-commit squash-merged branches (even after intermediate `Merge origin/dev` commits) and automatically prunes stale remote merged/orphan/already-released branches on `origin` while strictly protecting `main`, `dev`, `chore/dependabot`, active open PR branches, and branches linked to open Issues. Pass `--clean` to also sweep never-pushed local branches with zero unmerged changes.
+- **Idle Local Clone Invariant**: Once a task branch is squash-merged (`eggy push`) or a release ships (`eggy production`), an idle local clone retains **only `main` and `dev`** (checked out on `dev` aligned with `origin/dev`), with zero leftover merged work branches, zero local ephemeral branches (`release/v*`, `hotfix/v*`, `chore/dependabot`), zero abandoned linked `git worktree` directories (`git worktree prune`), and zero redundant auto-stashes.
+- **Squash-Merge & Remote Garbage Cleanup (`eggy sync --clean`)**: `eggy sync` runs a fetch-first zero-stash fast-path (skipping stashing whenever `HEAD` already matches `origin/<branch>`), uses read-only 3-way `git merge-tree --write-tree` equivalence to detect multi-commit squash-merged branches, and automatically prunes stale remote merged/orphan/already-released branches on `origin` while strictly protecting `main`, `dev`, `chore/dependabot`, active open PR branches, and branches linked to open Issues. Pass `--clean` to also sweep never-pushed local branches with zero unmerged changes and 100%-redundant manual stashes.
+- **Zero-Orphan-Stash Cryptographic Sweeper (`eggy stash`)**: Every Eggy auto-stash is tracked by exact commit SHA (`S`, staged index `S^2`, and untracked/all tree `S^3`), restored automatically on mid-flight errors, and pruned in TOCTOU-safe reverse order whenever read-only 3-parent `git merge-tree --write-tree` + exact blob verification proves 100% of its tracked edits, staged-only edits, file modes, and untracked files already live in `origin/dev` or `origin/main` (strictly protecting ignored/untracked secrets like `git stash -a` `.env` files and any stash with unique unmerged work). Unapplied `[conflict]` Eggy auto-stashes fail-closed on `eggy release` / regular `eggy production` (inspect/resolve via `eggy stash` or override via `--ignore-stashes`), while `[no-carry]` parked stashes, manual stashes, and emergency `eggy production --hotfix` never block recovery.
 
 ## Local Git Hooks & AI Per-Prompt Auto-Commit Discipline
 
-Every governed repository installs four zero-dependency local hooks under `.githooks/`:
+Every governed repository installs six zero-dependency local hooks under `.githooks/`:
 
 - **`.githooks/pre-commit`**: Blocks direct commits on `main`, `dev`, `release/*`, and `hotfix/*`, and runs fast repository governance verifiers (`scripts/verify-*.mjs`).
 - **`.githooks/pre-merge-commit`**: Blocks unauthorized local `git merge` commits into protected branches.
 - **`.githooks/pre-push`**: Blocks direct pushes or force-pushes to protected refs (`--no-verify` and `--force` are strictly forbidden by governance).
 - **`.githooks/reference-transaction`**: Guards local ref mutations against accidental history rewrites on protected branches.
+- **`.githooks/post-checkout`**: Read-only (`< 15ms`, zero background mutations, suppressed during internal `eggy` CLI operations) hygiene guard that alerts developers immediately when raw `git checkout -b` creates an unlinked local branch or when unapplied Eggy auto-stashes sit in `git stash list`.
+- **`.githooks/post-merge`**: Read-only raw-`git` hygiene notice reminding developers of any pending unapplied Eggy auto-stashes after local merges/pulls.
 
 ### Mandatory AI Coding Agent Rule (`1 Prompt Completed = 1 New Local Commit`)
 

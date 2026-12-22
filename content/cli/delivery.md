@@ -176,9 +176,39 @@ Fetches and prunes remote-tracking refs & tags across `origin`, prunes stale wor
 | `--dev-branch <name>` | `dev` | Integration branch to fast-forward & check out. |
 | `--carry` | `true` | Auto-stash and re-apply uncommitted changes. |
 | `--no-carry` | `false` | Keep uncommitted changes stashed without re-applying. |
-| `--clean` | `false` | Also prune never-pushed local branches with `0` unmerged changes (still preserving any branch with unmerged commits). |
+| `--clean` | `false` | Also prune never-pushed local branches with `0` unmerged changes and 100%-redundant manual stashes (strictly preserving any unique unmerged work). |
 | `--prune-remote` | `true` (online) | Prune stale merged/orphan/already-released remote branches on `origin` that have `0` open PRs and `0` open linked Issues. |
 | `--no-prune-remote` | `false` | Skip remote garbage-branch pruning on `origin`. |
 | `--dry-run` | `false` | Preview local branch & stash plan without fetching or mutating refs. |
+| `--json` | `false` | Output structured JSON result. |
+| `-h, --help` | `false` | Show command help. |
+
+---
+
+## `eggy stash`
+
+**Alias:** `stashes`
+
+```sh
+eggy stash [list|show|clean|apply|pop|drop|branch] [options]
+```
+
+Pure non-AI local Zero-Orphan-Stash manager powered by read-only 3-parent (`S` working tree, `S^2` staged index, `S^3` untracked/all tree) cryptographic equivalence against `origin/dev` and `origin/main`:
+
+- **`eggy stash list`**: Classifies every stash entry as `[REDUNDANT]`, `[EGGY-CONFLICT]`, `[EGGY-PARKED]` (`--no-carry`), or `[MANUAL]`, with changed file counts.
+- **`eggy stash show [index|stash@{i}]`**: Displays the tracked diff and any untracked `S^3` file list.
+- **`eggy stash clean`**: Drops **only** stashes mathematically proven 100% redundant in `origin/dev` or `origin/main` using TOCTOU-safe reverse-order OID verification (strictly protecting ignored files from `git stash -a`, staged-only `S^2` edits, and any non-redundant work).
+- **`eggy stash apply` / `eggy stash pop [index]`**: Applies (and OID-verified drops on `pop`) onto an active governed work branch (blocks applying directly onto `main`).
+- **`eggy stash drop <index|stash@{i}>`**: OID-verified drop (requires confirmation or `--force` for non-redundant manual stashes).
+- **`eggy stash branch <type> "<title>" [--stash <index>]`**: Creates a governed 1:1 GitHub Issue + remote task branch via `eggy task` and restores the exact stash OID onto it.
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `--stash <index\|ref>` | `stash@{0}` | Target stash index or selector for `eggy stash branch`. |
+| `--eggy-only` | `false` | With `clean`: prune only redundant Eggy auto-stashes (leave redundant manual stashes). |
+| `-f, --force` | `false` | With `drop`: allow dropping a non-redundant manual stash non-interactively. |
+| `-s, --scope <scope>` | — | With `branch`: optional Conventional Commit scope. |
+| `-b, --breaking` | `false` | With `branch`: create a breaking (`<type>-breaking/*`) governed branch. |
+| `--dry-run` | `false` | With `clean`: preview redundant stashes without dropping them. |
 | `--json` | `false` | Output structured JSON result. |
 | `-h, --help` | `false` | Show command help. |

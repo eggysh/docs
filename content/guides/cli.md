@@ -57,7 +57,8 @@ eggy version --doctor
 | **`eggy commit`** | `ci-local`, `checkpoint` | Sync remote/local base, run fast uncommitted checks (`--check`), scan staged files, & commit locally | [`eggy commit`](/cli/delivery#eggy-commit) |
 | **`eggy push`** | `pr`, `ship` | Run `eggy commit`, push, open Draft PR, gate CI/Codecov & CodeRabbit (or `--async`), & squash-merge | [`eggy push`](/cli/delivery#eggy-push) |
 | **`eggy status`** | `st`, `info` | Show active branch, linked Issue, dev queue lock state, ahead/behind delta, & next SemVer tag | [`eggy status`](/cli/delivery#eggy-status) |
-| **`eggy sync`** | `pull` | Fetch/prune remotes & tags, fast-forward `main` & `dev`, prune merged branches, & carry WIP | [`eggy sync`](/cli/delivery#eggy-sync) |
+| **`eggy sync`** | `pull` | Fetch-first zero-stash sync, prune remotes & merged branches, sweep redundant stashes, & carry WIP | [`eggy sync`](/cli/delivery#eggy-sync) |
+| **`eggy stash`** | `stashes` | Inspect (`list`/`show`), clean 100%-redundant stashes (`clean`), `apply`/`pop`/`drop`, or promote to governed Issue+branch (`branch`) | [`eggy stash`](/cli/delivery#eggy-stash) |
 | **`eggy deps`** | `dependabot` | Inspect (`status`), provision (`init-pool`), `rebase`, & `promote` Dependabot pool PRs into `dev` | [`eggy deps`](/cli/deps#promote) / [`eggy dependabot`](/cli/dependabot#promote) |
 
 ### Staging, Production & Recovery
