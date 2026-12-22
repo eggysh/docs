@@ -15,12 +15,12 @@ Every governed repository maintains two permanent protected branches (`main` and
 
 | Branch Pattern | Role & Stage | Allowed Source Branches | Enforced Merge Method | Direct Commits / Force Push |
 | :--- | :--- | :--- | :--- | :--- |
-| **`main`** (`mainBranch`) | Production (`PROD`) | `release/v*`, `hotfix/v*` (or `hotfix`) | **Signed Merge Commit only** (`merge`) | Strictly Forbidden (`0` bypass actors) |
+| **`main`** (`mainBranch`) | Production (`PROD`) | `release/v*`, `hotfix/v*` | **Signed Merge Commit only** (`merge`) | Strictly Forbidden (`0` bypass actors) |
 | **`dev`** (`devBranch`, alias `development`) | Integration (`DEV`) | `<type>/*`, `<type>-breaking/*`, `chore/dependabot`, `main` (sync) | **Signed Squash & Merge only** (`squash`) | Strictly Forbidden |
-| **`release/v*`** (`releaseBranch`) | Staging UAT (`STG`, ephemeral) | Cut from `dev`; UAT repairs via `fix/*` (`eggy task fix --release`) | **Signed Squash & Merge** (`fix/* -> release/v*`) | Strictly Forbidden |
-| **`hotfix/v*`** / **`hotfix`** (`hotfixBranch`) | Urgent Hotfix (`HOT`, ephemeral) | Cut from `main`; incident fixes via `fix/*` (`eggy hotfix` / `eggy task fix --hotfix`) | **Signed Squash & Merge** (`fix/* -> hotfix`) | Strictly Forbidden |
+| **`release/v*`** (`releaseBranch`) | Staging UAT (`STG`, ephemeral) | Cut from `dev`; UAT repairs strictly via non-breaking `fix/*` (`eggy task fix "<bug>" --release`) | **Signed Squash & Merge** (`fix/* -> release/v*` only) | Strictly Forbidden |
+| **`hotfix/v*`** (`hotfixBranch`) | Urgent Hotfix (`HOT`, ephemeral) | Cut from `main`; incident fixes strictly via non-breaking `fix/*` (`eggy hotfix "<bug>"` / `eggy task fix "<bug>" --hotfix`) | **Signed Squash & Merge** (`fix/* -> hotfix/v*` only) | Strictly Forbidden |
 | **`chore/dependabot`** | Bot-Only Dependency Pool | Verified bots (`dependabot[bot]`, `renovate[bot]`, `step-security-bot[bot]`) | **Signed Squash & Merge** (bot PRs passing CI) | Human direct commits blocked |
-| **`<type>/<slug>`** / **`<type>/<scope>/<slug>`** | Ephemeral Task Branch | Branched from `dev`, `release/v*`, or `hotfix/v*` | Deleted automatically after Squash & Merge | Local development allowed (unsigned local commits OK; GitHub signs on Squash/Merge) |
+| **`<type>/<slug>`** / **`<type>/<scope>/<slug>`** | Ephemeral Task Branch | `<type>/*` & `<type>-breaking/*` from `dev`; non-breaking `fix/*` only from `release/v*` or `hotfix/v*` | Deleted automatically after Squash & Merge | Local development allowed (unsigned local commits OK; GitHub signs on Squash/Merge) |
 
 ## The 12 Commit Conventions & Automatic SemVer 2.0 Calculation
 
@@ -43,7 +43,7 @@ Eggy strictly enforces Conventional Commits 1.0.0 across Issues, branch prefixes
 
 ### Scope, Breaking Changes & Pre-Release Channels
 
-- **Optional Scope (`-s, --scope <scope>`)**: Lowercase `a-z`, `0-9`, and `-` up to `32` characters. Formats Issue/PR title as `<type>(<scope>): <title>` and linked branch as `<type>/<scope>/<slug>`.
+- **Optional Scope (`-s, --scope <scope>`)**: Lowercase `a-z`, `0-9`, and `-` up to `32` characters. Formats Issue/PR title as `<type>(<scope>): <title>` and 1:1 linked branch as `<type>/<scope>/<slug>` (for example `fix(auth): login bug` ⇄ `fix/auth/login-bug`).
 - **Breaking Changes (`-b, --breaking`)**: Adds `!` after type/scope (`feat(api)!: ...`), adds a `BREAKING CHANGE:` footer, maps branch prefix to `<type>-breaking/<slug>`, and forces a **Major** bump on `eggy release` (`v0.x.y -> v1.0.0`, `v1.2.3 -> v2.0.0`).
 - **Pre-Release Channels (`--prerelease <alpha|beta|rc>`)**: Emits monotonic pre-release SemVer tags (`v1.0.0-alpha.1`, `v1.0.0-beta.1`, `v1.0.0-rc.1`) without advancing floating `v1` / `v1.0` tags until a stable release ships.
 
@@ -60,7 +60,8 @@ Eggy strictly enforces Conventional Commits 1.0.0 across Issues, branch prefixes
 
 ## Task, Branch, & Pull Request Lifecycle
 
-- **Strict 1:1 Issue ↔ Branch ↔ PR Identity (Remote-First)**: Opening a Conventional Commit Issue on GitHub triggers Eggy to provision the 1:1 linked remote topic branch (`perf: fast github dashboard load` ⇄ `perf/fast-github-dashboard-load`). Locally, running `eggy task <type> "<title>"` executes 10 steps: fails closed on Git conflicts, auto-stashes uncommitted edits, checks out the base branch (`dev`, `hotfix/v*`, or `release/v*`), creates & assigns the GitHub Issue, creates the 1:1 linked remote branch, fetches/prunes, validates sync, deletes stale local branches, and checks out the new work branch.
+- **Strict 1:1 Issue ↔ Branch ↔ PR Identity (Remote-First, Never Manual `git checkout -b`)**: Never create local branches manually with raw `git checkout -b`, `git switch -c`, or `git branch`. Opening a Conventional Commit Issue on GitHub triggers Eggy to provision the 1:1 linked remote topic branch (`perf: fast github dashboard load` ⇄ `perf/fast-github-dashboard-load`). Locally, running idempotent `eggy task <type> "<title>"` auto-creates or reuses/checks out the task across 10 steps: fails closed on Git conflicts, auto-stashes uncommitted edits, resolves the governed base branch, immediately creates (or reuses) & assigns the 1:1 GitHub Issue, creates (or reuses) the 1:1 linked remote branch, fetches/prunes, validates sync, deletes stale ephemeral local branches, and checks out `<type>/<slug>` locally.
+- **Strict `fix/*`-Only Rule on `release/*` & `hotfix/v*` and Automatic `dev` Routing**: Ephemeral `release/*` (`release/vX.Y.Z`) and `hotfix/v*` (`hotfix/vX.Y.Z`) branches **strictly accept non-breaking `fix/*` (`fix: <bug>`) task branches only** — created via `eggy task fix "<bug>" --release` or `eggy hotfix "<bug>"` (`eggy task fix "<bug>" --hotfix`). Every non-`fix` task (`feat`, `docs`, `refactor`, `perf`, `chore`, `test`, `ci`, `build`, `style`, `security`, `revert`) and every breaking `!` (`<type>-breaking/*`) task is rejected on `release/*` and `hotfix/v*`, and running `eggy task <non-fix-type> "<title>"` — **even while currently checked out on `release/*`, `hotfix/v*`, `main`, `dev`, or a `fix/*` release/hotfix branch** — automatically creates the 1:1 GitHub Issue `<type>: <title>` immediately and creates-or-checks-out `<type>/<slug>` from `origin/dev`.
 - **Default Auto-Stash & Auto-Apply**: Uncommitted local edits present during `eggy task` or `eggy sync` are automatically stashed (`git stash push --include-untracked`) and re-applied onto the checked-out work branch by default (pass `--no-carry` to keep edits safely in `git stash list`).
 - **Dev Merge-Queue Lock (`devQueueLock`)**: Configurable in `.github/eggy.json` as `all` (locks `dev` whenever any PR targets `dev`), `ready-only` (locks only when a Ready PR is open), or `off`, preventing parallel merge races and keeping CI green on `dev`.
 - **Two-Stage Draft PR Gate (`eggy push`)**:
@@ -88,10 +89,11 @@ Every governed repository installs four zero-dependency local hooks under `.gith
 
 Every scaffolded `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `eggy/GITFLOW_STRICT.md`, and `eggy/AI_AUTOPILOT.md` enforces the same contract for AI coding agents:
 
-1. Whenever an AI prompt modifies, adds, or deletes any file on an active task branch (`<type>/<slug>`), the agent must first pass **100%** of tests, lint, typecheck, and governance verifiers.
-2. Sync from `origin/<base>` first (falling back to local `<base>` only when offline) and resolve any conflict markers (`<<<<<<< / ======= / >>>>>>>`) semantically without dropping changes.
-3. Run `eggy commit --check` locally before ending the reply — automatically scanning NUL-delimited staged paths/content for leaked secrets, `50 MiB` file limits, symlink escapes, orphan nested `.git` gitlinks, and Trojan Source BiDi characters, then writing a Conventional Commit header + diff summary.
-4. **Never** run `git push`, `eggy push`, `git tag`, `eggy release`, `eggy production`, `vercel deploy`, or `npm publish` unless explicitly instructed by the user.
+1. **Enforce `release/*` & `hotfix/v*` `fix/*`-Only Routing + Immediate 1:1 Issue Creation (`eggy task`)**: Never run raw `git checkout -b` or `git switch -c`. Whenever a user requests any task other than a non-breaking bug fix (`fix: *`) — even while checked out on `release/*`, `hotfix/v*`, `main`, `dev`, or an active `fix/*` release/hotfix branch — the agent must immediately run `eggy task <type> "<title>"` (targeting `dev`, adding `--carry` if moving uncommitted edits) so the 1:1 GitHub Issue `<type>: <title>` is created immediately and `<type>/<slug>` is created or checked out from `origin/dev`. After any explicit `eggy push` or `eggy production`, keep **only standing `main` and `dev` branches** locally.
+2. Whenever an AI prompt modifies, adds, or deletes any file on an active task branch (`<type>/<slug>`), the agent must first pass **100%** of tests, lint, typecheck, and governance verifiers.
+3. Sync from `origin/<base>` first (falling back to local `<base>` only when offline) and resolve any conflict markers (`<<<<<<< / ======= / >>>>>>>`) semantically without dropping changes.
+4. Run `eggy commit --check` locally before ending the reply — automatically scanning NUL-delimited staged paths/content for leaked secrets, `50 MiB` file limits, symlink escapes, orphan nested `.git` gitlinks, and Trojan Source BiDi characters, then writing a Conventional Commit header + diff summary.
+5. **Never** run `git push`, `eggy push`, `git tag`, `eggy release`, `eggy production`, `vercel deploy`, or `npm publish` unless explicitly instructed by the user.
 
 ## 3-Tier Zero-Sync-Commit Protocol
 
@@ -122,17 +124,17 @@ eggy commit --check
 eggy push          # squash-merges fix/resolve-checkout-tax-rounding -> release/v0.2.0
 ```
 
-### Urgent Production Hotfix (`main -> hotfix -> fix/* -> main -> dev`)
+### Urgent Production Hotfix (`main -> hotfix/v* -> fix/* -> main -> dev`)
 
 When Production (`main`) requires an emergency patch independent of unreleased work on `dev`:
 
 ```sh
-eggy hotfix auth-token-leak --desc "Patch JWT clock-skew validation"
+eggy hotfix "auth token leak" --desc "Patch JWT clock-skew validation"
 # (or: eggy task fix "auth token leak" --hotfix)
 # ... apply fix & test ...
 eggy commit --check
-eggy push                  # signed squash-merge fix/auth-token-leak -> hotfix
-eggy production --hotfix   # signed merge-commit hotfix -> main, cloud-signed patch tag, & 3-Tier sync -> dev
+eggy push                  # signed squash-merge fix/auth-token-leak -> hotfix/vX.Y.Z
+eggy production --hotfix   # signed merge-commit hotfix/vX.Y.Z -> main, cloud-signed patch tag, & 3-Tier sync -> dev
 ```
 
 ### Auditable Monotonic Patch Rollback (`eggy rollback`)

@@ -43,8 +43,8 @@ jobs:
 | :--- | :--- | :--- |
 | **`auto`** *(default)* | Any GitHub event | Automatically inspects `GITHUB_EVENT_NAME` and routes to `issue`, `pr-validate`, `pr-merge`, `pr-close`, or `release`. |
 | **`token`** | Composite / downstream jobs | Exchanges GitHub Actions OIDC JWT at `broker-url` for a masked, single-repository installation token (`steps.gitops.outputs.token`) and revokes it in `post`. |
-| **`issue`** | `issues` (`opened` / `edited`) | Validates author association and Conventional Commit Issue title, then provisions the 1:1 linked topic branch from `dev-branch`. |
-| **`pr-validate`** | `pull_request_target` / `pull_request` | Enforces the repository branch matrix, Conventional Commit PR title, 1:1 Issue linkage, and trusted bot rules without checking out untrusted code. |
+| **`issue`** | `issues` (`opened` / `edited`) | Validates author association and Conventional Commit Issue title, then provisions the 1:1 linked topic branch from `dev-branch` (honoring `eggy-task-base` on `release/v*` or `hotfix/v*` strictly for non-breaking `fix: <bug>` Issues only; all non-`fix` and `fix!:` Issues automatically branch from `dev-branch`). |
+| **`pr-validate`** | `pull_request_target` / `pull_request` | Enforces the strict branch matrix (`main` <- `release/v*` \| `hotfix/v*` Merge Commit only; `release/v*` & `hotfix/v*` <- non-breaking `fix/*` Squash only; `dev` <- `<type>/*` \| `<type>-breaking/*` Squash only), 1:1 Issue linkage, and trusted bot rules without checking out untrusted code. |
 | **`pr-merge`** | `/release` comment or merge trigger | Verifies `required-checks`, merges via the ruleset-required merge method, updates tags, and executes 3-Tier Zero-Sync-Commit back-sync. |
 | **`pr-close`** | `pull_request` (`closed`) | Cleans up merged remote branches, closes linked Issues, and updates pool status. |
 | **`release`** | `push` to `main` / release merge | Calculates/validates `release: v<version>`, publishes Cloud-Signed Annotated Tag + GitHub Release with auto-generated notes, updates floating `vX` / `vX.Y` tags, and triggers 3-Tier `main -> dev` sync. |
@@ -63,12 +63,12 @@ jobs:
 | **`main-branch`** | `""` *(`.github/eggy.json` or `main`)* | Production branch into which release PRs merge via `release: v<version>`. |
 | **`dev-branch`** | `""` *(`.github/eggy.json` or `dev`)* | Integration branch (`development` accepted automatically as an alias). |
 | **`release-branch`** | `""` *(`.github/eggy.json` or `release/v*`)* | Versioned staging release branch pattern. |
-| **`hotfix-branch`** | `""` *(`.github/eggy.json` or `hotfix`)* | Hotfix target branch or pattern (`hotfix/v*`); set to `none` to disable. |
-| **`main-allowed-sources`** | `""` *(`hotfix`)* | Comma-separated exact same-repo branches allowed to open PRs into `main-branch`. |
+| **`hotfix-branch`** | `""` *(`.github/eggy.json` or `hotfix/v*`)* | Versioned hotfix target branch pattern (`hotfix/v*`); set to `none` to disable. |
+| **`main-allowed-sources`** | `""` *(`[]`, empty)* | Comma-separated exact same-repo branches allowed to open PRs into `main-branch` (default empty; `dev -> main` is forbidden and promotions use `release/v*` or `hotfix/v*`). |
 | **`main-allowed-prefixes`** | `""` *(`release/,hotfix/`)* | Comma-separated same-repo branch prefixes allowed to open PRs into `main-branch`. |
 | **`dev-allowed-sources`** | `""` *(`main`)* | Comma-separated exact same-repo branches allowed to open special-case PRs into `dev-branch` (`none` to disable). |
 | **`dev-allowed-prefixes`** | `""` *(`<type>/`, `<type>-breaking/`)* | Comma-separated source prefixes allowed for work PRs into `dev-branch`. |
-| **`hotfix-allowed-prefixes`** | `""` *(`fix/`)* | Comma-separated source prefixes allowed to open PRs into `hotfix-branch`. |
+| **`hotfix-allowed-prefixes`** | `""` *(`fix/` — immutable)* | Source prefix allowed to open PRs into `release/v*` and `hotfix/v*` (hard-clamped to non-breaking `fix/` only). |
 | **`dev-allowed-bots`** | `""` *(`dependabot[bot]:dependabot/,renovate[bot]:renovate/,step-security-bot[bot]:stepsecurity/`)* | Comma-separated trusted bot rules (`bot-login:prefix/` or `prefix/`); set to `none` to disable. |
 | **`branch-matrix`** | `""` | Optional JSON object overriding or adding custom target-branch rules. |
 | **`allowed-types`** | `""` *(12 canonical types)* | Comma-separated Conventional Commit types allowed for work Issues and PRs. |
