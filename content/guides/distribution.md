@@ -1,6 +1,6 @@
 ---
 title: "4-Stage Multi-Target Distribution"
-description: "Automated prod, dev, stg, and hot environments across Vercel, Self-Host Coolify, Mobile Stores, Desktop Auto-Updater, NPM, and OCI Docker."
+description: "Automated prod, dev, stg, and hot environments across Vercel, Self-Host Coolify, Mobile Stores, Desktop Auto-Updater, NPM OIDC Trusted Publishing, and OCI Docker."
 slug: "/guides/distribution"
 order: 6
 ---
@@ -16,6 +16,19 @@ Eggy aligns every target platform to 4 deterministic GitFlow stages using single
 | **Staging (`stg`)** | `release/v*` (ephemeral) | `stg.domain.com` | `docs-stg.domain.com` / `api-stg.domain.com` | Always `noindex` |
 | **Hotfix (`hot`)** | `hotfix/v*` (ephemeral) | `hot.domain.com` | `docs-hot.domain.com` / `api-hot.domain.com` | Always `noindex` |
 
-Non-web packages (`npm-library`, `cli`) and GitHub Marketplace Actions (`github-action`) set `"domains": null` in `.github/eggy.json` and ship directly to `npmjs.org`, GitHub Packages, or signed GitHub Releases without synthetic `.vercel.app` hosts.
+Non-web packages (`npm-library`, `cli`) and GitHub Marketplace Actions (`github-action`) set `"domains": null` in `.github/eggy.json` and ship directly to `npmjs.org`, GitHub Packages, or cloud-signed GitHub Releases without synthetic `.vercel.app` hosts.
+
+## Tokenless `npmjs.com` OIDC Trusted Publishing (`eggy npm trust`)
+
+For public `npm-library` and `cli` packages, `.github/workflows/release.yml` publishes directly to `https://registry.npmjs.org` via OIDC (`id-token: write`, without `registry-url` in `actions/setup-node` and without a long-lived `NPM_TOKEN`) so every release displays the green **Sigstore Verified Provenance** badge on `npmjs.com`:
+
+- **1-Time CLI Setup, 100% Automatic Forever (Zero Manual `/access` Browser Steps):** Run `eggy npm trust` once on Day 0 (automatically invoked by `eggy create` on public npm packages when authenticated). It verifies `npm >= 11.15.0`, handles `npm login` once if needed, bootstraps the initial `0.0.1` publish if the package is `404` on `registry.npmjs.org`, upgrades any stage-only trust config, and runs:
+  ```sh
+  eggy npm trust
+  # Equivalent under the hood:
+  # npm trust github <pkg> --repo <owner/repo> --file release.yml --allow-publish --allow-stage-publish -y
+  ```
+- **Why `--allow-publish` Is Enterprise-Safe on Eggy Repos:** `npmjs.com`'s web UI displays a generic `"Not recommended..."` caution on `"Allow npm publish"` because ordinary ungoverned GitHub repos allow direct unsigned pushes to `main` or mutable third-party actions. Every Eggy repository already enforces **0-bypass `Eggy main Protection`** (`required_signatures`, merge-commit only from `release/v*` or `hotfix/v*`, mandatory CI + CodeRabbit checks) plus **40-character SHA-pinned Actions** and `persist-credentials: false`, eliminating static `NPM_TOKEN` theft while keeping every `eggy production` release 100% hands-free forever.
+- **Optional Regulated Staged Mode (`--staged-only`):** Teams that intentionally require human 2FA approval on every single release can run `eggy npm trust --staged-only`; `publish-npmjs` automatically falls back to `npm stage publish`, and maintainers approve queued releases in one command via `eggy npm approve`.
 
 Return to [Eggy Documentation](/) or [Quickstart](/guides/quickstart).
