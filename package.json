@@ -2,7 +2,7 @@
   "name": "@eggysh/docs",
   "version": "0.0.0-development",
   "private": true,
-  "description": "Official guides, tutorials, and product documentation for Eggy (docs.eggy.sh).",
+  "description": "Official Eggy guides, tutorials, and product documentation.",
   "type": "module",
   "license": "MIT",
   "author": {
