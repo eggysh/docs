@@ -1,0 +1,68 @@
+import type { Metadata } from "next"
+import { notFound } from "next/navigation"
+import { DocsMarkdownArticle } from "@/components/docs/docs-markdown-article"
+import { DocsShell } from "@/components/docs/docs-shell"
+import {
+  getAllDocs,
+  getDocBySlug,
+  getDocNavGroups,
+  getDocSearchEntries,
+} from "@/lib/docs-server"
+import { resolveRuntimeStageLabel } from "@/lib/site-config"
+
+export function generateStaticParams() {
+  return getAllDocs()
+    .filter((doc) => doc.slug !== "/")
+    .map((doc) => ({
+      slug: doc.slug.replace(/^\//, "").split("/"),
+    }))
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string[] }>
+}): Promise<Metadata> {
+  const { slug } = await params
+  const doc = getDocBySlug(`/${slug.join("/")}`)
+  if (!doc) {
+    return { title: "Page Not Found" }
+  }
+  return {
+    title: doc.title,
+    description: doc.description,
+    alternates: {
+      canonical: doc.slug,
+    },
+  }
+}
+
+export default async function DocsSlugPage({
+  params,
+}: {
+  params: Promise<{ slug: string[] }>
+}) {
+  const { slug } = await params
+  const doc = getDocBySlug(`/${slug.join("/")}`)
+  if (!doc) {
+    notFound()
+  }
+
+  const navGroups = getDocNavGroups()
+  const searchEntries = getDocSearchEntries()
+  const initialStage = resolveRuntimeStageLabel()
+
+  return (
+    <DocsShell
+      currentPage={doc}
+      headings={doc.headings}
+      navGroups={navGroups}
+      searchEntries={searchEntries}
+      previous={doc.previous}
+      next={doc.next}
+      initialStage={initialStage}
+    >
+      <DocsMarkdownArticle blocks={doc.blocks} />
+    </DocsShell>
+  )
+}

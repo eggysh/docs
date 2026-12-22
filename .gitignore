@@ -4,12 +4,19 @@ Thumbs.db
 
 # Dependencies & Build Outputs
 node_modules/
+.next/
+.turbo/
 dist/
 build/
 out/
 coverage/
 .test-build/
 .vercel/
+next-env.d.ts
+tsconfig.tsbuildinfo
+public/search-manifest.json
+public/version.json
+public/health.json
 
 # Logs & Runtime Data
 *.log

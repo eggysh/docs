@@ -1,15 +1,19 @@
 ---
 title: "eggy deps — Dependabot Pool CLI"
-description: "Inspect, initialize, rebase, and promote Dependabot updates from chore/dependabot or the Virtual Draft Pool into dev."
+description: "Complete CLI reference and all flags for eggy deps to inspect, initialize, rebase, and promote Dependabot updates from chore/dependabot or the Virtual Draft Pool into dev."
 slug: "/cli/deps"
-order: 8
+order: 13
 ---
 
 # `eggy deps`
 
-Manage grouped Dependabot updates in Eggy's bot-only pool (`chore/dependabot`) and Virtual Draft Pool without polluting `dev` with unsigned bot commits.
+Manage, retarget, rebase, and safely promote trusted dependency bot PRs (`dependabot[bot]`, `renovate[bot]`, `step-security-bot[bot]`) parked in Eggy's Virtual Draft Pool or bot-only `chore/dependabot` branch pool onto `dev` without polluting `dev` with unsigned bot commits.
 
 > **Prerequisite:** Requires `@eggysh/cli` **v0.1.0+** (released in lockstep with `@eggysh/docs` `v0.1.0`; use `@eggysh/cli@^0.1.0` to ensure `npx` does not reuse a cached `0.0.1` install).
+
+```sh
+eggy deps [status|init-pool|rebase|promote] [<pr-number>] [options]
+```
 
 ## Status
 
@@ -17,7 +21,8 @@ Manage grouped Dependabot updates in Eggy's bot-only pool (`chore/dependabot`) a
 npx @eggysh/cli@^0.1.0 deps status
 ```
 
-- Lists open bot PRs targeting `chore/dependabot` or `dev`, together with ahead/behind commit counts against `dev`.
+- Lists open trusted dependency bot PRs targeting `chore/dependabot`, `dev`, or `main`, together with ahead/behind commit counts against `dev`.
+- Default subaction when no subcommand is supplied.
 
 ## Initialize Pool
 
@@ -25,27 +30,44 @@ npx @eggysh/cli@^0.1.0 deps status
 npx @eggysh/cli@^0.1.0 deps init-pool
 ```
 
-- Provisions the `chore: dependabot` tracking Issue (labeled `dependencies`, `do-not-close`, with native GitHub Issue Field `Priority: Low`), links `chore/dependabot` 1:1 from `dev`, and ensures `Eggy dependabot Pool Protection` is active.
+- Provisions the `chore: dependabot` tracking Issue (labeled `dependencies`, `do-not-close`, with native GitHub Issue Field `Priority: Low`), links `chore/dependabot` 1:1 from `dev`, and ensures the 6th Ruleset (`Eggy dependabot Pool Protection`) is active.
 
 ## Rebase
 
 ```sh
 npx @eggysh/cli@^0.1.0 deps rebase
+npx @eggysh/cli@^0.1.0 deps rebase 42
+npx @eggysh/cli@^0.1.0 deps rebase --all
 ```
 
-- Triggers `@dependabot rebase` on open bot PRs and re-syncs stale pool branches.
+- Retargets security bot PRs opened against `main` onto `chore/dependabot` / `dev`, triggers `@dependabot rebase`, and re-syncs stale pool branches.
 
 ## Promote
 
 ```sh
 npx @eggysh/cli@^0.1.0 deps promote
+npx @eggysh/cli@^0.1.0 deps promote 42
 npx @eggysh/cli@^0.1.0 deps promote --pool
 npx @eggysh/cli@^0.1.0 deps promote --all
 ```
 
 - Opens or reuses a `chore: dependabot` PR from `chore/dependabot` into `dev`, waits for required CI + CodeRabbit checks, and performs a GitHub-signed Squash & Merge into `dev`.
 - After promotion, the old `chore: dependabot` Issue is automatically closed and `chore/dependabot` is automatically deleted, then Eggy creates a fresh `chore: dependabot` Issue and linked `chore/dependabot` branch from `dev` for the next cycle.
-- Also available via alias [`eggy dependabot promote`](/cli/dependabot#promote).
+- Also available via canonical alias [`eggy dependabot promote`](/cli/dependabot#promote).
+
+## All `eggy deps` Flags
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `--all` | `false` | Apply `rebase` or `promote` sequentially to all open trusted bot PRs. |
+| `--pool` | `false` | Promote the pooled `chore/dependabot` branch into `dev` (branch-pool mode). |
+| `--no-wait` | `false` | Mark Ready & trigger CI checks/review without waiting to merge. |
+| `--dry-run` | `false` | Preview planned actions without mutating GitHub PRs. |
+| `--repo <owner/name>` | Auto-detected from `origin` | Target GitHub repository override. |
+| `--dev-branch <name>` | `dev` | Override target integration branch. |
+| `--timeout-ms <ms>` | `30000` | GitHub API / wait timeout in milliseconds. |
+| `--json` | `false` | Emit machine-readable JSON output. |
+| `-h, --help` | `false` | Show command help. |
 
 ## 3-Layer Smart Promotion & Cooldown
 
