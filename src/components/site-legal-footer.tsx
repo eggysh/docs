@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { EggyBrandIcon } from "@/components/eggy-brand-mark"
+import { FeedbackActionLink } from "@/components/feedback-action-dialog"
 import { GitHubBrandIcon } from "@/components/third-party-brand-icons"
 import { cn } from "@/lib/utils"
 import { SITE_NAME } from "@/lib/site-config"
@@ -68,6 +69,9 @@ export function SiteLegalFooter({
           >
             Privacy Policy
           </Link>
+          <FeedbackActionLink
+            surface={isDashboard ? "docs-shell" : "docs-footer"}
+          />
         </nav>
       </div>
     </footer>
