@@ -2,25 +2,33 @@
 @eggy/AI_AUTOPILOT.md
 @eggy/PRODUCTION_READINESS.md
 @eggy/THIRD_PARTY_STACK.md
+@eggy/DESIGN_SYSTEM.md
+@eggy/NEXTJS_BEST_PRACTICES.md
 
 # AGENTS.md
 
-Instructions for AI coding agents working in **@eggysh/docs** (the official open-source documentation repository for `docs.eggy.sh`).
+Instructions for AI coding agents working in **@eggysh/docs** (the official open-source Next.js 16 + strict `shadcn` `b44FiwNyC` documentation repository for `docs.eggy.sh`, `docs-stg.eggy.sh`, `docs-hot.eggy.sh`, and `docs-dev.eggy.sh`).
 
 Mandatory specifications referenced by this repository:
 - `eggy/GITFLOW_STRICT.md`
 - `eggy/PRODUCTION_READINESS.md`
 - `eggy/AI_AUTOPILOT.md`
+- `eggy/DESIGN_SYSTEM.md`
+- `eggy/NEXTJS_BEST_PRACTICES.md`
 
 ## Repository Layout
 
-- `package.json` — Package metadata (`@eggysh/docs`), Node 24 engine constraint, and scripts (`build`, `check`, `check:production`, `test`, `verify`).
-- `content/` — Structured Markdown guides (`index.md` and `guides/*.md`) with strict frontmatter (`title`, `description`, `slug`, `order`).
-- `src/build-docs.mjs` — Deterministic Node 24 static site & search manifest generator (`dist/`) with HTML escaping and internal link validation.
-- `test/docs.test.mjs` — Automated frontmatter, cross-link, XSS-escaping, and search-manifest tests (`node:test`).
+- `package.json` — Package metadata (`@eggysh/docs`), Node 24 engine constraint, Next.js 16 App Router + official `shadcn` preset `b44FiwNyC` dependencies, and scripts (`dev`, `build`, `build:static`, `typecheck`, `check`, `check:ui`, `check:nextjs`, `check:production`, `test`, `verify`).
+- `content/` — Structured Markdown guides (`index.md`, `guides/*.md`, `cli/*.md`) with strict frontmatter (`title`, `description`, `slug`, `order`).
+- `src/app/` — Next.js 16 App Router Server Components (`layout.tsx`, `page.tsx`, `[...slug]/page.tsx`, `terms/page.tsx`, `privacy/page.tsx`, `api/health/route.ts`, `robots.ts`, `sitemap.ts`, `manifest.ts`, `not-found.tsx`, `error.tsx`, `global-error.tsx`, `loading.tsx`, `globals.css`).
+- `src/components/` — Official untouched `shadcn` `base-maia` primitives (`src/components/ui/*`) and 3-pane documentation shell (`src/components/docs/*`: Left Main Navigation `<Sidebar>`, Center Article + Search `<Dialog>` + 4-Stage Environment Switcher, Right Sticky Sub-Navigation `<ScrollArea>` with scroll-spy & scroll-up/scroll-down controls).
+- `src/build-docs.mjs` — Deterministic Node 24 Markdown validator, HTML escaper, heading extractor, and static/public manifest generator (`search-manifest.json`, `version.json`, `health.json`).
+- `scripts/` — Automated governance verifiers (`verify-production-readiness.mjs`, `verify-design-system.mjs`, `verify-nextjs-best-practices.mjs`).
+- `test/docs.test.mjs` — Automated frontmatter, cross-link, XSS-escaping, heading ToC, GFM table, 4-stage domain, and search-manifest tests (`node:test`).
 
 ## Non-Negotiable Rules
 
-1. **Zero broken links or unescaped HTML.** Every Markdown document in `content/` must include valid frontmatter and pass `pnpm verify`.
-2. **Never expose private SaaS secrets or internal credentials.** Keep all examples using safe placeholders (`<40-char-sha>`, `eggy_cli_...`, `https://api.eggy.sh`).
-3. **Strict Eggy GitFlow & per-prompt local auto-commit (`1 prompt completed = 1 new commit` via `eggy commit` — `eggy/GITFLOW_STRICT.md`).** Never commit directly on protected branches (`main`, `dev`, `release/*`, `hotfix/*`) and never push, tag, release, or deploy unless explicitly requested by the user. Every single time you finish executing **any** user prompt that modifies, adds, or deletes any file (`git status --porcelain` non-empty; pure read-only Q&A skips committing) and passes 100% of checks (`pnpm verify`), always sync from `origin/dev` first, resolve any conflicts semantically, re-run the full repository-wide `pnpm verify` on the merged tree and `eggy commit --check` until 100% pass, and **before ending your reply**, auto-commit locally via `eggy commit --check` (or `npx --yes @eggysh/cli commit --check` if `eggy` is not globally in `PATH`, without pushing).
+1. **Strict adherence to `eggy/DESIGN_SYSTEM.md` & `eggy/NEXTJS_BEST_PRACTICES.md` (`b44FiwNyC`, `rtl: false`).** Keep official `shadcn` primitives under `src/components/ui/*` untouched, never use raw HTML controls or hardcoded Tailwind palettes, keep `page.tsx` and `layout.tsx` as Server Components, and pass `pnpm check:ui` + `pnpm check:nextjs`.
+2. **Zero broken links or unescaped HTML.** Every Markdown document in `content/` must include valid frontmatter and pass `pnpm verify`.
+3. **Never expose private SaaS secrets or internal credentials.** Keep all examples using safe placeholders (`<40-char-sha>`, `eggy_cli_...`, `https://api.eggy.sh`).
+4. **Strict Eggy GitFlow & per-prompt local auto-commit (`1 prompt completed = 1 new commit` via `eggy commit` — `eggy/GITFLOW_STRICT.md`).** Never commit directly on protected branches (`main`, `dev`, `release/*`, `hotfix/*`) and never push, tag, release, or deploy unless explicitly requested by the user. Every single time you finish executing **any** user prompt that modifies, adds, or deletes any file (`git status --porcelain` non-empty; pure read-only Q&A skips committing) and passes 100% of checks (`pnpm verify`), always sync from `origin/dev` first, resolve any conflicts semantically, re-run the full repository-wide `pnpm verify` on the merged tree and `eggy commit --check` until 100% pass, and **before ending your reply**, auto-commit locally via `eggy commit --check` (or `npx --yes @eggysh/cli commit --check` if `eggy` is not globally in `PATH`, without pushing).

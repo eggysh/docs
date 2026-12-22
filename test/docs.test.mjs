@@ -6,10 +6,12 @@ import { test } from 'node:test'
 import {
   buildDocumentationSite,
   escapeHtml,
+  extractMarkdownHeadings,
   loadAndValidateDocs,
   parseFrontmatterDocument,
   readDocsVersion,
   renderSafeMarkdownHtml,
+  resolveDocsStageFromHost,
 } from '../src/build-docs.mjs'
 
 test('@eggysh/docs validates frontmatter, internal cross-links, XSS escaping, and static search manifest', () => {
@@ -97,5 +99,50 @@ test('@eggysh/docs validates frontmatter, internal cross-links, XSS escaping, an
     assert.equal(baselineResolved.release_version, 'v0.0.1')
   } finally {
     rmSync(outDir, { recursive: true, force: true })
+  }
+})
+
+test('@eggysh/docs extracts Right-Nav ToC headings, renders GFM tables, resolves all 4+local stages, and emits public-only manifests', () => {
+  const pages = loadAndValidateDocs()
+  const depsPage = pages.find((p) => p.slug === '/cli/deps')
+  assert.ok(depsPage)
+  const depsHeadings = extractMarkdownHeadings(depsPage.body)
+  assert.ok(depsHeadings.some((h) => h.id === 'status' && h.level === 2))
+  assert.ok(depsHeadings.some((h) => h.id === 'promote' && h.level === 2))
+
+  const gitflowPage = pages.find((p) => p.slug === '/guides/gitflow')
+  assert.ok(gitflowPage)
+  const gitflowHeadings = extractMarkdownHeadings(gitflowPage.body)
+  assert.ok(gitflowHeadings.some((h) => h.id === '3-tier-zero-sync-commit-protocol'))
+
+  const distributionPage = pages.find((p) => p.slug === '/guides/distribution')
+  assert.ok(distributionPage)
+  const distHtml = renderSafeMarkdownHtml(distributionPage.body)
+  assert.match(distHtml, /<table><thead><tr><th>Stage<\/th>/)
+  assert.match(distHtml, /docs-stg\.domain\.com/)
+
+  assert.equal(resolveDocsStageFromHost('docs.eggy.sh'), 'PROD')
+  assert.equal(resolveDocsStageFromHost('docs-stg.eggy.sh'), 'STG')
+  assert.equal(resolveDocsStageFromHost('docs-hot.eggy.sh'), 'HOT')
+  assert.equal(resolveDocsStageFromHost('docs-dev.eggy.sh'), 'DEV')
+  assert.equal(resolveDocsStageFromHost('localhost'), 'LOCAL')
+  assert.equal(resolveDocsStageFromHost('release/v0.2.0'), 'STG')
+  assert.equal(resolveDocsStageFromHost('hotfix/v0.1.2'), 'HOT')
+
+  const pubDir = mkdtempSync(join(tmpdir(), 'eggy-docs-public-'))
+  try {
+    const manifest = buildDocumentationSite({
+      publicDir: pubDir,
+      publicOnly: true,
+      useGitHistory: false,
+      env: {},
+    })
+    assert.equal(existsSync(join(pubDir, 'search-manifest.json')), true)
+    assert.equal(existsSync(join(pubDir, 'version.json')), true)
+    assert.equal(existsSync(join(pubDir, 'health.json')), true)
+    assert.equal(existsSync(join(pubDir, 'index.html')), false)
+    assert.ok(Array.isArray(manifest.pages[0]?.headings))
+  } finally {
+    rmSync(pubDir, { recursive: true, force: true })
   }
 })
