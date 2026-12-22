@@ -1,0 +1,151 @@
+---
+title: "Scaffolding & Architecture Presets"
+description: "Complete guide to Eggy's 11 project types, composable custom polyglot stacks across 13+ languages, locked shadcn/ui b44FiwNyC design system, 9-character Eggy Preset-Tokens, NestJS + multi-database matrix, 6 UI surfaces, and generated AI governance artifacts."
+slug: "/guides/scaffolding"
+order: 3
+---
+
+# Scaffolding & Architecture Presets
+
+Eggy's scaffolding engine (`@eggysh/core` + `@eggysh/cli` + [Eggy Studio `/create`](https://eggy.sh/create)) generates complete, runnable, lint-clean, security-hardened repositories on Day-0 — never hollow boilerplate. Every generated stack ships with passing tests, 40-char SHA-pinned CI/CD workflows, local Git hooks, and automated architecture verifiers.
+
+## 11 Built-In Project Types + Composable `custom` Polyglot Mode
+
+Select your architecture via `--project-type <type>` (or visually on [Eggy Studio](https://eggy.sh/create)):
+
+| Project Type | Primary Target | Default Stack & Distribution |
+| :--- | :--- | :--- |
+| **`fullstack`** *(default)* | Web + API Monorepo | Next.js 16 App Router + `shadcn/ui` (`b44FiwNyC`) + NestJS 11 API + Prisma 7 + Supabase PostgreSQL + Vercel Serverless (or Coolify v4 / NestJS Mau). |
+| **`frontend`** (`web-frontend`) | Web SPA / SSR App | Next.js 16 (`next`), TanStack Start (`start`), Vite (`vite`), React Router (`react-router`), Laravel (`laravel`), or Astro (`astro`) + `shadcn/ui` + Tailwind CSS v4. |
+| **`backend`** | Standalone API Service | NestJS 11 strict TypeScript + Prisma/Drizzle/TypeORM/Mongoose + `/api/health` + OpenTelemetry + Vercel, NestJS Mau, or Coolify v4. |
+| **`mobile`** | iOS & Android Apps | Expo (`expo`), Flutter (`flutter`), Ionic (`ionic`), or Native (`native`) with `webview` or `native` shell, EAS OTA updates, Google Play Console & Apple TestFlight/App Store tracks. |
+| **`desktop`** | Cross-Platform Desktop | Tauri (`tauri`), Electron (`electron`), Neutralinojs (`neutralinojs`), or Native (`native`) across macOS, Windows & Linux with signed auto-updater, Mac App Store Notarization, Microsoft Store WinGet/MSIX, & Homebrew Cask tap. |
+| **`cli`** | Command-Line Tool | Zero-dependency Node 24 TypeScript CLI with dual NPM (`npmjs.com` OIDC SLSA provenance) & GitHub Packages publishing (`domains: null`). |
+| **`npm-library`** | Reusable NPM Package | Zero-dependency or minimal ESM TypeScript library with strict `tsc`, `node:test`, OIDC Trusted Publishing (`npm publish --provenance`), and dual registry support. |
+| **`docker`** | Containerized Service | Hardened multi-stage OCI Dockerfile (`node24-alpine`, `go-distroless`, `rust-distroless`, `python312-slim`, or `custom-dockerfile`) with multi-arch `linux/amd64,linux/arm64` QEMU/Buildx + keyless Sigstore Cosign signing (`dockerhub-and-ghcr`). |
+| **`github-app`** | GitHub Marketplace App | Hardened webhook server (`timingSafeEqual` `X-Hub-Signature-256` HMAC, `X-GitHub-Delivery` replay guard, RS256 App JWT, `marketplace_purchase` billing handler, 1-click `/api/github/manifest`), `MARKETPLACE.md`, square icon validation, & `verify-marketplace-readiness.mjs`. |
+| **`github-action`** | GitHub Marketplace Action | Zero-dependency Node 24 `action.yml` (`branding` icon & color), `src/main.mjs` (`::add-mask::`, `redirect: "error"`, `AbortSignal.timeout`), automatic Cloud-Signed floating `v1` & `v1.0` tags, & `verify-marketplace-readiness.mjs`. |
+| **`custom`** | Composable Polyglot | Mix and match any layers via `--custom-layers web,backend,mobile,desktop,package,docker,github-app,github-action,custom`. |
+
+### 13 Built-In Programming Languages + Custom Languages
+
+Polyglot and custom workspaces support 13 first-class languages via `--languages <csv>` plus arbitrary custom labels via `--custom-languages <csv>`:
+
+- `typescript`, `javascript`, `go`, `rust`, `python`, `java`, `kotlin`, `swift`, `dart`, `csharp`, `php`, `ruby`, `cpp`
+
+## 6 Web Frameworks & Locked `shadcn/ui` Design System (`b44FiwNyC`)
+
+Web projects support six official `shadcn` templates via `--web-framework <tpl>` (`--shadcn-template`): **`next`** (default), **`start`**, **`vite`**, **`react-router`**, **`laravel`**, and **`astro`**.
+
+By default, every Eggy web UI locks to the official `shadcn` Base62 preset **`b44FiwNyC`**, verified automatically in CI and `.githooks/pre-commit` by `scripts/verify-design-system.mjs`:
+
+| Parameter | Locked Default (`b44FiwNyC`) | CLI Override Flag |
+| :--- | :--- | :--- |
+| **Preset Token** | `b44FiwNyC` | `--shadcn-preset <token>` |
+| **Style** | `maia` (`base-maia`) | `--shadcn-style <nova\|vega\|maia\|lyra\|mira\|luma\|sera\|rhea>` |
+| **Component Base** | `base` (`@base-ui/react`) | `--shadcn-base <base\|radix\|aria\|ui-sdk>` |
+| **Base Color** | `neutral` | `--shadcn-base-color <neutral\|stone\|zinc\|gray\|mauve\|olive\|mist\|taupe>` |
+| **Theme & Chart Accent** | `pink` (OKLCH semantic tokens) | `--shadcn-theme <color>`, `--shadcn-chart-color <color>` |
+| **Typography** | `outfit` (heading & body, with `1px` optical baseline) | `--shadcn-heading <font>`, `--shadcn-font <font>` |
+| **Icon Library** | `lucide` (`lucide-react`) | `--shadcn-icon-library <lucide\|hugeicons\|tabler\|phosphor\|remixicon>` |
+| **Border Radius** | `default` (`0.625rem`) | `--shadcn-radius <default\|none\|small\|medium\|large>` |
+| **Menu Style & Accent** | `default` / `subtle` | `--shadcn-menu-color`, `--shadcn-menu-accent` |
+| **Monorepo / Pointer / RTL** | `monorepo: true`, `pointer: true`, `rtl: false` | `--[no-]shadcn-monorepo`, `--[no-]shadcn-pointer`, `--[no-]shadcn-rtl` |
+| **Initial Color Mode** | `dark` | `--default-theme <dark\|light>` |
+
+### 9-Character Base62 Eggy Preset-Tokens (`--eggy-preset`)
+
+Every combination of architecture, `shadcn` design tokens, databases, domains, surfaces, auth providers, notifications, payment gateways, and 3rd-party stack encodes losslessly into a compact Base62 **Eggy Preset-Token** (`e...`, e.g., `eWcaxXOyy`):
+
+```sh
+# Compute a shareable Eggy Preset-Token without creating a repo
+npx @eggysh/cli create --project-type fullstack --domain acme.io --print-preset
+
+# Replay an identical architecture anywhere
+npx @eggysh/cli create my-new-project --eggy-preset eWcaxXOyy --yes
+```
+
+## 6 Built-In Full-Stack Application Surfaces
+
+Toggle which production UI surfaces are scaffolded via `--surfaces <csv>` (or `all` / `none`) and individual `--[no-]surface-*` flags:
+
+| Surface | Default | CLI Flag | Included Production UX |
+| :--- | :--- | :--- | :--- |
+| **Landing Page** (`/`) | Enabled | `--[no-]surface-landing` | Sticky glass navbar, theme toggle, hero/feature grid, legal footer, SEO JSON-LD & Open Graph. |
+| **Authentication** (`/login`, `/signup`, `/forgot`, `/reset`) | Enabled | `--[no-]surface-auth` | Credentials + optional `@username`, up to 14 Social OAuth + PKCE providers, WebAuthn Passkeys, Cloudflare Turnstile anti-bot, & self-service password reset (`--[no-]auth-password-reset`). |
+| **Dashboard Shell** | Enabled | `--[no-]surface-dashboard` | `shadcn` `<Sidebar variant="inset" collapsible="icon">`, instant client-side switching, portrait auto-close, breadcrumb header, & clean `v<version>` + stage footer. |
+| **User Profile & Security** (`/profile`) | Enabled | `--[no-]surface-profile` | Circular canvas avatar crop/pan/zoom, linked Social OAuth accounts, WebAuthn Passkeys manager, RFC 6238 Authenticator App TOTP 2FA (default-enabled 6-digit auto-verify + 10 HMAC recovery codes), and Multi-Channel Phone OTP (WhatsApp/SMS/Telegram). |
+| **Cookie Consent Dialog** | Enabled | `--[no-]surface-cookie-dialog` | Non-blocking GDPR-friendly consent banner with granular preference storage. |
+| **RBAC Backoffice** (`/backoffice` / `/admin`) | Disabled | `--[no-]surface-backoffice` | Role-gated administrative surface with optional dedicated `backoffice.<domain>` subdomain (`--[no-]backoffice-subdomain`). |
+
+## Backend, ORM & Multi-Database Compatibility Matrix
+
+Eggy's backend preset defaults to **NestJS 11** (`--[no-]use-nestjs`, `--[no-]backend-monorepo`, `--[no-]backend-strict`) with optional Official **NestJS Devtools** (`--[no-]nestjs-devtools`), **NestJS Observe** (`--[no-]nestjs-observe`), and **NestJS Mau** (`--[no-]nestjs-mau`), plus strict database compatibility validation across primary and repeatable additional databases (`--add-db <engine[:orm[:provider]]>`):
+
+| Database Engine | Compatible ORMs / Clients | Compatible Cloud Hosts | Default Pair |
+| :--- | :--- | :--- | :--- |
+| **`postgres`** *(default)* | `prisma`, `drizzle`, `typeorm` | `supabase`, `neon`, `railway`, `rds`, `cloud-sql`, `self-hosted` | `prisma` + `supabase` |
+| **`mongodb`** | `prisma`, `mongoose`, `typeorm` | `mongodb-atlas`, `railway`, `self-hosted` | `prisma` + `mongodb-atlas` |
+| **`mysql`** | `prisma`, `drizzle`, `typeorm` | `railway`, `rds`, `cloud-sql`, `self-hosted` | `prisma` + `railway` |
+| **`sqlite`** | `prisma`, `drizzle`, `typeorm` | `self-hosted` | `prisma` + `self-hosted` |
+| **`cockroachdb`** | `prisma`, `typeorm` | `railway`, `self-hosted` | `prisma` + `railway` |
+| **`sqlserver`** | `prisma`, `typeorm` | `rds`, `cloud-sql`, `self-hosted` | `prisma` + `rds` |
+| **`redis`** *(via `--add-db`)* | `ioredis`, `upstash-sdk`, `node-redis` | `upstash-redis`, `redis-cloud`, `railway`, `self-hosted` | `ioredis` + `upstash-redis` |
+
+```sh
+# Example: Primary Supabase PostgreSQL + secondary Upstash Redis + MongoDB Atlas
+npx @eggysh/cli create my-app \
+  --backend-database postgres --backend-orm prisma --backend-db-provider supabase \
+  --add-db redis:ioredis:upstash-redis \
+  --add-db mongodb:prisma:mongodb-atlas
+```
+
+## Notifications, Payment Gateways & Initial AI Product Prompt
+
+- **4 Notification Channels & 4 Realtime Transports**:
+  - Channels: In-App Notification Center (`--[no-]notif-in-app`, default `true`), Browser Web Push ES256 VAPID (`--[no-]notif-web-push`, default `true`), Transactional Email Alerts (`--[no-]notif-email`, default `true`), and Desktop Native OS Tray IPC (`--[no-]notif-desktop-ipc`, default `false`).
+  - Realtime transports (`--notif-transport`): `sse-builtin` (default, zero external vendor), `ably`, `pusher`, or `supabase-realtime`.
+- **Multi-Select Payment Gateways (`--payment-gateways <csv>`)**: Scaffold ready-to-wire webhooks and checkout adapters for `xendit`, `midtrans`, `doku` (Indonesia/SEA), `stripe`, `polar`, `lemonsqueezy`, `paddle`, and `paypal`.
+- **Initial AI Product Prompt (`eggy/INITIAL_AI_PROMPT.md`)**: Supply `--ai-prompt "<text|@file>"`, `--ai-model <gemini-3.1-pro|gemini-3-flash|claude-opus-4-6|claude-sonnet-4-6|gpt-5.4>`, and `--thinking-level <low|medium|high|max>` to seed a tailored architectural build brief on `feat/init-feat`.
+
+## Generated Governance, Security & AI Autopilot File Tree
+
+Every scaffolded repository includes a standardized governance layer protected by `.github/CODEOWNERS`:
+
+```text
+.github/
+  CODEOWNERS                  # Protects .github/, .githooks/, eggy/, SECURITY.md, & verify scripts
+  copilot-instructions.md     # GitHub Copilot governance instructions
+  dependabot.yml              # Grouped updates with 7-day supply-chain cooldown
+  eggy.json                   # Branch matrix, Dependabot pool & promotion policy, 4-stage domains
+  eggy-token-policy.json      # Least-privilege OIDC token broker policy
+  workflows/
+    ci.yml                    # 40-char SHA-pinned CI, Dependency Review, & Codecov OIDC
+    codeql.yml                # Automated GitHub CodeQL SAST security analysis
+    vercel-deploy.yml / coolify-deploy.yml / release-*.yml  # Stage-scoped CD & provenance
+.githooks/
+  pre-commit                  # Protected branch guard + fast governance verifiers
+  pre-merge-commit            # Blocks unauthorized local merges onto protected branches
+  pre-push                    # Protected ref & force-push guard
+  reference-transaction       # Guards local ref history rewrites
+.coderabbit.yaml              # Automated AI code review config (Free/Pro)
+codecov.yml                   # OIDC coverage thresholds (default 80% patch target)
+AGENTS.md / CLAUDE.md / GEMINI.md  # Universal AI agent entrypoints referencing eggy/*.md
+eggy/
+  README.md                   # Governance overview
+  GITFLOW_STRICT.md           # Non-negotiable GitFlow & per-prompt eggy commit rule
+  AI_AUTOPILOT.md             # Autonomous agent execution & safety rules
+  DESIGN_SYSTEM.md            # Locked shadcn b44FiwNyC specification (for web projects)
+  NEXTJS_BEST_PRACTICES.md    # App Router Server Component & CSP/HSTS rules (for Next.js)
+  PRODUCTION_READINESS.md     # Production security, health probes, & audit checklist
+  THIRD_PARTY_STACK.md        # Active free-tier 3rd-party stack inventory
+  FEATURES_SETUP.md           # Setup guide for auth, email, billing, monitoring, & messaging
+  scaffolding/                # Runtime integration blueprints & Playwright E2E config
+scripts/
+  verify-production-readiness.mjs  # Enforces 40-char action pins, persist-credentials: false, & hooks
+  verify-design-system.mjs         # Enforces preset b44FiwNyC, no rival UI kits, no hardcoded colors/RTL
+  verify-nextjs-best-practices.mjs # Enforces App Router Server Components, CSP/HSTS, & SEO boundaries
+  provision-auth-mfa.mjs           # Zero-touch 0600 .env cryptographic secret & WebAuthn provisioner
+```
+
+Explore what Eggy provisions automatically next in [Automated Cloud & Self-Hosted Provisioning](/guides/provisioning) or inspect every bundled provider in [3rd-Party Integrations Catalog](/guides/integrations).

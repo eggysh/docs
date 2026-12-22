@@ -397,6 +397,6 @@ export function getDocSearchEntries(): DocSearchEntry[] {
     description: doc.description,
     group: doc.group,
     headings: doc.headings,
-    keywords: `${doc.title} ${doc.description} ${doc.headings.map((h) => h.text).join(" ")} ${doc.body.slice(0, 600)}`.toLowerCase(),
+    keywords: `${doc.title} ${doc.description} ${doc.headings.map((h) => h.text).join(" ")} ${doc.body.replace(/\s+/g, " ").slice(0, 24000)}`.toLowerCase(),
   }))
 }

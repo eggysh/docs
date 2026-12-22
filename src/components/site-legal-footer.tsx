@@ -1,4 +1,6 @@
 import Link from "next/link"
+import { EggyBrandIcon } from "@/components/eggy-brand-mark"
+import { GitHubBrandIcon } from "@/components/third-party-brand-icons"
 import { cn } from "@/lib/utils"
 import { SITE_NAME } from "@/lib/site-config"
 
@@ -36,6 +38,24 @@ export function SiteLegalFooter({
           aria-label="Legal and policy links"
           className="flex flex-wrap items-center gap-3"
         >
+          <a
+            href="https://eggy.sh"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 underline-offset-4 transition-colors hover:text-foreground hover:underline"
+          >
+            <EggyBrandIcon className="size-3.5 bg-transparent" />
+            <span>Eggy Studio</span>
+          </a>
+          <a
+            href="https://github.com/eggysh"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 underline-offset-4 transition-colors hover:text-foreground hover:underline"
+          >
+            <GitHubBrandIcon className="size-3.5 bg-transparent" />
+            <span>GitHub</span>
+          </a>
           <Link
             href="/terms"
             className="underline-offset-4 transition-colors hover:text-foreground hover:underline"

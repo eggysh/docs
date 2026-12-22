@@ -1,3 +1,4 @@
+import * as React from "react"
 import { cn } from "@/lib/utils"
 import { RocketIcon } from "lucide-react"
 
@@ -23,11 +24,32 @@ const ICON_CLASSES: Record<EggyBrandMarkSize, string> = {
   sidebar: "size-4",
 }
 
+/**
+ * Primary Eggy brand emblem (`bg-primary text-primary-foreground`) reserved for
+ * the main Eggy Docs brand header, legal headers, 404 screen, and OG/favicon.
+ */
 export function EggyBrandMark({ size = "md", className }: EggyBrandMarkProps) {
   return (
     <div className={cn(CONTAINER_CLASSES[size], className)}>
       <RocketIcon className={ICON_CLASSES[size]} />
     </div>
+  )
+}
+
+/**
+ * Transparent Eggy brand mark (`bg-transparent`, inherits `currentColor`) used
+ * everywhere an icon represents Eggy Studio or secondary Eggy ecosystem items.
+ */
+export function EggyBrandIcon({
+  className,
+  ...props
+}: React.ComponentProps<typeof RocketIcon>) {
+  return (
+    <RocketIcon
+      aria-hidden="true"
+      className={cn("size-4 shrink-0 bg-transparent", className)}
+      {...props}
+    />
   )
 }
 

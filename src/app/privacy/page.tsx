@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { EggyBrandMark } from "@/components/eggy-brand-mark"
+import { EggyBrandIcon, EggyBrandMark } from "@/components/eggy-brand-mark"
 import { HistoryBackButton } from "@/components/history-back-button"
 import { SiteLegalFooter } from "@/components/site-legal-footer"
 import { APP_VERSION, SITE_NAME } from "@/lib/site-config"
@@ -62,6 +62,7 @@ export default function PrivacyPage() {
                 rel="noopener noreferrer"
                 className="font-medium text-primary underline underline-offset-4"
               >
+                <EggyBrandIcon className="mr-1 inline-block size-3.5 align-[-2px] bg-transparent" />
                 eggy.sh/privacy
               </a>
               .

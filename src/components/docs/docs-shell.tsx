@@ -58,8 +58,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { EggyBrandMark } from "@/components/eggy-brand-mark"
+import { EggyBrandIcon, EggyBrandMark } from "@/components/eggy-brand-mark"
+import {
+  GitHubBrandIcon,
+  NpmBrandIcon,
+} from "@/components/third-party-brand-icons"
 import { SiteLegalFooter } from "@/components/site-legal-footer"
+import { resolveDocIcon } from "@/components/docs/doc-nav-icons"
 import {
   DocsRightTocContent,
   DocsRightTocRail,
@@ -82,23 +87,13 @@ import type {
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
-  BookOpenIcon,
-  BotIcon,
   CheckIcon,
-  CodeXmlIcon,
   ExternalLinkIcon,
-  GitBranchIcon,
   GlobeIcon,
-  LayersIcon,
   ListTreeIcon,
   MoonIcon,
-  PackageCheckIcon,
-  RocketIcon,
   SearchIcon,
-  ShieldCheckIcon,
   SunIcon,
-  TerminalIcon,
-  WorkflowIcon,
 } from "lucide-react"
 
 function subscribeNoop(): () => void {
@@ -114,31 +109,6 @@ function useRuntimeStage(fallbackStage: RuntimeStageLabel): RuntimeStageLabel {
         : fallbackStage,
     () => fallbackStage
   )
-}
-
-function resolveDocIcon(slug: string) {
-  switch (slug) {
-    case "/":
-      return BookOpenIcon
-    case "/guides/quickstart":
-      return RocketIcon
-    case "/guides/gitflow":
-      return GitBranchIcon
-    case "/guides/cli":
-      return TerminalIcon
-    case "/guides/gitops":
-      return WorkflowIcon
-    case "/guides/security-oidc":
-      return ShieldCheckIcon
-    case "/guides/distribution":
-      return GlobeIcon
-    case "/cli/deps":
-      return PackageCheckIcon
-    case "/cli/dependabot":
-      return BotIcon
-    default:
-      return BookOpenIcon
-  }
 }
 
 const STAGE_ITEMS: ReadonlyArray<{
@@ -285,7 +255,7 @@ function DocsLeftSidebar({
                   />
                 }
               >
-                <LayersIcon />
+                <EggyBrandIcon />
                 <span className="flex-1 truncate">Eggy Studio</span>
                 <ExternalLinkIcon className="size-3.5 text-muted-foreground" />
               </SidebarMenuButton>
@@ -303,8 +273,26 @@ function DocsLeftSidebar({
                   />
                 }
               >
-                <CodeXmlIcon />
+                <GitHubBrandIcon />
                 <span className="flex-1 truncate">GitHub @eggysh</span>
+                <ExternalLinkIcon className="size-3.5 text-muted-foreground" />
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip="NPM @eggysh"
+                nativeButton={false}
+                render={
+                  <a
+                    href="https://www.npmjs.com/org/eggysh"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={handleNavClick}
+                  />
+                }
+              >
+                <NpmBrandIcon />
+                <span className="flex-1 truncate">NPM @eggysh</span>
                 <ExternalLinkIcon className="size-3.5 text-muted-foreground" />
               </SidebarMenuButton>
             </SidebarMenuItem>

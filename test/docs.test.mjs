@@ -146,3 +146,78 @@ test('@eggysh/docs extracts Right-Nav ToC headings, renders GFM tables, resolves
     rmSync(pubDir, { recursive: true, force: true })
   }
 })
+
+test('@eggysh/docs covers all 19 ecosystem guides & 36 CLI commands and enforces transparent Eggy Studio & official 3rd-party icons', () => {
+  const pages = loadAndValidateDocs()
+  assert.equal(pages.length, 19)
+
+  const expectedSlugs = [
+    '/',
+    '/guides/quickstart',
+    '/guides/gitflow',
+    '/guides/scaffolding',
+    '/guides/provisioning',
+    '/guides/integrations',
+    '/guides/gitops',
+    '/guides/security-oidc',
+    '/guides/distribution',
+    '/guides/cli',
+    '/cli/setup',
+    '/cli/delivery',
+    '/cli/release',
+    '/cli/deps',
+    '/cli/dependabot',
+    '/cli/vercel',
+    '/cli/coolify',
+    '/cli/studio',
+    '/cli/account',
+  ]
+  assert.deepEqual(
+    pages.map((p) => p.slug),
+    expectedSlugs
+  )
+  assert.deepEqual(
+    pages.map((p) => p.order),
+    expectedSlugs.map((_, i) => i)
+  )
+
+  const integrationsPage = pages.find((p) => p.slug === '/guides/integrations')
+  assert.ok(integrationsPage)
+  assert.match(integrationsPage.body, /Auto-Integrated Out-of-the-Box During `eggy create`/)
+  assert.match(integrationsPage.body, /73 Studio Hub Providers/)
+  assert.match(integrationsPage.body, /14 Social Identity/)
+
+  const setupPage = pages.find((p) => p.slug === '/cli/setup')
+  assert.ok(setupPage)
+  assert.match(setupPage.body, /--eggy-preset/)
+  assert.match(setupPage.body, /--coolify-generate-ssh-key/)
+
+  const brandMarkSrc = readFileSync(new URL('../src/components/eggy-brand-mark.tsx', import.meta.url), 'utf8')
+  assert.match(brandMarkSrc, /export function EggyBrandMark/)
+  assert.match(brandMarkSrc, /bg-primary text-primary-foreground/)
+  assert.match(brandMarkSrc, /export function EggyBrandIcon/)
+  assert.match(brandMarkSrc, /bg-transparent/)
+
+  const thirdPartySrc = readFileSync(new URL('../src/components/third-party-brand-icons.tsx', import.meta.url), 'utf8')
+  for (const symbol of [
+    'GitHubBrandIcon',
+    'DependabotBrandIcon',
+    'NpmBrandIcon',
+    'VercelBrandIcon',
+    'CoolifyBrandIcon',
+    'SupabaseBrandIcon',
+    'CloudflareBrandIcon',
+    'CodeRabbitBrandIcon',
+    'CodecovBrandIcon',
+    'resolveExternalLinkBrandIcon',
+    'resolveProviderNameBrandIcon',
+  ]) {
+    assert.ok(thirdPartySrc.includes(`export function ${symbol}`), `Missing ${symbol}`)
+  }
+
+  const docsShellSrc = readFileSync(new URL('../src/components/docs/docs-shell.tsx', import.meta.url), 'utf8')
+  assert.match(docsShellSrc, /<EggyBrandMark size="sidebar" \/>/)
+  assert.match(docsShellSrc, /<EggyBrandIcon \/>\s*<span[^>]*>Eggy Studio<\/span>/)
+  assert.match(docsShellSrc, /<GitHubBrandIcon \/>\s*<span[^>]*>GitHub @eggysh<\/span>/)
+  assert.match(docsShellSrc, /<NpmBrandIcon \/>\s*<span[^>]*>NPM @eggysh<\/span>/)
+})

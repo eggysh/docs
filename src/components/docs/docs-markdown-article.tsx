@@ -8,12 +8,27 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { CodeBlockCard } from "@/components/docs/code-block-card"
+import { resolveDocIcon } from "@/components/docs/doc-nav-icons"
+import {
+  resolveExternalLinkBrandIcon,
+  resolveProviderNameBrandIcon,
+} from "@/components/third-party-brand-icons"
 import type {
   DocBlock,
   DocPageSummary,
   InlineToken,
 } from "@/lib/docs-server"
 import { ArrowRightIcon, HashIcon, InfoIcon } from "lucide-react"
+
+const PROVIDER_COLUMN_HEADER_RE =
+  /^(?:provider|service|platform|integration|app|github app|cloud|cloud provider|gateway|identity provider|tool|registry|target)\b/i
+
+function extractPlainTextFromTokens(tokens: InlineToken[]): string {
+  return tokens
+    .map((token) => (token.type === "link" ? token.label : token.value))
+    .join("")
+    .trim()
+}
 
 function renderInlineTokens(tokens: InlineToken[], keyPrefix: string): React.ReactNode {
   return tokens.map((token, idx) => {
@@ -55,6 +70,9 @@ function renderInlineTokens(tokens: InlineToken[], keyPrefix: string): React.Rea
       token.label
     )
     if (isExternal) {
+      const ExternalBrandIcon = !token.isCode
+        ? resolveExternalLinkBrandIcon(token.href, token.label)
+        : null
       return (
         <a
           key={key}
@@ -63,6 +81,9 @@ function renderInlineTokens(tokens: InlineToken[], keyPrefix: string): React.Rea
           rel="noopener noreferrer"
           className="font-medium text-primary underline underline-offset-4 transition-colors hover:text-primary/80"
         >
+          {ExternalBrandIcon && (
+            <ExternalBrandIcon className="mr-1 inline-block size-3.5 shrink-0 align-[-2px] bg-transparent" />
+          )}
           {content}
         </a>
       )
@@ -169,6 +190,10 @@ export function DocsMarkdownArticle({
         }
 
         if (block.type === "table") {
+          const firstHeaderText = block.headers[0]
+            ? extractPlainTextFromTokens(block.headers[0])
+            : ""
+          const showProviderColumnIcons = PROVIDER_COLUMN_HEADER_RE.test(firstHeaderText)
           return (
             <div
               key={key}
@@ -193,14 +218,31 @@ export function DocsMarkdownArticle({
                       key={`${key}-tr-${rIdx}`}
                       className="transition-colors hover:bg-muted/30"
                     >
-                      {row.map((cellTokens, cIdx) => (
-                        <td
-                          key={`${key}-td-${rIdx}-${cIdx}`}
-                          className="px-4 py-3 align-top text-muted-foreground"
-                        >
-                          {renderInlineTokens(cellTokens, `${key}-td-${rIdx}-${cIdx}`)}
-                        </td>
-                      ))}
+                      {row.map((cellTokens, cIdx) => {
+                        const RowBrandIcon =
+                          cIdx === 0 && showProviderColumnIcons
+                            ? resolveProviderNameBrandIcon(
+                                extractPlainTextFromTokens(cellTokens)
+                              )
+                            : null
+                        return (
+                          <td
+                            key={`${key}-td-${rIdx}-${cIdx}`}
+                            className="px-4 py-3 align-top text-muted-foreground"
+                          >
+                            {RowBrandIcon ? (
+                              <span className="inline-flex items-start gap-2">
+                                <RowBrandIcon className="mt-0.5 size-4 shrink-0 bg-transparent text-foreground" />
+                                <span>
+                                  {renderInlineTokens(cellTokens, `${key}-td-${rIdx}-${cIdx}`)}
+                                </span>
+                              </span>
+                            ) : (
+                              renderInlineTokens(cellTokens, `${key}-td-${rIdx}-${cIdx}`)
+                            )}
+                          </td>
+                        )
+                      })}
                     </tr>
                   ))}
                 </tbody>
@@ -256,25 +298,31 @@ export function DocsMarkdownArticle({
       {isHomePage && guideCards.length > 0 && (
         <section aria-label="Explore Eggy Documentation" className="pt-4">
           <div className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2">
-            {guideCards.map((guide) => (
-              <Link
-                key={guide.slug}
-                href={guide.slug}
-                className="group block min-w-0 focus-visible:outline-none"
-              >
-                <Card className="h-full transition-colors group-hover:border-primary/40 group-hover:bg-accent/40 group-focus-visible:ring-[3px] group-focus-visible:ring-ring/50">
-                  <CardHeader>
-                    <CardTitle className="flex items-center justify-between gap-2 text-base">
-                      <span className="truncate">{guide.title}</span>
-                      <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
-                    </CardTitle>
-                    <CardDescription className="line-clamp-2 text-xs leading-relaxed sm:text-sm">
-                      {guide.description}
-                    </CardDescription>
-                  </CardHeader>
-                </Card>
-              </Link>
-            ))}
+            {guideCards.map((guide) => {
+              const GuideIcon = resolveDocIcon(guide.slug)
+              return (
+                <Link
+                  key={guide.slug}
+                  href={guide.slug}
+                  className="group block min-w-0 focus-visible:outline-none"
+                >
+                  <Card className="h-full transition-colors group-hover:border-primary/40 group-hover:bg-accent/40 group-focus-visible:ring-[3px] group-focus-visible:ring-ring/50">
+                    <CardHeader>
+                      <CardTitle className="flex items-center justify-between gap-2 text-base">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <GuideIcon className="size-4 shrink-0 bg-transparent text-foreground/85" />
+                          <span className="truncate">{guide.title}</span>
+                        </span>
+                        <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+                      </CardTitle>
+                      <CardDescription className="line-clamp-2 text-xs leading-relaxed sm:text-sm">
+                        {guide.description}
+                      </CardDescription>
+                    </CardHeader>
+                  </Card>
+                </Link>
+              )
+            })}
           </div>
         </section>
       )}

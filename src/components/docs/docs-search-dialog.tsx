@@ -14,11 +14,13 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { resolveDocIcon } from "@/components/docs/doc-nav-icons"
 import type { DocSearchEntry } from "@/lib/docs-server"
-import { FileTextIcon, HashIcon, SearchIcon } from "lucide-react"
+import { HashIcon, SearchIcon } from "lucide-react"
 
 interface SearchHit {
   key: string
+  slug: string
   href: string
   title: string
   subtitle: string
@@ -62,6 +64,7 @@ export function DocsSearchDialog({
       if (pageMatches) {
         out.push({
           key: `page:${entry.slug}`,
+          slug: entry.slug,
           href: entry.slug,
           title: entry.title,
           subtitle: entry.description,
@@ -75,6 +78,7 @@ export function DocsSearchDialog({
           if (h.text.toLowerCase().includes(normalizedQuery)) {
             out.push({
               key: `heading:${entry.slug}#${h.id}`,
+              slug: entry.slug,
               href: `${entry.slug === "/" ? "" : entry.slug}#${h.id}`,
               title: h.text,
               subtitle: entry.title,
@@ -129,35 +133,38 @@ export function DocsSearchDialog({
               </div>
             ) : (
               <div className="flex flex-col gap-1">
-                {hits.map((hit) => (
-                  <Button
-                    key={hit.key}
-                    variant="ghost"
-                    className="h-auto w-full justify-start rounded-xl px-3 py-2.5 text-left whitespace-normal"
-                    onClick={() => handleSelect(hit.href)}
-                  >
-                    <div className="flex w-full min-w-0 items-start gap-2.5">
-                      {hit.isHeading ? (
-                        <HashIcon className="mt-0.5 size-4 shrink-0 text-primary" />
-                      ) : (
-                        <FileTextIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="truncate font-medium text-foreground">
-                            {hit.title}
-                          </span>
-                          <Badge variant="secondary" className="shrink-0 text-[10px]">
-                            {hit.group}
-                          </Badge>
+                {hits.map((hit) => {
+                  const PageIcon = resolveDocIcon(hit.slug)
+                  return (
+                    <Button
+                      key={hit.key}
+                      variant="ghost"
+                      className="h-auto w-full justify-start rounded-xl px-3 py-2.5 text-left whitespace-normal"
+                      onClick={() => handleSelect(hit.href)}
+                    >
+                      <div className="flex w-full min-w-0 items-start gap-2.5">
+                        {hit.isHeading ? (
+                          <HashIcon className="mt-0.5 size-4 shrink-0 text-primary" />
+                        ) : (
+                          <PageIcon className="mt-0.5 size-4 shrink-0 bg-transparent text-muted-foreground" />
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="truncate font-medium text-foreground">
+                              {hit.title}
+                            </span>
+                            <Badge variant="secondary" className="shrink-0 text-[10px]">
+                              {hit.group}
+                            </Badge>
+                          </div>
+                          <p className="mt-0.5 line-clamp-1 text-xs font-normal text-muted-foreground">
+                            {hit.subtitle}
+                          </p>
                         </div>
-                        <p className="mt-0.5 line-clamp-1 text-xs font-normal text-muted-foreground">
-                          {hit.subtitle}
-                        </p>
                       </div>
-                    </div>
-                  </Button>
-                ))}
+                    </Button>
+                  )
+                })}
               </div>
             )}
           </ScrollArea>
