@@ -222,3 +222,161 @@ test('@eggysh/docs covers all 20 ecosystem guides & 37 CLI commands and enforces
   assert.match(docsShellSrc, /<GitHubBrandIcon \/>\s*<span[^>]*>GitHub @eggysh<\/span>/)
   assert.match(docsShellSrc, /<NpmBrandIcon \/>\s*<span[^>]*>NPM @eggysh<\/span>/)
 })
+
+test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across every footer surface', () => {
+  const siteLegalFooterSrc = readFileSync(
+    new URL('../src/components/site-legal-footer.tsx', import.meta.url),
+    'utf8'
+  )
+  assert.match(
+    siteLegalFooterSrc,
+    /Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink/,
+    'SiteLegalFooter must group FeedbackActionLink alongside Terms of Service and Privacy Policy'
+  )
+
+  for (const relPath of [
+    '../src/components/docs/docs-shell.tsx',
+    '../src/app/terms/page.tsx',
+    '../src/app/privacy/page.tsx',
+    '../src/app/not-found.tsx',
+    '../src/app/error.tsx',
+  ]) {
+    const src = readFileSync(new URL(relPath, import.meta.url), 'utf8')
+    assert.ok(
+      src.includes('<SiteLegalFooter'),
+      `${relPath} must render SiteLegalFooter so Feedback is available on every footer`
+    )
+  }
+
+  const globalErrorSrc = readFileSync(
+    new URL('../src/app/global-error.tsx', import.meta.url),
+    'utf8'
+  )
+  assert.match(
+    globalErrorSrc,
+    /Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink/,
+    'global-error.tsx footer must group FeedbackActionLink alongside Terms of Service and Privacy Policy'
+  )
+
+  const feedbackDialogSrc = readFileSync(
+    new URL('../src/components/feedback-action-dialog.tsx', import.meta.url),
+    'utf8'
+  )
+  assert.ok(feedbackDialogSrc.includes('fetch("/api/feedback"'))
+  assert.ok(feedbackDialogSrc.includes('<Dialog'))
+  assert.ok(feedbackDialogSrc.includes('<Textarea'))
+  assert.equal(feedbackDialogSrc.includes('select-none'), false)
+  assert.equal(feedbackDialogSrc.includes('cursor-default'), false)
+
+  const feedbackRouteSrc = readFileSync(
+    new URL('../src/app/api/feedback/route.ts', import.meta.url),
+    'utf8'
+  )
+  assert.ok(feedbackRouteSrc.includes('"Cache-Control": "no-store"'))
+  assert.ok(feedbackRouteSrc.includes('isSameOriginMutation'))
+  assert.ok(feedbackRouteSrc.includes('MAX_FEEDBACK_BODY_BYTES'))
+  assert.ok(feedbackRouteSrc.includes('RATE_LIMIT_MAX_REQUESTS'))
+  assert.ok(feedbackRouteSrc.includes('redirect: "error"'))
+  assert.ok(feedbackRouteSrc.includes('AbortSignal.timeout('))
+
+  const outDir = mkdtempSync(join(tmpdir(), 'eggy-docs-footer-'))
+  try {
+    buildDocumentationSite({ distDir: outDir, useGitHistory: false, env: {} })
+    const indexHtml = readFileSync(join(outDir, 'index.html'), 'utf8')
+    assert.match(
+      indexHtml,
+      /<footer>[\s\S]*Terms of Service[\s\S]*Privacy Policy[\s\S]*Feedback[\s\S]*<\/footer>/
+    )
+  } finally {
+    rmSync(outDir, { recursive: true, force: true })
+  }
+})
+
+test('@eggysh/docs directs the top-left sidebar Eggy brand and static header brand to the Eggy landing page', async () => {
+  const {
+    isSameSiteStudioHost,
+    resolveStudioLandingNavigationUrl,
+  } = await import('../src/lib/site-config.ts')
+
+  assert.equal(isSameSiteStudioHost('localhost', 'http://localhost:3000'), true)
+  assert.equal(isSameSiteStudioHost('docs.eggy.sh', 'https://eggy.sh'), true)
+  assert.equal(isSameSiteStudioHost('docs-stg.eggy.sh', 'https://stg.eggy.sh'), true)
+  assert.equal(isSameSiteStudioHost('docs-hot.eggy.sh', 'https://hot.eggy.sh'), true)
+  assert.equal(isSameSiteStudioHost('docs-dev.eggy.sh', 'https://dev.eggy.sh'), true)
+  assert.equal(isSameSiteStudioHost('127.0.0.1', 'http://localhost:3000'), false)
+  assert.equal(
+    isSameSiteStudioHost('eggy-docs-preview.vercel.app', 'https://stg.eggy.sh'),
+    false
+  )
+  assert.equal(isSameSiteStudioHost(undefined, 'https://eggy.sh'), false)
+
+  assert.equal(
+    resolveStudioLandingNavigationUrl('LOCAL', 'localhost'),
+    'http://localhost:3000/surface?to=landing'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('PROD', 'docs.eggy.sh'),
+    'https://eggy.sh/surface?to=landing'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('STG', 'docs-stg.eggy.sh'),
+    'https://stg.eggy.sh/surface?to=landing'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('HOT', 'docs-hot.eggy.sh'),
+    'https://hot.eggy.sh/surface?to=landing'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('DEV', 'docs-dev.eggy.sh'),
+    'https://dev.eggy.sh/surface?to=landing'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('LOCAL', '127.0.0.1'),
+    'http://localhost:3000'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('STG', 'eggy-docs-preview.vercel.app'),
+    'https://stg.eggy.sh'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('PROD', undefined),
+    'https://eggy.sh'
+  )
+
+  const docsShellSrc = readFileSync(
+    new URL('../src/components/docs/docs-shell.tsx', import.meta.url),
+    'utf8'
+  )
+  const sidebarHeaderMatch = docsShellSrc.match(
+    /<SidebarHeader[\s\S]*?<\/SidebarHeader>/
+  )
+  assert.ok(sidebarHeaderMatch, 'DocsLeftSidebar must render SidebarHeader')
+  const sidebarHeaderSrc = sidebarHeaderMatch[0]
+  assert.match(sidebarHeaderSrc, /tooltip="Back to Landing Page"/)
+  assert.match(
+    sidebarHeaderSrc,
+    /<a[\s\S]*?href=\{studioOrigin\}[\s\S]*?onClick=\{handleLandingBrandClick\}/
+  )
+  assert.equal(
+    sidebarHeaderSrc.includes('<Link href="/"'),
+    false,
+    'SidebarHeader top-left brand must direct to the Eggy landing page instead of in-docs /'
+  )
+  assert.match(
+    docsShellSrc,
+    /<BreadcrumbLink render=\{<Link href="\/" \/>\}>/,
+    'Center breadcrumb must keep Eggy Docs root navigation'
+  )
+
+  const outDir = mkdtempSync(join(tmpdir(), 'eggy-docs-brand-'))
+  try {
+    buildDocumentationSite({ distDir: outDir, useGitHistory: false, env: {} })
+    const indexHtml = readFileSync(join(outDir, 'index.html'), 'utf8')
+    assert.match(
+      indexHtml,
+      /<header>[\s\S]*<a href="https:\/\/eggy\.sh"><strong>Eggy Docs<\/strong><\/a>[\s\S]*<\/header>/
+    )
+  } finally {
+    rmSync(outDir, { recursive: true, force: true })
+  }
+})
