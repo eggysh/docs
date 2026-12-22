@@ -66,7 +66,7 @@ Every repository created by Eggy completes a hardened, auditable Day-0 pipeline 
 2. **6 Signed GitHub Rulesets**:
    - `main` (merge-commit-only, signed commits required, `0` bypass actors)
    - `dev` (squash-merge-only, signed commits required)
-   - `release/v*` & `hotfix/v*` (ephemeral staging & hotfix release gates)
+   - `release/v*` & `hotfix/v*` (ephemeral staging & hotfix release gates — strictly accepting non-breaking `fix/*` Squash PRs only)
    - Immutable SemVer tags (`v*.*.*`, `0` bypass actors)
    - Floating major/minor tags (`v*`)
    - `Eggy dependabot Pool Protection` (bot-only `chore/dependabot` isolation)
@@ -91,19 +91,19 @@ pnpm dev
 
 ## Your First Governed Delivery Cycle
 
-Once you finish building your first feature on `feat/init-feat` (or any new task branch created with `eggy task`):
+Once you finish building your first feature on `feat/init-feat` (or any new task branch created with idempotent `eggy task` — never use raw `git checkout -b`, and note that `eggy task <type> "<title>"` immediately creates the 1:1 GitHub Issue and auto-creates-or-checks-out `<type>/<slug>` from `dev` even when run from `release/*` or `hotfix/v*`):
 
 ```sh
-# 1. Start a new feature task from dev (optional if already on feat/init-feat)
+# 1. Start or switch onto a feature task from dev (immediately opens 1:1 GitHub Issue + branch)
 eggy task feat "user billing dashboard" --scope billing --desc "Add Polar subscription overview"
 
 # 2. Sync origin/dev, run incremental checks, scan for secrets/BiDi, and commit locally
 eggy commit --check
 
-# 3. Push, open Draft PR, gate CI/Codecov & CodeRabbit, squash-merge into dev, & prune branch
+# 3. Push, open Draft PR, gate CI/Codecov & CodeRabbit, squash-merge into dev, & prune branch (leaving only main & dev locally)
 eggy push
 
-# 4. Prepare Staging release (cuts release/v0.1.0 -> stg, calculates SemVer, gates UAT)
+# 4. Prepare Staging release (cuts release/v0.1.0 -> stg; use `eggy task fix "<bug>" --release` for UAT fixes, or `eggy hotfix "<bug>"` for prod hotfixes)
 eggy release
 
 # 5. Promote Staging -> main via Signed Merge Commit, Cloud-Signed Tag/Release, & Production CD

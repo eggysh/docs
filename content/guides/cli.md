@@ -36,6 +36,7 @@ eggy version --doctor
 - **Zero-Mutation Preview (`--dry-run`)**: Validates inputs, branch governance, SemVer calculations, or infrastructure plans locally without mutating Git refs or calling destructive APIs.
 - **Machine-Readable Output (`--json`)**: Emits structured JSON payloads for scripting, IDE extensions, and AI coding agents (including `eggy help --json` and `eggy version --verbose --json`).
 - **Typo-Tolerant Command Suggestions**: Bounded Levenshtein matching suggests the closest valid command if you mistype a command or help topic.
+- **Idempotent `eggy task` Provisioning, Strict `release/*` / `hotfix/v*` `fix/*`-Only Rule, & Default Release Freeze**: Never create branches manually with `git checkout -b` or `git switch -c`. Running `eggy task <type> "<title>"` idempotently creates (or reuses) the 1:1 GitHub Issue `<type>: <title>` immediately and creates-or-checks-out `<type>/<slug>` from `origin/dev` — even when executed while checked out on `release/*`, `hotfix/v*`, `main`, or `dev`. Ephemeral `release/*` and `hotfix/v*` lanes strictly accept non-breaking `fix/*` branches only (`eggy task fix "<bug>" --release` or `eggy hotfix "<bug>"`), newer `dev` commits are strictly excluded from active `release/v*` / `hotfix/v*` by default until `eggy production` + `main -> dev` sync complete (use `--resume` to advance a frozen Draft `release/v*`, or `[NOT RECOMMENDED]` `--sync-dev` on `release/v*` only — strictly forbidden on `hotfix/v*` — and `--cherry-pick <fix-sha>` on `release/v*` or `hotfix/v*` for non-breaking `fix` commits only), and merged topic branches are automatically pruned so idle local clones keep only standing `main` and `dev` branches.
 - **Secure Local Credentials**: Eggy SaaS Cloud sessions live at `~/.config/eggy/credentials.json` (`0600` permissions inside `0700` directory); secrets for integrations and passwords are read strictly from environment variables and never accepted as raw CLI arguments.
 
 ## Master 37-Command Index
@@ -52,7 +53,7 @@ eggy version --doctor
 
 | Command | Aliases | Summary | Full Flags Reference |
 | :--- | :--- | :--- | :--- |
-| **`eggy task`** | `branch`, `issue` | Create & assign Issue `<type>[(<scope>)]: <title>`, link branch from `dev`/`hotfix`/`release`, & check out | [`eggy task`](/cli/delivery#eggy-task) |
+| **`eggy task`** | `branch`, `issue` | Idempotently create/reuse 1:1 Issue `<type>[(<scope>)]: <title>` & create-or-checkout `<type>/<slug>` from `dev` (`--release`/`--hotfix` strictly for non-breaking `fix/*` only) | [`eggy task`](/cli/delivery#eggy-task) |
 | **`eggy commit`** | `ci-local`, `checkpoint` | Sync remote/local base, run fast uncommitted checks (`--check`), scan staged files, & commit locally | [`eggy commit`](/cli/delivery#eggy-commit) |
 | **`eggy push`** | `pr`, `ship` | Run `eggy commit`, push, open Draft PR, gate CI/Codecov & CodeRabbit (or `--async`), & squash-merge | [`eggy push`](/cli/delivery#eggy-push) |
 | **`eggy status`** | `st`, `info` | Show active branch, linked Issue, dev queue lock state, ahead/behind delta, & next SemVer tag | [`eggy status`](/cli/delivery#eggy-status) |
@@ -64,8 +65,8 @@ eggy version --doctor
 | Command | Aliases | Summary | Full Flags Reference |
 | :--- | :--- | :--- | :--- |
 | **`eggy release`** | `rel`, `stage`, `staging` | Calculate SemVer, confirm repo+version, cut linked `release/v<ver>` -> Staging (`stg`), & gate checks | [`eggy release`](/cli/release#eggy-release) |
-| **`eggy production`** | `prod`, `promote` | Merge `release/v<ver>` (or `hotfix`) -> `main` via Signed Merge Commit, Cloud-Signed Tag/Release, & CD | [`eggy production`](/cli/release#eggy-production) |
-| **`eggy hotfix`** | `hf` | Sync `hotfix` from `main`, open Issue `fix: <summary>`, & check out `fix/<slug>` for urgent patch | [`eggy hotfix`](/cli/release#eggy-hotfix) |
+| **`eggy production`** | `prod`, `promote` | Merge `release/v<ver>` (or `hotfix/v<ver>`) -> `main` via Signed Merge Commit, Cloud-Signed Tag/Release, & CD | [`eggy production`](/cli/release#eggy-production) |
+| **`eggy hotfix`** | `hf` | Cut `hotfix/v<ver>` from `main`, open Issue `fix: <bug>`, & check out `fix/<slug>` (`fix/*` only) | [`eggy hotfix`](/cli/release#eggy-hotfix) |
 | **`eggy rollback`** | `undo` | Prepare an auditable signed monotonic patch revert (`fix/rollback-<tag>`) without deleting tags | [`eggy rollback`](/cli/release#eggy-rollback) |
 
 ### Cloud, Self-Hosted, & NPM OIDC Provisioning
