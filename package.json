@@ -33,10 +33,10 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "dev": "node src/build-docs.mjs --public-only && next dev",
+    "dev": "node src/build-docs.mjs --public-only && next dev --port 3002",
     "build": "node src/build-docs.mjs --public-only && next build",
     "build:static": "node src/build-docs.mjs",
-    "start": "next start",
+    "start": "next start --port 3002",
     "typecheck": "next typegen && tsc --noEmit",
     "check:ui": "node scripts/verify-design-system.mjs",
     "check:nextjs": "node scripts/verify-nextjs-best-practices.mjs",

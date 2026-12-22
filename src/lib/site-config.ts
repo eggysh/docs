@@ -50,6 +50,8 @@ export const EGGY_DOCS_STAGE_URLS: Record<Exclude<RuntimeStageLabel, "LOCAL">, s
   DEV: "https://docs-dev.eggy.sh",
 }
 
+export const EGGY_LOCAL_DOCS_URL = "http://localhost:3002"
+
 export const EGGY_STUDIO_STAGE_URLS: Record<RuntimeStageLabel, string> = {
   PROD: "https://eggy.sh",
   STG: "https://stg.eggy.sh",
@@ -143,5 +145,5 @@ export function getSiteUrl(): string {
 
   return process.env.NODE_ENV === "production"
     ? "https://docs.eggy.sh"
-    : "http://localhost:3000"
+    : EGGY_LOCAL_DOCS_URL
 }

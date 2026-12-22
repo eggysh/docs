@@ -68,6 +68,7 @@ import { DocsSearchDialog } from "@/components/docs/docs-search-dialog"
 import {
   APP_VERSION,
   EGGY_DOCS_STAGE_URLS,
+  EGGY_LOCAL_DOCS_URL,
   EGGY_STUDIO_STAGE_URLS,
   resolveRuntimeStageLabel,
   type RuntimeStageLabel,
@@ -141,7 +142,7 @@ function resolveDocIcon(slug: string) {
 }
 
 const STAGE_ITEMS: ReadonlyArray<{
-  stage: Exclude<RuntimeStageLabel, "LOCAL">
+  stage: RuntimeStageLabel
   label: string
   host: string
   origin: string
@@ -348,6 +349,18 @@ export function DocsShell({
   const [mobileTocOpen, setMobileTocOpen] = React.useState(false)
 
   const currentSlugPath = currentPage.slug === "/" ? "" : currentPage.slug
+  const visibleStageItems =
+    stageLabel === "LOCAL"
+      ? [
+          {
+            stage: "LOCAL" as const,
+            label: "Local",
+            host: "localhost:3002",
+            origin: EGGY_LOCAL_DOCS_URL,
+          },
+          ...STAGE_ITEMS,
+        ]
+      : STAGE_ITEMS
 
   return (
     <SidebarProvider>
@@ -467,7 +480,7 @@ export function DocsShell({
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                  {STAGE_ITEMS.map((envItem) => (
+                  {visibleStageItems.map((envItem) => (
                     <DropdownMenuItem
                       key={envItem.stage}
                       render={
