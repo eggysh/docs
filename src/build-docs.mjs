@@ -116,7 +116,7 @@ export function readDocsVersion({ env = process.env, version, useGitHistory = tr
   try {
     const pkg = JSON.parse(readFileSync(join(ROOT_DIR, 'package.json'), 'utf8'))
     const clean = String(pkg.version || '0.0.1').trim().replace(/^v/i, '')
-    return clean || '0.0.1'
+    return clean && clean !== '0.0.0-development' ? clean : '0.0.1'
   } catch {
     return '0.0.1'
   }

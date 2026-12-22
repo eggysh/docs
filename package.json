@@ -1,8 +1,8 @@
 {
   "name": "@eggysh/docs",
-  "version": "0.0.1",
+  "version": "0.0.0-development",
   "private": true,
-  "description": "Official public documentation for Eggy (docs.eggy.sh) — Next.js 16 App Router with strict shadcn/ui preset b44FiwNyC, left main navigation sidebar, right scroll sub-navigation, guides, CLI reference, GitOps Marketplace Action setup, Zero-PAT OIDC architecture, and 3-Tier Zero-Sync-Commit GitFlow handbook.",
+  "description": "Official guides, tutorials, and product documentation for Eggy (docs.eggy.sh).",
   "type": "module",
   "license": "MIT",
   "author": {
