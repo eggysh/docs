@@ -31,7 +31,8 @@ Calculates the next monotonic SemVer 2.0 tag from commits ahead of `main` (`brea
 | `-y, --yes` | `false` | Auto-confirm calculated SemVer release version (CI/non-interactive parity). |
 | `--domain <fqdn>` | — | Optional custom root domain for Staging/Production URL display. |
 | `--hotfix` | `false` | Prepare release from `<hotfix-branch> -> <main-branch>` instead of `<dev-branch>`. |
-| `--sync-dev` | `false` | Sync newer `<dev-branch>` commits into an active staged `release/v*` branch. |
+| `--resume` | `false` | Advance an already-staged frozen `release/v*` PR through CI/CodeRabbit without pulling newer `<dev-branch>` commits. |
+| `--sync-dev` | `false` | **[NOT RECOMMENDED]** Sync newer non-breaking `fix` commits from `<dev-branch>` into an active staged `release/v*` branch (breaks release freeze; strictly forbidden on `--hotfix`; re-runs CI & CodeRabbit). |
 | `--sync-main` | `false` | Merge `<main-branch>` server-side into candidate branch when behind `main`. |
 | `--allow-failing-source` | `false` | Allow cutting a release branch even if `dev` HEAD has a failing CI check. |
 | `--merge` | `false` | Immediately Merge Commit into `<main-branch>` after checks & review pass. |
