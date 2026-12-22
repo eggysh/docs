@@ -448,6 +448,9 @@ function renderStaticHtmlPage(page, allPages, releaseVersion) {
     <footer>
       <span>&copy; ${new Date().getFullYear()} Eggy Docs. All rights reserved.</span>
       <nav aria-label="Legal and policy links">
+        <a href="https://eggy.sh">Eggy Studio</a>
+        <a href="https://support.eggy.sh">Support</a>
+        <a href="https://status.eggy.sh">Status</a>
         <a href="/terms">Terms of Service</a>
         <a href="/privacy">Privacy Policy</a>
         <a href="mailto:support@eggy.sh?subject=Eggy%20Docs%20Feedback">Feedback</a>
