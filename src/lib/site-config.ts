@@ -147,3 +147,38 @@ export function getSiteUrl(): string {
     ? "https://docs.eggy.sh"
     : EGGY_LOCAL_DOCS_URL
 }
+
+export function isSameSiteStudioHost(
+  currentHostname: string | undefined,
+  studioOrigin: string
+): boolean {
+  const current = (currentHostname || "").trim().toLowerCase()
+  if (!current) return false
+  try {
+    const target = new URL(studioOrigin).hostname.trim().toLowerCase()
+    if (current === target) return true
+    const isLocalhost = (host: string) =>
+      host === "localhost" || host.endsWith(".localhost")
+    if (isLocalhost(current) && isLocalhost(target)) return true
+    if (
+      (current === "eggy.sh" || current.endsWith(".eggy.sh")) &&
+      (target === "eggy.sh" || target.endsWith(".eggy.sh"))
+    ) {
+      return true
+    }
+    return false
+  } catch {
+    return false
+  }
+}
+
+export function resolveStudioLandingNavigationUrl(
+  stage: RuntimeStageLabel,
+  currentHostname?: string
+): string {
+  const studioOrigin = EGGY_STUDIO_STAGE_URLS[stage]
+  if (isSameSiteStudioHost(currentHostname, studioOrigin)) {
+    return `${studioOrigin}/surface?to=landing`
+  }
+  return studioOrigin
+}

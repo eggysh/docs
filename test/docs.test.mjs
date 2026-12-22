@@ -291,3 +291,92 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
     rmSync(outDir, { recursive: true, force: true })
   }
 })
+
+test('@eggysh/docs directs the top-left sidebar Eggy brand and static header brand to the Eggy landing page', async () => {
+  const {
+    isSameSiteStudioHost,
+    resolveStudioLandingNavigationUrl,
+  } = await import('../src/lib/site-config.ts')
+
+  assert.equal(isSameSiteStudioHost('localhost', 'http://localhost:3000'), true)
+  assert.equal(isSameSiteStudioHost('docs.eggy.sh', 'https://eggy.sh'), true)
+  assert.equal(isSameSiteStudioHost('docs-stg.eggy.sh', 'https://stg.eggy.sh'), true)
+  assert.equal(isSameSiteStudioHost('docs-hot.eggy.sh', 'https://hot.eggy.sh'), true)
+  assert.equal(isSameSiteStudioHost('docs-dev.eggy.sh', 'https://dev.eggy.sh'), true)
+  assert.equal(isSameSiteStudioHost('127.0.0.1', 'http://localhost:3000'), false)
+  assert.equal(
+    isSameSiteStudioHost('eggy-docs-preview.vercel.app', 'https://stg.eggy.sh'),
+    false
+  )
+  assert.equal(isSameSiteStudioHost(undefined, 'https://eggy.sh'), false)
+
+  assert.equal(
+    resolveStudioLandingNavigationUrl('LOCAL', 'localhost'),
+    'http://localhost:3000/surface?to=landing'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('PROD', 'docs.eggy.sh'),
+    'https://eggy.sh/surface?to=landing'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('STG', 'docs-stg.eggy.sh'),
+    'https://stg.eggy.sh/surface?to=landing'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('HOT', 'docs-hot.eggy.sh'),
+    'https://hot.eggy.sh/surface?to=landing'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('DEV', 'docs-dev.eggy.sh'),
+    'https://dev.eggy.sh/surface?to=landing'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('LOCAL', '127.0.0.1'),
+    'http://localhost:3000'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('STG', 'eggy-docs-preview.vercel.app'),
+    'https://stg.eggy.sh'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('PROD', undefined),
+    'https://eggy.sh'
+  )
+
+  const docsShellSrc = readFileSync(
+    new URL('../src/components/docs/docs-shell.tsx', import.meta.url),
+    'utf8'
+  )
+  const sidebarHeaderMatch = docsShellSrc.match(
+    /<SidebarHeader[\s\S]*?<\/SidebarHeader>/
+  )
+  assert.ok(sidebarHeaderMatch, 'DocsLeftSidebar must render SidebarHeader')
+  const sidebarHeaderSrc = sidebarHeaderMatch[0]
+  assert.match(sidebarHeaderSrc, /tooltip="Back to Landing Page"/)
+  assert.match(
+    sidebarHeaderSrc,
+    /<a[\s\S]*?href=\{studioOrigin\}[\s\S]*?onClick=\{handleLandingBrandClick\}/
+  )
+  assert.equal(
+    sidebarHeaderSrc.includes('<Link href="/"'),
+    false,
+    'SidebarHeader top-left brand must direct to the Eggy landing page instead of in-docs /'
+  )
+  assert.match(
+    docsShellSrc,
+    /<BreadcrumbLink render=\{<Link href="\/" \/>\}>/,
+    'Center breadcrumb must keep Eggy Docs root navigation'
+  )
+
+  const outDir = mkdtempSync(join(tmpdir(), 'eggy-docs-brand-'))
+  try {
+    buildDocumentationSite({ distDir: outDir, useGitHistory: false, env: {} })
+    const indexHtml = readFileSync(join(outDir, 'index.html'), 'utf8')
+    assert.match(
+      indexHtml,
+      /<header>[\s\S]*<a href="https:\/\/eggy\.sh"><strong>Eggy Docs<\/strong><\/a>[\s\S]*<\/header>/
+    )
+  } finally {
+    rmSync(outDir, { recursive: true, force: true })
+  }
+})

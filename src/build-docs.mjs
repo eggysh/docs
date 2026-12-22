@@ -437,7 +437,7 @@ function renderStaticHtmlPage(page, allPages, releaseVersion) {
   </head>
   <body>
     <header>
-      <strong>Eggy Docs</strong> <span>${escapeHtml(releaseVersion)}</span>
+      <a href="https://eggy.sh"><strong>Eggy Docs</strong></a> <span>${escapeHtml(releaseVersion)}</span>
     </header>
     <nav aria-label="Documentation Navigation"><ul>${navItems}</ul></nav>
     <main>
