@@ -1,6 +1,8 @@
 # Eggy Documentation (`@eggysh/docs`)
 
-Official open-source documentation site for the **Eggy** ecosystem ([`docs.eggy.sh`](https://docs.eggy.sh)), built with **Next.js 16 App Router**, **React 19**, **Tailwind CSS v4**, and the untouched official **`shadcn/ui` preset `b44FiwNyC`** (`base-maia`, `@base-ui/react`, `neutral` + `pink`, `Outfit` + `Geist_Mono`, `lucide-react`, `pointer: true`, `rtl: false`).
+Official Eggy guides, tutorials, and product documentation.
+
+*Open-source documentation site for the Eggy ecosystem ([`docs.eggy.sh`](https://docs.eggy.sh)), built with Next.js 16 App Router, React 19, Tailwind CSS v4, and the untouched official `shadcn/ui` preset `b44FiwNyC` (`base-maia`, `@base-ui/react`, `neutral` + `pink`, `Outfit` + `Geist_Mono`, `lucide-react`, `pointer: true`, `rtl: false`).*
 
 ## 3-Pane Documentation UI Architecture
 
