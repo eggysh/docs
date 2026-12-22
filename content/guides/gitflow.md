@@ -113,7 +113,13 @@ Eggy users **never** need to generate, manage, or rotate local GPG or SSH commit
 
 ## Staging UAT Repairs, Urgent Hotfixes & Monotonic Rollbacks
 
-### Fixing Bugs Found in Staging (`release/v*`)
+### Fixing Bugs Found in Staging (`release/v*`) & Default Release Freeze
+
+By default, once a `release/v*` or `hotfix/v*` branch is active, **all newer commits merged into `dev` are strictly frozen out of the active release/hotfix**:
+- `eggy release` blocks cutting a new release while any `release/v*` or `hotfix/v*` is active, OR while `dev` has not received 100% of `main` commits (`dev` behind `main` or unresolved `chore/sync-main-*` PR open).
+- `eggy production` promotes **only** the frozen `release/v*` or `hotfix/v*` into `main` without pulling newer `dev` commits (with active `hotfix/v*` taking strict priority over `release/v*`), then automatically syncs `main -> dev`.
+- `eggy release --resume` advances an already-staged frozen Draft `release/v*` through CI/CodeRabbit without pulling newer `dev` commits.
+- **Escape Hatches (`[NOT RECOMMENDED]`):** `--sync-dev` on `eggy release` is strictly forbidden on `--hotfix`, fails closed if any delta commit in `release/v*..dev` is not a non-breaking `fix`, and forces full CI/Codecov/CodeRabbit re-verification. To backport an isolated non-breaking `fix` commit from `dev` onto `release/v*` or `hotfix/v*` through a governed `fix/*` PR, use `eggy task fix "<bug>" --release|--hotfix --cherry-pick <fix-sha>` (`[NOT RECOMMENDED]`).
 
 When QA discovers an issue on Staging (`stg`) while `release/v0.2.0` is open:
 
