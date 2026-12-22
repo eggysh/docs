@@ -35,6 +35,7 @@ Calculates the next monotonic SemVer 2.0 tag from commits ahead of `main` (`brea
 | `--sync-dev` | `false` | **[NOT RECOMMENDED]** Sync newer non-breaking `fix` commits from `<dev-branch>` into an active staged `release/v*` branch (breaks release freeze; strictly forbidden on `--hotfix`; re-runs CI & CodeRabbit). |
 | `--sync-main` | `false` | Merge `<main-branch>` server-side into candidate branch when behind `main`. |
 | `--allow-failing-source` | `false` | Allow cutting a release branch even if `dev` HEAD has a failing CI check. |
+| `--ignore-stashes` | `false` | Proceed even if unapplied `[conflict]` Eggy auto-stashes remain in `git stash list` (`[no-carry]`, manual stashes, and emergency `--hotfix` never block). |
 | `--merge` | `false` | Immediately Merge Commit into `<main-branch>` after checks & review pass. |
 | `--stage` | `false` | Pause right after Draft CI/Codecov pass before CodeRabbit review. |
 | `--draft-only` | `false` | Open/update Draft Release PR and exit immediately. |
@@ -70,6 +71,7 @@ Promotes an active Staging release (`release/v<version> -> main`) or an urgent `
 | `--hotfix` | `false` | Force production promotion from `<hotfix-branch> -> <main-branch>`. |
 | `--sync-main` | `false` | Merge `<main-branch>` server-side into staged branch when behind `main` (e.g., after hotfix). |
 | `--allow-draft` | `false` | Allow promoting a Draft `release/v*` PR directly into `<main-branch>`. |
+| `--ignore-stashes` | `false` | Proceed even if unapplied `[conflict]` Eggy auto-stashes remain in `git stash list` (never blocks `[no-carry]`, manual stashes, or emergency `--hotfix`). |
 | `--wait-deploy` | `false` | Wait for post-release CD & package GitHub Actions workflows to finish green. |
 | `--health-check` | `false` | Verify live HTTPS `<production-url>/api/health` returns `2xx` after promotion. |
 | `--health-path <path>` | `/api/health` | Custom relative path for HTTPS Production health probe (implies `--health-check`). |

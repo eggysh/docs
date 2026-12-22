@@ -167,9 +167,9 @@ Manages the optional local loopback IPC daemon (`127.0.0.1` only, bearer-authent
 | :--- | :--- |
 | **`start`** | Launch the detached background daemon on `127.0.0.1`. |
 | **`stop`** | Gracefully stop the running local daemon. |
-| **`status`** | Inspect daemon health, PID, loopback port, tray state, and registered workspace count. |
-| **`list`** (`workspaces`) | List registered local workspaces with active branch, cleanliness, and ahead/behind telemetry. |
-| **`register [dir]`** | Register a local Eggy repository path (defaults to current directory). |
+| **`status`** | Inspect daemon health, PID, loopback port, tray state (`attention-required` when `conflictAutoStashCount > 0` or `redundantStashCount > 0`), and registered workspace count. |
+| **`list`** (`workspaces`) | List registered local workspaces with active branch, cleanliness, ahead/behind counts, and stash telemetry (`stashCount`, `eggyAutoStashCount`, `conflictAutoStashCount`, `redundantStashCount`). |
+| **`register [dir]`** | Register a local Eggy repository path (defaults to current directory); supports desktop IPC actions `stash-list`, `stash-clean`, `stash-apply`, and `stash-drop`. |
 | **`unregister [dir]`** | Unregister a local Eggy repository path. |
 | **`run`** | Run the daemon server in the foreground (for process supervisors). |
 
