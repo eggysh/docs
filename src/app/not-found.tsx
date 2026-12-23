@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/card"
 import { EggyBrandMark } from "@/components/eggy-brand-mark"
 import { SiteLegalFooter } from "@/components/site-legal-footer"
+import { resolveRuntimeStageLabel } from "@/lib/site-config"
 import { ArrowLeftIcon } from "lucide-react"
 
 export default function NotFound() {
@@ -44,7 +45,7 @@ export default function NotFound() {
           </CardFooter>
         </Card>
       </main>
-      <SiteLegalFooter />
+      <SiteLegalFooter stage={resolveRuntimeStageLabel()} />
     </div>
   )
 }

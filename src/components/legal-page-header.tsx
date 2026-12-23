@@ -23,12 +23,38 @@ function subscribeNoop(): () => void {
   return () => {}
 }
 
+function resolveBrowserStageLabel(
+  hostname: string,
+  fallbackStage: RuntimeStageLabel
+): RuntimeStageLabel {
+  const host = hostname.trim().toLowerCase()
+  if (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "[::1]" ||
+    host.endsWith(".localhost") ||
+    host === "docs.eggy.sh" ||
+    host === "docs-hot.eggy.sh" ||
+    host === "docs-stg.eggy.sh" ||
+    host === "docs-dev.eggy.sh" ||
+    host.startsWith("hot.") ||
+    host.startsWith("stg.") ||
+    host.startsWith("dev.") ||
+    host.includes("-hot.") ||
+    host.includes("-stg.") ||
+    host.includes("-dev.")
+  ) {
+    return resolveRuntimeStageLabel(host)
+  }
+  return fallbackStage
+}
+
 function useRuntimeStage(fallbackStage: RuntimeStageLabel): RuntimeStageLabel {
   return React.useSyncExternalStore(
     subscribeNoop,
     () =>
       typeof window !== "undefined"
-        ? resolveRuntimeStageLabel(window.location.hostname)
+        ? resolveBrowserStageLabel(window.location.hostname, fallbackStage)
         : fallbackStage,
     () => fallbackStage
   )
@@ -98,7 +124,7 @@ export function LegalPageHeader({
             variant="ghost"
             size="sm"
             nativeButton={false}
-            render={<Link href={siblingHref} replace />}
+            render={<Link href={siblingHref} />}
           >
             {siblingLabel}
           </Button>

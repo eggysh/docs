@@ -1,5 +1,3 @@
-"use client"
-
 import * as React from "react"
 import { EggyBrandIcon } from "@/components/eggy-brand-mark"
 import { cn } from "@/lib/utils"

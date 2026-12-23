@@ -45,7 +45,7 @@ export function HistoryBackButton({
         }
       }
 
-      if (historyIdx > 0 || hasSameOriginReferrer) {
+      if (window.history.length > 1 && (historyIdx > 0 || hasSameOriginReferrer)) {
         router.back()
         return
       }

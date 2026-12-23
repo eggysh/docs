@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import Link from "next/link"
 import { FeedbackActionLink } from "@/components/feedback-action-dialog"
 import { cn } from "@/lib/utils"
@@ -19,6 +20,24 @@ export interface SiteLegalFooterProps {
   className?: string
 }
 
+function subscribeNoop(): () => void {
+  return () => {}
+}
+
+function useFooterStage(explicitStage?: RuntimeStageLabel): RuntimeStageLabel {
+  const serverFallback = explicitStage ?? resolveRuntimeStageLabel()
+  return React.useSyncExternalStore(
+    subscribeNoop,
+    () => {
+      if (explicitStage) return explicitStage
+      return typeof window !== "undefined"
+        ? resolveRuntimeStageLabel(window.location.hostname)
+        : serverFallback
+    },
+    () => serverFallback
+  )
+}
+
 export function SiteLegalFooter({
   variant = "standalone",
   stage,
@@ -26,7 +45,7 @@ export function SiteLegalFooter({
 }: SiteLegalFooterProps) {
   const currentYear = new Date().getFullYear()
   const isDashboard = variant === "dashboard"
-  const resolvedStage = stage ?? resolveRuntimeStageLabel()
+  const resolvedStage = useFooterStage(stage)
 
   return (
     <footer
