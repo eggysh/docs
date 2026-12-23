@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Toaster } from "@/components/ui/sonner"
+import { CookiePreferencesActionLink } from "@/components/cookie-preferences-action-link"
 import { FeedbackActionLink } from "@/components/feedback-action-dialog"
 import {
   APP_VERSION,
@@ -103,6 +104,7 @@ export default function GlobalError({
                 Privacy Policy
               </a>
               <FeedbackActionLink surface="docs-error" />
+              <CookiePreferencesActionLink />
             </nav>
           </div>
         </footer>

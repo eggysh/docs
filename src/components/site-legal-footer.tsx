@@ -7,6 +7,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { CookiePreferencesActionLink } from "@/components/cookie-preferences-action-link"
 import { FeedbackActionLink } from "@/components/feedback-action-dialog"
 import { cn } from "@/lib/utils"
 import {
@@ -114,6 +115,7 @@ export function SiteLegalFooter({
           <FeedbackActionLink
             surface={isDashboard ? "docs-shell" : "docs-footer"}
           />
+          <CookiePreferencesActionLink />
         </nav>
       </div>
     </footer>

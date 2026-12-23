@@ -746,6 +746,7 @@ function renderStaticHtmlPage(page, allPages, releaseVersion) {
         <a href="/terms">Terms of Service</a>
         <a href="/privacy">Privacy Policy</a>
         <a href="https://support.eggy.sh/?tab=ticket">Feedback</a>
+        <a href="/privacy">Cookie</a>
       </nav>
     </footer>
   </body>

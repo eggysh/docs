@@ -5,15 +5,16 @@
  */
 import type { Metadata } from "next"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { EggyBrandIcon } from "@/components/eggy-brand-mark"
 import { LegalPageHeader } from "@/components/legal-page-header"
 import { SiteLegalFooter } from "@/components/site-legal-footer"
 import {
@@ -23,6 +24,7 @@ import {
   resolveRuntimeStageLabel,
   SITE_NAME,
 } from "@/lib/site-config"
+import { ExternalLinkIcon } from "lucide-react"
 
 export const dynamic = "force-static"
 
@@ -34,7 +36,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   const stage = resolveRuntimeStageLabel()
-  const masterTermsUrl = getStudioUrl("/terms", stage)
+  const eggyTermsUrl = getStudioUrl("/terms", stage)
   const supportUrl = getSupportUrl("/", stage)
   const statusUrl = getStatusUrl("/", stage)
 
@@ -50,7 +52,7 @@ export default function TermsPage() {
               <Badge variant="secondary">MIT License</Badge>
             </div>
             <CardTitle className="font-heading text-2xl">
-              Terms of Service
+              Eggy Docs Terms of Service
             </CardTitle>
             <CardDescription>
               Open-source documentation terms, warranty disclaimers, and trademark notices for Eggy Docs (docs.eggy.sh).
@@ -117,24 +119,22 @@ export default function TermsPage() {
 
             <div className="space-y-1.5">
               <h2 className="font-heading text-base font-semibold text-foreground">
-                4. Master Platform Terms, Support &amp; Contact
+                4. Eggy Terms of Service, Support &amp; Contact
               </h2>
               <p>
                 Use of hosted Eggy services, the Eggy GitHub App, GitHub Marketplace subscriptions,
-                and the Zero-PAT OIDC Token Broker is governed by the master International Eggy
-                Terms of Service (English-first governing international commercial terms with
-                1958 New York Convention SIAC/UNCITRAL arbitration and mandatory international
-                consumer carve-outs) at{" "}
+                and the Zero-PAT OIDC Token Broker is governed by the{" "}
                 <a
-                  href={masterTermsUrl}
+                  href={eggyTermsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-medium text-primary underline underline-offset-4"
                 >
-                  <EggyBrandIcon className="mr-1 inline-block size-3.5 align-[-2px] bg-transparent" />
-                  Eggy Studio Terms of Service
-                </a>
-                . For customer assistance, visit{" "}
+                  Eggy Terms of Service
+                </a>{" "}
+                (English-first governing international commercial terms with 1958 New York
+                Convention SIAC/UNCITRAL arbitration and mandatory international consumer
+                carve-outs). For customer assistance, visit{" "}
                 <a
                   href={supportUrl}
                   target="_blank"
@@ -174,6 +174,26 @@ export default function TermsPage() {
               </p>
             </div>
           </CardContent>
+          <CardFooter className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
+            <span className="text-xs text-muted-foreground">
+              Governed by the Eggy Terms of Service.
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={
+                <a
+                  href={eggyTermsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              }
+            >
+              Eggy Terms of Service
+              <ExternalLinkIcon data-icon="inline-end" />
+            </Button>
+          </CardFooter>
         </Card>
       </main>
 

@@ -266,8 +266,8 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
   )
   assert.match(
     siteLegalFooterSrc,
-    />\s*Studio\s*<[\s\S]{0,400}Support[\s\S]{0,400}Status[\s\S]{0,400}Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink/,
-    'SiteLegalFooter must include Studio, Support, Status, Terms of Service, Privacy Policy, and FeedbackActionLink'
+    />\s*Studio\s*<[\s\S]{0,400}Support[\s\S]{0,400}Status[\s\S]{0,400}Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink[\s\S]{0,200}<CookiePreferencesActionLink/,
+    'SiteLegalFooter must include Studio, Support, Status, Terms of Service, Privacy Policy, FeedbackActionLink, and CookiePreferencesActionLink'
   )
 
   for (const relPath of [
@@ -299,8 +299,8 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
   )
   assert.match(
     globalErrorSrc,
-    />\s*Studio\s*<[\s\S]{0,400}Support[\s\S]{0,400}Status[\s\S]{0,400}Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink/,
-    'global-error.tsx footer must include Studio, Support, Status, Terms of Service, Privacy Policy, and FeedbackActionLink'
+    />\s*Studio\s*<[\s\S]{0,400}Support[\s\S]{0,400}Status[\s\S]{0,400}Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink[\s\S]{0,200}<CookiePreferencesActionLink/,
+    'global-error.tsx footer must include Studio, Support, Status, Terms of Service, Privacy Policy, FeedbackActionLink, and CookiePreferencesActionLink'
   )
   assert.ok(globalErrorSrc.includes('Reload Docs'))
 
@@ -308,11 +308,17 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
   assert.ok(termsSrc.includes('GitHub, Inc.'))
   assert.ok(termsSrc.includes('MIT License'))
   assert.ok(termsSrc.includes('<LegalPageHeader kind="terms"'))
+  assert.ok(termsSrc.includes('Eggy Docs Terms of Service'))
+  assert.ok(termsSrc.includes('Governed by the Eggy Terms of Service.'))
+  assert.equal(termsSrc.includes('Eggy Studio Terms of Service'), false)
 
   const privacySrc = readFileSync(new URL('../src/app/privacy/page.tsx', import.meta.url), 'utf8')
   assert.ok(privacySrc.includes('Eggy Support'))
   assert.ok(privacySrc.includes('Vercel Inc.'))
   assert.ok(privacySrc.includes('<LegalPageHeader kind="privacy"'))
+  assert.ok(privacySrc.includes('Eggy Docs Privacy Policy'))
+  assert.ok(privacySrc.includes('Governed by the Eggy Privacy Policy.'))
+  assert.equal(privacySrc.includes('Eggy Studio Privacy Policy'), false)
 
   const legalHeaderSrc = readFileSync(
     new URL('../src/components/legal-page-header.tsx', import.meta.url),
@@ -356,7 +362,7 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
     const indexHtml = readFileSync(join(outDir, 'index.html'), 'utf8')
     assert.match(
       indexHtml,
-      /<footer>[\s\S]*&mdash;\s*v\d+\.\d+\.\d+[\s\S]*>Studio<[\s\S]*Support[\s\S]*Status[\s\S]*Terms of Service[\s\S]*Privacy Policy[\s\S]*Feedback[\s\S]*<\/footer>/
+      /<footer>[\s\S]*&mdash;\s*v\d+\.\d+\.\d+[\s\S]*>Studio<[\s\S]*Support[\s\S]*Status[\s\S]*Terms of Service[\s\S]*Privacy Policy[\s\S]*Feedback[\s\S]*Cookie[\s\S]*<\/footer>/
     )
   } finally {
     rmSync(outDir, { recursive: true, force: true })

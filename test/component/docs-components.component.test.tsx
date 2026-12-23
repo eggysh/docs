@@ -30,6 +30,7 @@ import TermsPage, {
   metadata as termsMetadata,
 } from "@/app/terms/page"
 import { AppProviders } from "@/components/app-providers"
+import { CookiePreferencesActionLink } from "@/components/cookie-preferences-action-link"
 import { CodeBlockCard } from "@/components/docs/code-block-card"
 import { resolveDocIcon } from "@/components/docs/doc-nav-icons"
 import { DocsMarkdownArticle } from "@/components/docs/docs-markdown-article"
@@ -252,6 +253,13 @@ describe("All 14 custom UI components under docs/src/components/**", () => {
     assert.match(privacyHeaderHtml, /Eggy Privacy Policy/)
     assert.match(privacyHeaderHtml, /href="\/terms"/)
 
+    const cookieInlineHtml = renderToStaticMarkup(
+      <CookiePreferencesActionLink renderInlineForTest />
+    )
+    assert.match(cookieInlineHtml, /aria-label="Cookie preferences"/)
+    assert.match(cookieInlineHtml, />Cookie<\/a>/)
+    assert.match(cookieInlineHtml, /Cookie Confirmation/)
+
     const standaloneFooterHtml = renderToStaticMarkup(
       <SiteLegalFooter variant="standalone" stage="PROD" />
     )
@@ -259,6 +267,7 @@ describe("All 14 custom UI components under docs/src/components/**", () => {
     assert.match(standaloneFooterHtml, /https:\/\/eggy\.sh\/surface\?to=dashboard/)
     assert.match(standaloneFooterHtml, /Terms of Service/)
     assert.match(standaloneFooterHtml, /Privacy Policy/)
+    assert.match(standaloneFooterHtml, />Cookie<\/a>/)
 
     const dashboardFooterHtml = renderToStaticMarkup(
       <SiteLegalFooter variant="dashboard" stage="DEV" />
@@ -798,13 +807,19 @@ describe("All 9 Next.js App Router views & boundaries under docs/src/app/**", ()
     assert.equal(termsMetadata.title, "Terms of Service")
     const termsHtml = renderToStaticMarkup(<TermsPage />)
     assert.match(termsHtml, /MIT Open-Source Documentation License/)
+    assert.match(termsHtml, /Eggy Docs Terms of Service/)
+    assert.match(termsHtml, /Governed by the Eggy Terms of Service\./)
     assert.match(termsHtml, /Eggy Terms of Service/)
+    assert.equal(termsHtml.includes("Eggy Studio Terms of Service"), false)
 
     assert.equal(privacyDynamic, "force-static")
     assert.equal(privacyMetadata.title, "Privacy Policy")
     const privacyHtml = renderToStaticMarkup(<PrivacyPage />)
     assert.match(privacyHtml, /Public Zero-Account Reading Posture/)
+    assert.match(privacyHtml, /Eggy Docs Privacy Policy/)
+    assert.match(privacyHtml, /Governed by the Eggy Privacy Policy\./)
     assert.match(privacyHtml, /Eggy Privacy Policy/)
+    assert.equal(privacyHtml.includes("Eggy Studio Privacy Policy"), false)
 
     const loadingHtml = renderToStaticMarkup(<DocsLoading />)
     assert.match(loadingHtml, /data-slot="skeleton"/)
