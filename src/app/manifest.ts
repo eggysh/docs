@@ -13,7 +13,24 @@ export default function manifest(): MetadataRoute.Manifest {
     description: SITE_DESCRIPTION,
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#e11d74",
+    background_color: "#09090b",
+    theme_color: "#09090b",
+    icons: [
+      {
+        src: "/favicon.ico",
+        sizes: "16x16 32x32 48x48 64x64",
+        type: "image/x-icon",
+      },
+      {
+        src: "/brand/eggy-favicon-circle-180.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+      {
+        src: "/brand/eggy-favicon-circle-512.png",
+        sizes: "512x512",
+        type: "image/png",
+      },
+    ],
   }
 }

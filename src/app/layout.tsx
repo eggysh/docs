@@ -52,8 +52,8 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: SITE_KEYWORDS,
-  authors: [{ name: "Muhammad Rendra", url: "https://github.com/mnrendra" }],
-  creator: "Muhammad Rendra",
+  authors: [{ name: "Eggy", url: "https://eggy.sh" }],
+  creator: "Eggy",
   publisher: SITE_NAME,
   category: "developer documentation",
   robots: canIndex

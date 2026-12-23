@@ -14,18 +14,20 @@ export const contentType = "image/png"
 
 export default function Icon() {
   return new ImageResponse(
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        width: "100%",
-        height: "100%",
-        backgroundColor: "transparent",
-      }}
-    >
-      <EggyOgBrandBadge size={64} iconSize={38} />
-    </div>,
-    size
+    (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: "64px",
+          height: "64px",
+          backgroundColor: "transparent",
+        }}
+      >
+        <EggyOgBrandBadge size={62} radius={31} iconSize={34} />
+      </div>
+    ),
+    { ...size }
   )
 }
