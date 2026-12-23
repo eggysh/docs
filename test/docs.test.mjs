@@ -6,10 +6,12 @@ import { test } from 'node:test'
 import {
   buildDocumentationSite,
   escapeHtml,
+  extractMarkdownHeadings,
   loadAndValidateDocs,
   parseFrontmatterDocument,
   readDocsVersion,
   renderSafeMarkdownHtml,
+  resolveDocsStageFromHost,
 } from '../src/build-docs.mjs'
 
 test('@eggysh/docs validates frontmatter, internal cross-links, XSS escaping, and static search manifest', () => {
@@ -95,6 +97,311 @@ test('@eggysh/docs validates frontmatter, internal cross-links, XSS escaping, an
     })
     assert.equal(baselineResolved.version, '0.0.1')
     assert.equal(baselineResolved.release_version, 'v0.0.1')
+  } finally {
+    rmSync(outDir, { recursive: true, force: true })
+  }
+})
+
+test('@eggysh/docs extracts Right-Nav ToC headings, renders GFM tables, resolves all 4+local stages, and emits public-only manifests', () => {
+  const pages = loadAndValidateDocs()
+  const depsPage = pages.find((p) => p.slug === '/cli/deps')
+  assert.ok(depsPage)
+  const depsHeadings = extractMarkdownHeadings(depsPage.body)
+  assert.ok(depsHeadings.some((h) => h.id === 'status' && h.level === 2))
+  assert.ok(depsHeadings.some((h) => h.id === 'promote' && h.level === 2))
+
+  const gitflowPage = pages.find((p) => p.slug === '/guides/gitflow')
+  assert.ok(gitflowPage)
+  const gitflowHeadings = extractMarkdownHeadings(gitflowPage.body)
+  assert.ok(gitflowHeadings.some((h) => h.id === '3-tier-zero-sync-commit-protocol'))
+
+  const distributionPage = pages.find((p) => p.slug === '/guides/distribution')
+  assert.ok(distributionPage)
+  const distHtml = renderSafeMarkdownHtml(distributionPage.body)
+  assert.match(distHtml, /<table><thead><tr><th>Stage<\/th>/)
+  assert.match(distHtml, /docs-stg\.domain\.com/)
+
+  assert.equal(resolveDocsStageFromHost('docs.eggy.sh'), 'PROD')
+  assert.equal(resolveDocsStageFromHost('docs-stg.eggy.sh'), 'STG')
+  assert.equal(resolveDocsStageFromHost('docs-hot.eggy.sh'), 'HOT')
+  assert.equal(resolveDocsStageFromHost('docs-dev.eggy.sh'), 'DEV')
+  assert.equal(resolveDocsStageFromHost('localhost'), 'LOCAL')
+  assert.equal(resolveDocsStageFromHost('release/v0.2.0'), 'STG')
+  assert.equal(resolveDocsStageFromHost('hotfix/v0.1.2'), 'HOT')
+
+  const pubDir = mkdtempSync(join(tmpdir(), 'eggy-docs-public-'))
+  try {
+    const manifest = buildDocumentationSite({
+      publicDir: pubDir,
+      publicOnly: true,
+      useGitHistory: false,
+      env: {},
+    })
+    assert.equal(existsSync(join(pubDir, 'search-manifest.json')), true)
+    assert.equal(existsSync(join(pubDir, 'version.json')), true)
+    assert.equal(existsSync(join(pubDir, 'health.json')), true)
+    assert.equal(existsSync(join(pubDir, 'index.html')), false)
+    assert.ok(Array.isArray(manifest.pages[0]?.headings))
+  } finally {
+    rmSync(pubDir, { recursive: true, force: true })
+  }
+})
+
+test('@eggysh/docs covers all 20 ecosystem guides & 37 CLI commands and enforces transparent Eggy Studio & official 3rd-party icons', () => {
+  const pages = loadAndValidateDocs()
+  assert.equal(pages.length, 20)
+
+  const expectedSlugs = [
+    '/',
+    '/guides/quickstart',
+    '/guides/gitflow',
+    '/guides/scaffolding',
+    '/guides/provisioning',
+    '/guides/integrations',
+    '/guides/gitops',
+    '/guides/security-oidc',
+    '/guides/distribution',
+    '/guides/cli',
+    '/cli/setup',
+    '/cli/delivery',
+    '/cli/release',
+    '/cli/deps',
+    '/cli/dependabot',
+    '/cli/vercel',
+    '/cli/coolify',
+    '/cli/npm',
+    '/cli/studio',
+    '/cli/account',
+  ]
+  assert.deepEqual(
+    pages.map((p) => p.slug),
+    expectedSlugs
+  )
+  assert.deepEqual(
+    pages.map((p) => p.order),
+    expectedSlugs.map((_, i) => i)
+  )
+
+  const integrationsPage = pages.find((p) => p.slug === '/guides/integrations')
+  assert.ok(integrationsPage)
+  assert.match(integrationsPage.body, /Auto-Integrated Out-of-the-Box During `eggy create`/)
+  assert.match(integrationsPage.body, /73 Studio Hub Providers/)
+  assert.match(integrationsPage.body, /14 Social Identity/)
+
+  const setupPage = pages.find((p) => p.slug === '/cli/setup')
+  assert.ok(setupPage)
+  assert.match(setupPage.body, /--eggy-preset/)
+  assert.match(setupPage.body, /--coolify-generate-ssh-key/)
+
+  const brandMarkSrc = readFileSync(new URL('../src/components/eggy-brand-mark.tsx', import.meta.url), 'utf8')
+  assert.match(brandMarkSrc, /export function EggyBrandMark/)
+  assert.match(brandMarkSrc, /bg-primary text-primary-foreground/)
+  assert.match(brandMarkSrc, /export function EggyBrandIcon/)
+  assert.match(brandMarkSrc, /bg-transparent/)
+
+  const thirdPartySrc = readFileSync(new URL('../src/components/third-party-brand-icons.tsx', import.meta.url), 'utf8')
+  for (const symbol of [
+    'GitHubBrandIcon',
+    'DependabotBrandIcon',
+    'NpmBrandIcon',
+    'VercelBrandIcon',
+    'CoolifyBrandIcon',
+    'SupabaseBrandIcon',
+    'CloudflareBrandIcon',
+    'CodeRabbitBrandIcon',
+    'CodecovBrandIcon',
+    'resolveExternalLinkBrandIcon',
+    'resolveProviderNameBrandIcon',
+  ]) {
+    assert.ok(thirdPartySrc.includes(`export function ${symbol}`), `Missing ${symbol}`)
+  }
+
+  const docsShellSrc = readFileSync(new URL('../src/components/docs/docs-shell.tsx', import.meta.url), 'utf8')
+  assert.match(docsShellSrc, /<EggyBrandMark size="sidebar" \/>/)
+  assert.match(docsShellSrc, /<EggyBrandIcon \/>\s*<span[^>]*>Eggy Studio<\/span>/)
+  assert.match(docsShellSrc, /<GitHubBrandIcon \/>\s*<span[^>]*>GitHub @eggysh<\/span>/)
+  assert.match(docsShellSrc, /<NpmBrandIcon \/>\s*<span[^>]*>NPM @eggysh<\/span>/)
+})
+
+test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across every footer surface', () => {
+  const siteLegalFooterSrc = readFileSync(
+    new URL('../src/components/site-legal-footer.tsx', import.meta.url),
+    'utf8'
+  )
+  assert.match(
+    siteLegalFooterSrc,
+    /Eggy Studio[\s\S]{0,400}Support[\s\S]{0,400}Status[\s\S]{0,400}Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink/,
+    'SiteLegalFooter must include Eggy Studio, Support, Status, Terms of Service, Privacy Policy, and FeedbackActionLink'
+  )
+
+  for (const relPath of [
+    '../src/components/docs/docs-shell.tsx',
+    '../src/app/terms/page.tsx',
+    '../src/app/privacy/page.tsx',
+    '../src/app/not-found.tsx',
+    '../src/app/error.tsx',
+  ]) {
+    const src = readFileSync(new URL(relPath, import.meta.url), 'utf8')
+    assert.ok(
+      src.includes('<SiteLegalFooter'),
+      `${relPath} must render SiteLegalFooter so Feedback is available on every footer`
+    )
+  }
+
+  const globalErrorSrc = readFileSync(
+    new URL('../src/app/global-error.tsx', import.meta.url),
+    'utf8'
+  )
+  assert.match(
+    globalErrorSrc,
+    /Eggy Studio[\s\S]{0,400}Support[\s\S]{0,400}Status[\s\S]{0,400}Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink/,
+    'global-error.tsx footer must include Eggy Studio, Support, Status, Terms of Service, Privacy Policy, and FeedbackActionLink'
+  )
+  assert.ok(globalErrorSrc.includes('Reload Docs'))
+
+  const termsSrc = readFileSync(new URL('../src/app/terms/page.tsx', import.meta.url), 'utf8')
+  assert.ok(termsSrc.includes('GitHub, Inc.'))
+  assert.ok(termsSrc.includes('MIT License'))
+
+  const privacySrc = readFileSync(new URL('../src/app/privacy/page.tsx', import.meta.url), 'utf8')
+  assert.ok(privacySrc.includes('privacy@eggy.sh'))
+  assert.ok(privacySrc.includes('Vercel Inc.'))
+
+  const feedbackDialogSrc = readFileSync(
+    new URL('../src/components/feedback-action-dialog.tsx', import.meta.url),
+    'utf8'
+  )
+  assert.ok(feedbackDialogSrc.includes('fetch("/api/feedback"'))
+  assert.ok(feedbackDialogSrc.includes('<Dialog'))
+  assert.ok(feedbackDialogSrc.includes('<Textarea'))
+  assert.equal(feedbackDialogSrc.includes('select-none'), false)
+  assert.equal(feedbackDialogSrc.includes('cursor-default'), false)
+
+  const feedbackRouteSrc = readFileSync(
+    new URL('../src/app/api/feedback/route.ts', import.meta.url),
+    'utf8'
+  )
+  assert.ok(feedbackRouteSrc.includes('"Cache-Control": "no-store"'))
+  assert.ok(feedbackRouteSrc.includes('isSameOriginMutation'))
+  assert.ok(feedbackRouteSrc.includes('MAX_FEEDBACK_BODY_BYTES'))
+  assert.ok(feedbackRouteSrc.includes('RATE_LIMIT_MAX_REQUESTS'))
+  assert.ok(feedbackRouteSrc.includes('redirect: "error"'))
+  assert.ok(feedbackRouteSrc.includes('AbortSignal.timeout('))
+
+  const outDir = mkdtempSync(join(tmpdir(), 'eggy-docs-footer-'))
+  try {
+    buildDocumentationSite({ distDir: outDir, useGitHistory: false, env: {} })
+    const indexHtml = readFileSync(join(outDir, 'index.html'), 'utf8')
+    assert.match(
+      indexHtml,
+      /<footer>[\s\S]*Eggy Studio[\s\S]*Support[\s\S]*Status[\s\S]*Terms of Service[\s\S]*Privacy Policy[\s\S]*Feedback[\s\S]*<\/footer>/
+    )
+  } finally {
+    rmSync(outDir, { recursive: true, force: true })
+  }
+})
+
+test('@eggysh/docs directs the top-left sidebar Eggy brand and static header brand to the Eggy landing page', async () => {
+  const {
+    getStatusUrl,
+    getStudioUrl,
+    getSupportUrl,
+    isSameSiteStudioHost,
+    resolveStudioLandingNavigationUrl,
+  } = await import('../src/lib/site-config.ts')
+
+  assert.equal(getStudioUrl('/', 'PROD'), 'https://eggy.sh')
+  assert.equal(getStudioUrl('/terms', 'STG'), 'https://stg.eggy.sh/terms')
+  assert.equal(getStudioUrl('/', 'LOCAL'), 'http://localhost:3000')
+  assert.equal(getSupportUrl('/', 'PROD'), 'https://support.eggy.sh')
+  assert.equal(getSupportUrl('/', 'HOT'), 'https://support-hot.eggy.sh')
+  assert.equal(getSupportUrl('/', 'STG'), 'https://support-stg.eggy.sh')
+  assert.equal(getSupportUrl('/', 'DEV'), 'https://support-dev.eggy.sh')
+  assert.equal(getSupportUrl('/', 'LOCAL'), 'http://localhost:3003')
+  assert.equal(getStatusUrl('/', 'PROD'), 'https://status.eggy.sh')
+  assert.equal(getStatusUrl('/', 'HOT'), 'https://status-hot.eggy.sh')
+  assert.equal(getStatusUrl('/', 'STG'), 'https://status-stg.eggy.sh')
+  assert.equal(getStatusUrl('/', 'DEV'), 'https://status-dev.eggy.sh')
+  assert.equal(getStatusUrl('/', 'LOCAL'), 'http://localhost:3004')
+
+  assert.equal(isSameSiteStudioHost('localhost', 'http://localhost:3000'), true)
+  assert.equal(isSameSiteStudioHost('docs.eggy.sh', 'https://eggy.sh'), true)
+  assert.equal(isSameSiteStudioHost('docs-stg.eggy.sh', 'https://stg.eggy.sh'), true)
+  assert.equal(isSameSiteStudioHost('docs-hot.eggy.sh', 'https://hot.eggy.sh'), true)
+  assert.equal(isSameSiteStudioHost('docs-dev.eggy.sh', 'https://dev.eggy.sh'), true)
+  assert.equal(isSameSiteStudioHost('127.0.0.1', 'http://localhost:3000'), false)
+  assert.equal(
+    isSameSiteStudioHost('eggy-docs-preview.vercel.app', 'https://stg.eggy.sh'),
+    false
+  )
+  assert.equal(isSameSiteStudioHost(undefined, 'https://eggy.sh'), false)
+
+  assert.equal(
+    resolveStudioLandingNavigationUrl('LOCAL', 'localhost'),
+    'http://localhost:3000/surface?to=landing'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('PROD', 'docs.eggy.sh'),
+    'https://eggy.sh/surface?to=landing'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('STG', 'docs-stg.eggy.sh'),
+    'https://stg.eggy.sh/surface?to=landing'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('HOT', 'docs-hot.eggy.sh'),
+    'https://hot.eggy.sh/surface?to=landing'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('DEV', 'docs-dev.eggy.sh'),
+    'https://dev.eggy.sh/surface?to=landing'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('LOCAL', '127.0.0.1'),
+    'http://localhost:3000'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('STG', 'eggy-docs-preview.vercel.app'),
+    'https://stg.eggy.sh'
+  )
+  assert.equal(
+    resolveStudioLandingNavigationUrl('PROD', undefined),
+    'https://eggy.sh'
+  )
+
+  const docsShellSrc = readFileSync(
+    new URL('../src/components/docs/docs-shell.tsx', import.meta.url),
+    'utf8'
+  )
+  const sidebarHeaderMatch = docsShellSrc.match(
+    /<SidebarHeader[\s\S]*?<\/SidebarHeader>/
+  )
+  assert.ok(sidebarHeaderMatch, 'DocsLeftSidebar must render SidebarHeader')
+  const sidebarHeaderSrc = sidebarHeaderMatch[0]
+  assert.match(sidebarHeaderSrc, /tooltip="Back to Landing Page"/)
+  assert.match(
+    sidebarHeaderSrc,
+    /<a[\s\S]*?href=\{studioOrigin\}[\s\S]*?onClick=\{handleLandingBrandClick\}/
+  )
+  assert.equal(
+    sidebarHeaderSrc.includes('<Link href="/"'),
+    false,
+    'SidebarHeader top-left brand must direct to the Eggy landing page instead of in-docs /'
+  )
+  assert.match(
+    docsShellSrc,
+    /<BreadcrumbLink render=\{<Link href="\/" \/>\}>/,
+    'Center breadcrumb must keep Eggy Docs root navigation'
+  )
+
+  const outDir = mkdtempSync(join(tmpdir(), 'eggy-docs-brand-'))
+  try {
+    buildDocumentationSite({ distDir: outDir, useGitHistory: false, env: {} })
+    const indexHtml = readFileSync(join(outDir, 'index.html'), 'utf8')
+    assert.match(
+      indexHtml,
+      /<header>[\s\S]*<a href="https:\/\/eggy\.sh"><strong>Eggy Docs<\/strong><\/a>[\s\S]*<\/header>/
+    )
   } finally {
     rmSync(outDir, { recursive: true, force: true })
   }

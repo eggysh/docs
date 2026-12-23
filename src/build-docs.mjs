@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const CONTENT_DIR = join(ROOT_DIR, 'content')
 const DIST_DIR = join(ROOT_DIR, 'dist')
+const PUBLIC_DIR = join(ROOT_DIR, 'public')
 
 const SEMVER_PART =
   '(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)(?:-(?:alpha|beta|rc)\\.(?:0|[1-9]\\d*))?'
@@ -31,6 +32,30 @@ function compareSemver(a, b) {
   if (pa[3] && !pb[3]) return -1
   if (pa[3] !== pb[3]) return pa[3].localeCompare(pb[3])
   return pa[4] - pb[4]
+}
+
+export function resolveDocsStageFromHost(hostnameOrRef = '') {
+  const raw = String(hostnameOrRef ?? '').trim().toLowerCase()
+  if (!raw) return 'PROD'
+  if (
+    raw === 'local' ||
+    raw === 'localhost' ||
+    raw === '127.0.0.1' ||
+    raw === '[::1]' ||
+    raw.endsWith('.localhost')
+  ) {
+    return 'LOCAL'
+  }
+  if (raw === 'hot' || raw === 'hotfix' || raw.startsWith('hotfix/') || raw === 'docs-hot.eggy.sh' || raw.includes('-hot.') || raw.startsWith('hot.')) {
+    return 'HOT'
+  }
+  if (raw === 'stg' || raw === 'staging' || raw.startsWith('release/') || raw === 'docs-stg.eggy.sh' || raw.includes('-stg.') || raw.startsWith('stg.')) {
+    return 'STG'
+  }
+  if (raw === 'dev' || raw === 'development' || raw === 'docs-dev.eggy.sh' || raw.includes('-dev.') || raw.startsWith('dev.')) {
+    return 'DEV'
+  }
+  return 'PROD'
 }
 
 export function readDocsVersion({ env = process.env, version, useGitHistory = true } = {}) {
@@ -91,7 +116,7 @@ export function readDocsVersion({ env = process.env, version, useGitHistory = tr
   try {
     const pkg = JSON.parse(readFileSync(join(ROOT_DIR, 'package.json'), 'utf8'))
     const clean = String(pkg.version || '0.0.1').trim().replace(/^v/i, '')
-    return clean || '0.0.1'
+    return clean && clean !== '0.0.0-development' ? clean : '0.0.1'
   } catch {
     return '0.0.1'
   }
@@ -183,7 +208,7 @@ export function loadAndValidateDocs(contentDir = CONTENT_DIR) {
   return pages
 }
 
-function slugifyHeading(text) {
+export function slugifyHeading(text) {
   return String(text ?? '')
     .trim()
     .toLowerCase()
@@ -192,6 +217,52 @@ function slugifyHeading(text) {
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '')
+}
+
+function stripMarkdownFormatting(text) {
+  return String(text ?? '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .trim()
+}
+
+export function extractMarkdownHeadings(markdown) {
+  const lines = String(markdown ?? '').split(/\r?\n/)
+  const headings = []
+  const seenIds = new Map()
+  let inCodeBlock = false
+  let codeFenceLen = 0
+
+  for (const line of lines) {
+    if (!inCodeBlock) {
+      const openFence = /^\s*(`{3,})([A-Za-z0-9_-]*)\s*$/.exec(line)
+      if (openFence) {
+        inCodeBlock = true
+        codeFenceLen = openFence[1].length
+        continue
+      }
+    } else {
+      const closeFence = /^\s*(`{3,})\s*$/.exec(line)
+      if (closeFence && closeFence[1].length >= codeFenceLen) {
+        inCodeBlock = false
+        codeFenceLen = 0
+      }
+      continue
+    }
+
+    const heading = /^(#{2,3})\s+(.+)$/.exec(line.trim())
+    if (!heading) continue
+    const level = heading[1].length
+    const cleanText = stripMarkdownFormatting(heading[2])
+    const baseId = slugifyHeading(cleanText) || `section-${headings.length + 1}`
+    const count = seenIds.get(baseId) ?? 0
+    seenIds.set(baseId, count + 1)
+    const id = count === 0 ? baseId : `${baseId}-${count + 1}`
+    headings.push({ level, text: cleanText, id })
+  }
+  return headings
 }
 
 function isSafeLinkHref(rawHref) {
@@ -235,6 +306,20 @@ function renderInlineMarkdown(rawLine) {
   return out
 }
 
+function splitMarkdownTableRow(line) {
+  return line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((cell) => cell.trim())
+}
+
+function isTableSeparatorLine(line) {
+  const cells = splitMarkdownTableRow(line)
+  return cells.length >= 2 && cells.every((cell) => /^:?-{3,}:?$/.test(cell))
+}
+
 export function renderSafeMarkdownHtml(markdown) {
   const lines = String(markdown ?? '').split(/\r?\n/)
   const html = []
@@ -251,7 +336,8 @@ export function renderSafeMarkdownHtml(markdown) {
     }
   }
 
-  for (const line of lines) {
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i]
     if (!inCodeBlock) {
       const openFence = /^(`{3,})([A-Za-z0-9_-]*)\s*$/.exec(line)
       if (openFence) {
@@ -280,6 +366,24 @@ export function renderSafeMarkdownHtml(markdown) {
     const trimmed = line.trim()
     if (!trimmed) {
       closeList()
+      continue
+    }
+
+    if (trimmed.includes('|') && i + 1 < lines.length && isTableSeparatorLine(lines[i + 1])) {
+      closeList()
+      const headers = splitMarkdownTableRow(trimmed)
+      const rows = []
+      i += 2
+      while (i < lines.length && lines[i].trim().includes('|') && lines[i].trim().startsWith('|')) {
+        rows.push(splitMarkdownTableRow(lines[i]))
+        i += 1
+      }
+      i -= 1
+      const thead = `<thead><tr>${headers.map((h) => `<th>${renderInlineMarkdown(h)}</th>`).join('')}</tr></thead>`
+      const tbody = `<tbody>${rows
+        .map((row) => `<tr>${row.map((cell) => `<td>${renderInlineMarkdown(cell)}</td>`).join('')}</tr>`)
+        .join('')}</tbody>`
+      html.push(`<table>${thead}${tbody}</table>`)
       continue
     }
 
@@ -333,7 +437,7 @@ function renderStaticHtmlPage(page, allPages, releaseVersion) {
   </head>
   <body>
     <header>
-      <strong>Eggy Docs</strong> <span>${escapeHtml(releaseVersion)}</span>
+      <a href="https://eggy.sh"><strong>Eggy Docs</strong></a> <span>${escapeHtml(releaseVersion)}</span>
     </header>
     <nav aria-label="Documentation Navigation"><ul>${navItems}</ul></nav>
     <main>
@@ -341,6 +445,17 @@ function renderStaticHtmlPage(page, allPages, releaseVersion) {
       <p>${escapeHtml(page.description)}</p>
       <article>${renderSafeMarkdownHtml(page.body)}</article>
     </main>
+    <footer>
+      <span>&copy; ${new Date().getFullYear()} Eggy Docs. All rights reserved.</span>
+      <nav aria-label="Legal and policy links">
+        <a href="https://eggy.sh">Eggy Studio</a>
+        <a href="https://support.eggy.sh">Support</a>
+        <a href="https://status.eggy.sh">Status</a>
+        <a href="/terms">Terms of Service</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="mailto:support@eggy.sh?subject=Eggy%20Docs%20Feedback">Feedback</a>
+      </nav>
+    </footer>
   </body>
 </html>
 `
@@ -349,6 +464,8 @@ function renderStaticHtmlPage(page, allPages, releaseVersion) {
 export function buildDocumentationSite({
   contentDir = CONTENT_DIR,
   distDir = DIST_DIR,
+  publicDir = PUBLIC_DIR,
+  publicOnly = false,
   env = process.env,
   version: explicitVersion,
   useGitHistory = true,
@@ -356,14 +473,19 @@ export function buildDocumentationSite({
   const version = readDocsVersion({ env, version: explicitVersion, useGitHistory })
   const releaseVersion = `v${version}`
   const pages = loadAndValidateDocs(contentDir)
-  rmSync(distDir, { recursive: true, force: true })
-  mkdirSync(distDir, { recursive: true })
+  const targetDir = publicOnly ? publicDir : distDir
 
-  for (const page of pages) {
-    const outRel = page.slug === '/' ? 'index.html' : `${page.slug.slice(1)}.html`
-    const outPath = join(distDir, outRel)
-    mkdirSync(dirname(outPath), { recursive: true })
-    writeFileSync(outPath, renderStaticHtmlPage(page, pages, releaseVersion), 'utf8')
+  if (publicOnly) {
+    mkdirSync(targetDir, { recursive: true })
+  } else {
+    rmSync(targetDir, { recursive: true, force: true })
+    mkdirSync(targetDir, { recursive: true })
+    for (const page of pages) {
+      const outRel = page.slug === '/' ? 'index.html' : `${page.slug.slice(1)}.html`
+      const outPath = join(targetDir, outRel)
+      mkdirSync(dirname(outPath), { recursive: true })
+      writeFileSync(outPath, renderStaticHtmlPage(page, pages, releaseVersion), 'utf8')
+    }
   }
 
   const manifest = {
@@ -372,12 +494,13 @@ export function buildDocumentationSite({
     version,
     release_version: releaseVersion,
     pageCount: pages.length,
-    pages: pages.map(({ title, description, slug, order, sourcePath }) => ({
+    pages: pages.map(({ title, description, slug, order, sourcePath, body }) => ({
       title,
       description,
       slug,
       order,
       sourcePath,
+      headings: extractMarkdownHeadings(body),
     })),
   }
   const healthPayload = {
@@ -389,13 +512,18 @@ export function buildDocumentationSite({
     release_version: releaseVersion,
     pageCount: pages.length,
   }
-  writeFileSync(join(distDir, 'search-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
-  writeFileSync(join(distDir, 'version.json'), `${JSON.stringify(healthPayload, null, 2)}\n`, 'utf8')
-  writeFileSync(join(distDir, 'health.json'), `${JSON.stringify(healthPayload, null, 2)}\n`, 'utf8')
+  writeFileSync(join(targetDir, 'search-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
+  writeFileSync(join(targetDir, 'version.json'), `${JSON.stringify(healthPayload, null, 2)}\n`, 'utf8')
+  writeFileSync(join(targetDir, 'health.json'), `${JSON.stringify(healthPayload, null, 2)}\n`, 'utf8')
   return manifest
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const manifest = buildDocumentationSite()
-  console.log(`Built ${manifest.pageCount} Eggy documentation pages into dist/.`)
+  const publicOnly = process.argv.includes('--public-only')
+  const manifest = buildDocumentationSite({ publicOnly })
+  console.log(
+    publicOnly
+      ? `Generated Eggy documentation public manifests (${manifest.pageCount} pages) in public/.`
+      : `Built ${manifest.pageCount} Eggy documentation pages into dist/.`
+  )
 }
