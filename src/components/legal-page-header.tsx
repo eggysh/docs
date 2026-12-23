@@ -79,16 +79,19 @@ export function LegalPageHeader({
   return (
     <header className="sticky top-0 z-30 w-full border-b bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/80">
       <div className="mx-auto flex h-16 w-full max-w-4xl items-center justify-between gap-3 px-4 sm:px-6">
-        <a
-          href={studioOrigin}
-          onClick={handleLandingBrandClick}
-          className="flex min-w-0 items-center gap-2.5 rounded-4xl transition-opacity hover:opacity-90"
-        >
-          <EggyBrandMark size="sm" />
-          <span className="truncate font-heading text-base font-semibold tracking-tight text-foreground">
-            {brandTitle}
-          </span>
-        </a>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <HistoryBackButton fallbackHref="/" iconOnly label="Go back" />
+          <a
+            href={studioOrigin}
+            onClick={handleLandingBrandClick}
+            className="flex min-w-0 items-center gap-2.5 rounded-4xl transition-opacity hover:opacity-90"
+          >
+            <EggyBrandMark size="sm" />
+            <span className="truncate font-heading text-base font-semibold tracking-tight text-foreground">
+              {brandTitle}
+            </span>
+          </a>
+        </div>
 
         <div className="flex shrink-0 items-center gap-2">
           <Button
@@ -99,7 +102,6 @@ export function LegalPageHeader({
           >
             {siblingLabel}
           </Button>
-          <HistoryBackButton fallbackHref="/" label="Back" />
           <Tooltip>
             <TooltipTrigger
               render={

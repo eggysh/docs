@@ -4,8 +4,8 @@ import "@/app/globals.css"
 import { Button } from "@/components/ui/button"
 import {
   Card,
-  CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -18,6 +18,7 @@ import {
   getSupportUrl,
   resolveRuntimeStageLabel,
 } from "@/lib/site-config"
+import { ArrowLeftIcon, RotateCcwIcon } from "lucide-react"
 
 export default function GlobalError({
   reset,
@@ -33,7 +34,7 @@ export default function GlobalError({
     <html lang="en" data-font-sans="outfit">
       <body className="flex min-h-svh flex-col bg-background font-sans text-foreground antialiased">
         <main className="flex flex-1 items-center justify-center p-6">
-          <Card className="w-full max-w-md text-center">
+          <Card className="w-full max-w-md">
             <CardHeader>
               <CardTitle className="font-heading text-xl">
                 Eggy Docs Encountered an Error
@@ -42,9 +43,21 @@ export default function GlobalError({
                 A critical application error interrupted rendering.
               </CardDescription>
             </CardHeader>
-            <CardContent className="flex justify-center">
-              <Button onClick={reset}>Reload Docs</Button>
-            </CardContent>
+            <CardFooter className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
+              <Button
+                variant="outline"
+                size="sm"
+                nativeButton={false}
+                render={<a href="/" />}
+              >
+                <ArrowLeftIcon data-icon="inline-start" />
+                Docs Home
+              </Button>
+              <Button size="sm" onClick={reset}>
+                <RotateCcwIcon data-icon="inline-start" />
+                Reload Docs
+              </Button>
+            </CardFooter>
           </Card>
         </main>
         <footer className="mt-auto w-full border-t py-4 text-xs text-muted-foreground">

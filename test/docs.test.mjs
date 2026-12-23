@@ -309,6 +309,12 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
   assert.ok(legalHeaderSrc.includes('Eggy Terms of Service'))
   assert.ok(legalHeaderSrc.includes('Eggy Privacy Policy'))
   assert.ok(legalHeaderSrc.includes('<HistoryBackButton'))
+  assert.ok(legalHeaderSrc.includes('iconOnly'))
+  assert.equal(legalHeaderSrc.includes('label="Back"'), false)
+  assert.ok(
+    legalHeaderSrc.indexOf('<HistoryBackButton') <
+      legalHeaderSrc.indexOf('<EggyBrandMark')
+  )
   assert.ok(legalHeaderSrc.includes('resolveStudioLandingNavigationUrl'))
 
   const feedbackDialogSrc = readFileSync(

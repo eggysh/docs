@@ -3,16 +3,25 @@
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { ArrowLeftIcon } from "lucide-react"
 
 export interface HistoryBackButtonProps {
   fallbackHref?: string
   label?: string
+  iconOnly?: boolean
+  ariaLabel?: string
 }
 
 export function HistoryBackButton({
   fallbackHref = "/",
   label = "Back",
+  iconOnly = false,
+  ariaLabel,
 }: HistoryBackButtonProps) {
   const router = useRouter()
   const backLockRef = React.useRef(false)
@@ -42,6 +51,28 @@ export function HistoryBackButton({
       }
     }
     router.push(fallbackHref)
+  }
+
+  if (iconOnly) {
+    const resolvedLabel = ariaLabel ?? label
+    return (
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              aria-label={resolvedLabel}
+              onClick={handleBack}
+            >
+              <ArrowLeftIcon />
+            </Button>
+          }
+        />
+        <TooltipContent>{resolvedLabel}</TooltipContent>
+      </Tooltip>
+    )
   }
 
   return (
