@@ -1,5 +1,5 @@
 ---
-title: "eggy npm (OIDC Trusted Publishing)"
+title: "eggy npm — OIDC Trusted Publishing"
 description: "Complete CLI reference and all flags for eggy npm trust, status, and approve — 1-time tokenless npmjs.com OIDC Trusted Publishing with Sigstore Provenance."
 slug: "/cli/npm"
 order: 17
@@ -19,9 +19,9 @@ One-time CLI setup for **100% hands-free forever `npmjs.com` OIDC Trusted Publis
 
 | Subcommand | Description |
 | :--- | :--- |
-| **`trust`** *(default)* | Verifies `npm >= 11.15.0` and `npm login`, bootstraps initial `v0.0.1` publish if the package returns `404` on `registry.npmjs.org` (unless `--no-bootstrap`), upgrades any stage-only trust config, and runs `npm trust github ... --allow-publish --allow-stage-publish -y`. Safe under Eggy's `0`-bypass signed `main` Ruleset and 40-char SHA-pinned workflows. |
+| **`trust`** *(default)* | Verifies `npm >= 11.15.0` and `npm login`, bootstraps initial `v0.0.1` publish if the package returns 404 on `registry.npmjs.org` unless `--no-bootstrap` is set, upgrades any stage-only trust config, and runs `npm trust github ... --allow-publish --allow-stage-publish -y`. Safe under Eggy's 0-bypass signed `main` Ruleset and 40-char SHA-pinned workflows. |
 | **`status`** | Inspects live registry version, active `npm` login, Trusted Publisher permissions, and any pending staged releases. |
-| **`approve [id]`** | Approves pending staged releases (`npm stage approve <id>`) when `--staged-only` policy is intentionally enabled for regulated teams. |
+| **`approve [id]`** | Approves pending staged releases via `npm stage approve <id>` when `--staged-only` policy is intentionally enabled for regulated teams. |
 
 ## All `eggy npm` Flags
 
@@ -33,7 +33,7 @@ One-time CLI setup for **100% hands-free forever `npmjs.com` OIDC Trusted Publis
 | **`--environment <name>`** | — | Optional GitHub Actions Environment bound to the OIDC trust policy. |
 | **`--registry <url>`** | `https://registry.npmjs.org` | Custom npm registry URL. |
 | **`--staged-only`** | `false` | Restrict Trusted Publisher to `npm stage publish` (requires manual 2FA approval per release via `eggy npm approve`). |
-| **`--no-bootstrap`** | `false` | Skip the initial `npm publish --access public` bootstrap if the package does not yet exist (`404`) on `npmjs.com`. |
+| **`--no-bootstrap`** | `false` | Skip the initial `npm publish --access public` bootstrap if the package does not yet exist on `npmjs.com`. |
 | **`--dry-run`** | `false` | Preview trust configuration commands without modifying `npmjs.com`. |
 | **`--json`** | `false` | Output structured JSON result. |
 | **`-h, --help`** | `false` | Show command help. |

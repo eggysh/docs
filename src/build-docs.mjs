@@ -193,20 +193,36 @@ export function loadAndValidateDocs(contentDir = CONTENT_DIR) {
     .sort((a, b) => a.order - b.order)
 
   const slugs = new Set()
+  const headingIdsBySlug = new Map()
   for (const page of pages) {
     if (slugs.has(page.slug)) {
       throw new Error(`Duplicate documentation slug '${page.slug}'.`)
     }
     slugs.add(page.slug)
+    headingIdsBySlug.set(
+      page.slug,
+      new Set(extractMarkdownHeadings(page.body).map((h) => h.id))
+    )
   }
 
-  const linkRe = /\[[^\]]+\]\((\/[^)#\s]*)(?:#[^)\s]*)?\)/g
+  const linkRe = /\[[^\]]+\]\((\/[^)#\s]*)?(?:#([^)\s]*))?\)/g
   for (const page of pages) {
     let m
     while ((m = linkRe.exec(page.body)) !== null) {
-      const targetSlug = m[1] || '/'
+      const rawPath = m[1]
+      const rawHash = m[2]
+      if (!rawPath && !rawHash) continue
+      const targetSlug = rawPath ? (rawPath || '/') : page.slug
       if (!slugs.has(targetSlug)) {
         throw new Error(`${page.sourcePath}: broken internal documentation link '${targetSlug}'.`)
+      }
+      if (rawHash) {
+        const targetHeadings = headingIdsBySlug.get(targetSlug)
+        if (!targetHeadings || !targetHeadings.has(rawHash)) {
+          throw new Error(
+            `${page.sourcePath}: broken internal anchor '#${rawHash}' on '${targetSlug}'.`
+          )
+        }
       }
     }
 

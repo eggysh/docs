@@ -17,10 +17,10 @@ Provisions, hardens, and wires a self-hosted Linux VPS running **Coolify v4** wi
 
 ## 4-Stage Automated VPS Provisioning Pipeline
 
-1. **Server & Key Acquisition**: Prompts or reads IP/FQDN, SSH user/port, Ed25519 SSH private key (or auto-generates a dedicated `0600` keypair — SSH passwords over CLI are strictly disabled), domain, Tailscale/Cloudflare Tunnel settings, and stack options.
-2. **BatchMode SSH Verification & Host Pinning**: Verifies Ed25519 key authentication (TOFU host-key pinning or explicit `--host-fingerprint SHA256:<base64>` MITM check), Linux distro, `root`/`sudo` privilege, RAM, and free disk space.
-3. **Idempotent Hardened Bootstrap via SSH stdin**: Configures `2 GB` swap, `sshd` key-only authentication, **Fail2ban**, Docker log rotation (`10m x 3`), **UFW**, **Tailscale Zero-Trust Mesh VPN** (blocking public access to Coolify `:8000`), optional **Cloudflare Tunnel** (`0` open inbound ports), and **Coolify v4**.
-4. **Release-Only CD & Secret Sync**: Emits hardened multi-stage `Dockerfile`, `.dockerignore`, `coolify.compose.yaml`, `eggy/COOLIFY_SELF_HOSTING.md`, and `.github/workflows/coolify-deploy.yml` (auto-deploying on `main` release merge + live `/api/health` probe), and syncs `COOLIFY_*` secrets via `gh secret set` stdin.
+1. **Server & Key Acquisition**: Prompts or reads IP/FQDN, SSH user/port, Ed25519 SSH private key (or auto-generates a dedicated 0600 keypair — SSH passwords over CLI are disabled), domain, Tailscale/Cloudflare Tunnel settings, and stack options.
+2. **BatchMode SSH Verification & Host Pinning**: Verifies Ed25519 key authentication via TOFU or `--host-fingerprint`, Linux distro, `root`/`sudo` privilege, RAM, and free disk space.
+3. **Idempotent Hardened Bootstrap via SSH stdin**: Configures 2 GB swap, `sshd` key-only authentication, **Fail2ban**, Docker log rotation (10m x 3), **UFW**, **Tailscale Zero-Trust Mesh VPN**, optional **Cloudflare Tunnel** (0 open inbound ports), and **Coolify v4**.
+4. **Release-Only CD & Secret Sync**: Emits hardened multi-stage `Dockerfile`, `.dockerignore`, `coolify.compose.yaml`, `eggy/COOLIFY_SELF_HOSTING.md`, and `.github/workflows/coolify-deploy.yml`, and syncs `COOLIFY_*` secrets via `gh secret set`.
 
 ## All `eggy coolify` Flags (37 Options)
 
@@ -37,7 +37,7 @@ Provisions, hardens, and wires a self-hosted Linux VPS running **Coolify v4** wi
 | `--user <username>` | `root` | SSH username with root or passwordless sudo. |
 | `--port <1..65535>` | `22` | SSH daemon port. |
 | `--ssh-key <path>` | Auto-detected in `~/.ssh` | Path to Ed25519 SSH private key. |
-| `--generate-ssh-key` | `false` | Auto-generate a dedicated `0600` Ed25519 SSH keypair if missing. |
+| `--generate-ssh-key` | `false` | Auto-generate a dedicated 0600 Ed25519 SSH keypair if missing. |
 | `--host-fingerprint <sha256>` | TOFU | Pin expected server SSH fingerprint (`SHA256:<base64>`) against MITM attacks. |
 
 ### Domain, Zero-Trust Network & Coolify Control-Plane Flags
@@ -51,7 +51,7 @@ Provisions, hardens, and wires a self-hosted Linux VPS running **Coolify v4** wi
 | `--coolify-app-uuid <uuid>` | Auto-created on 1st run | Coolify Application UUID pinned to `<main-branch>`. |
 | `--admin-email <email>` | `admin@<user-domain>` | Initial Coolify root admin email on 1st boot. |
 | `--network-security <mode>` | `tailscale` | Control-plane Zero-Trust security: `tailscale` (pass `TAILSCALE_AUTH_KEY` via env) or `ufw-only`. |
-| `--ingress <mode>` | `traefik` | Public ingress: `traefik` (Let's Encrypt 80/443) or `cloudflare-tunnel` (`0` open inbound ports). |
+| `--ingress <mode>` | `traefik` | Public ingress: `traefik` (Let's Encrypt 80/443) or `cloudflare-tunnel` (0 open inbound ports). |
 | `--app-port <1..65535>` | `3000` | Application container internal port. |
 
 ### Integrated Stack & Workflow Flags

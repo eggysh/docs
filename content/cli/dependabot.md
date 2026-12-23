@@ -9,7 +9,7 @@ order: 14
 
 `eggy dependabot` is the canonical alias for [`eggy deps`](/cli/deps), supporting 100% identical subcommands and flags.
 
-> **Prerequisite:** Requires `@eggysh/cli` **v0.1.0+** (released in lockstep with `@eggysh/docs` `v0.1.0`; use `@eggysh/cli@^0.1.0` to ensure `npx` does not reuse a cached `0.0.1` install).
+> **Prerequisite:** Requires `@eggysh/cli` **v0.1.0+**; use `@eggysh/cli@^0.1.0` so `npx` does not reuse a cached `0.0.1` install.
 
 ```sh
 eggy dependabot [status|init-pool|rebase|promote] [<pr-number>] [options]

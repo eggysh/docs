@@ -531,4 +531,24 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
     assert.match(body, /ESLint/i, `${label} must document ESLint default lint`)
     assert.match(body, /security checks/i, `${label} must document security checks`)
   }
+
+  // 7. Natural language-badge casing & global double-submit + disabled-anchor guards
+  const codeBlockSrc = readFileSync(
+    new URL('../src/components/docs/code-block-card.tsx', import.meta.url),
+    'utf8'
+  )
+  assert.ok(codeBlockSrc.includes('formatCodeLanguageLabel'))
+  assert.equal(codeBlockSrc.includes('uppercase'), false)
+
+  const appProvidersSrc = readFileSync(
+    new URL('../src/components/app-providers.tsx', import.meta.url),
+    'utf8'
+  )
+  assert.ok(appProvidersSrc.includes('GlobalDoubleSubmitGuard'))
+
+  const docsGlobalsCss = readFileSync(
+    new URL('../src/app/globals.css', import.meta.url),
+    'utf8'
+  )
+  assert.ok(docsGlobalsCss.includes('[data-slot="button"][aria-disabled="true"]'))
 })

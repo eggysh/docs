@@ -71,9 +71,9 @@ npx @eggysh/cli@^0.1.0 deps promote --all
 
 ## 3-Layer Smart Promotion & Cooldown
 
-- **Layer 1 — 7-Day Supply-Chain Cooldown (`cooldown.default-days: 7`)**: Scaffolded `.github/dependabot.yml` waits 7 days before opening non-security updates so malicious releases can be detected and yanked first.
-- **Layer 2 — Default Weekly Rolling PR (`dependabotPromote.mode: "rolling-pr"`)**: Every Wednesday at `09:00 UTC` (if `chore/dependabot` is ahead of `dev`), Eggy opens or refreshes a single idempotent Rolling PR (`chore: dependabot` -> `dev`), promotes it from Draft to Ready for Review once CI passes, and stops before merge so maintainers retain final approval. Security advisories (`CVE`/`GHSA`/`security`) fast-track immediately outside the Wednesday window with a `security` label.
-- **Layer 3 — Opt-In Guarded Auto-Merge (`dependabotPromote.mode: "auto-merge"`)**: Configure `"dependabotPromote": { "mode": "auto-merge", "schedule": "biweekly", "day": "wednesday" }` (or `"monthly"`, Mon–Thu only) in `.github/eggy.json` to enable automated squash-merge protected by 6 hard guardrails:
+- **Layer 1 — 7-Day Supply-Chain Cooldown**: Scaffolded `.github/dependabot.yml` waits 7 days before opening non-security updates so malicious releases can be detected and yanked first.
+- **Layer 2 — Default Weekly Rolling PR**: Every Wednesday at 09:00 UTC (if `chore/dependabot` is ahead of `dev`), Eggy opens or refreshes a single idempotent Rolling PR from `chore/dependabot` to `dev`, promotes it from Draft to Ready for Review once CI passes, and stops before merge so maintainers retain final approval. Security advisories fast-track immediately outside the Wednesday window with a `security` label.
+- **Layer 3 — Opt-In Guarded Auto-Merge**: Configure `"dependabotPromote": { "mode": "auto-merge" }` in `.github/eggy.json` to enable automated squash-merge protected by 6 hard guardrails:
   1. Kill-switch labels (`do-not-merge`, `pause-automerge`) immediately block auto-merge.
   2. Strict allowlist of dependency manifests, lockfiles, and workflow YAML files.
   3. Minor/patch-only enforcement (major bumps / `BREAKING CHANGE` stay held for human review).

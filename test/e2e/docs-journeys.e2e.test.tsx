@@ -78,6 +78,21 @@ describe("End-to-end documentation build -> search manifest -> all 20 pages -> l
           /<strong[^>]*>[^<]*`[^<]*<\/strong>/,
           `${label}: must not leak raw backticks inside <strong>`
         )
+        assert.doesNotMatch(
+          withoutPre,
+          /GitHub CLI\s*\(\s*<code[^>]*>gh<\/code>\s*\)/,
+          `${label}: must not render redundant parenthetical GitHub CLI (gh) suffix`
+        )
+        assert.doesNotMatch(
+          withoutPre,
+          /Production\s*\(\s*<code[^>]*>PROD<\/code>\s*\)/,
+          `${label}: must not render redundant parenthetical Production (PROD) suffix`
+        )
+        assert.doesNotMatch(
+          withoutPre,
+          /<code[^>]*>(?:Supabase|Vercel|CodeRabbit)<\/code>/,
+          `${label}: must not wrap plain brand names in inline code styling`
+        )
         for (const tableHtml of html.match(/<table\b[\s\S]*?<\/table>/g) ?? []) {
           const headerCount = (tableHtml.match(/<th\b/g) ?? []).length
           assert.ok(headerCount >= 2, `${label}: table must have >= 2 headers`)

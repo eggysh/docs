@@ -15,22 +15,22 @@ Every governed repository maintains two permanent protected branches (`main` and
 
 | Branch Pattern | Role & Stage | Allowed Source Branches | Enforced Merge Method | Direct Commits / Force Push |
 | :--- | :--- | :--- | :--- | :--- |
-| **`main`** (`mainBranch`) | Production (`PROD`) | `release/v*`, `hotfix/v*` | **Signed Merge Commit only** (`merge`) | Strictly Forbidden (`0` bypass actors) |
-| **`dev`** (`devBranch`, alias `development`) | Integration (`DEV`) | `<type>/*`, `<type>-breaking/*`, `chore/dependabot`, `main` (sync) | **Signed Squash & Merge only** (`squash`) | Strictly Forbidden |
-| **`release/v*`** (`releaseBranch`) | Staging UAT (`STG`, ephemeral) | Cut from `dev`; UAT repairs strictly via non-breaking `fix/*` (`eggy task fix "<bug>" --release`) | **Signed Squash & Merge** (`fix/* -> release/v*` only) | Strictly Forbidden |
-| **`hotfix/v*`** (`hotfixBranch`) | Urgent Hotfix (`HOT`, ephemeral) | Cut from `main`; incident fixes strictly via non-breaking `fix/*` (`eggy hotfix "<bug>"` / `eggy task fix "<bug>" --hotfix`) | **Signed Squash & Merge** (`fix/* -> hotfix/v*` only) | Strictly Forbidden |
-| **`chore/dependabot`** | Bot-Only Dependency Pool | Verified bots (`dependabot[bot]`, `renovate[bot]`, `step-security-bot[bot]`) | **Signed Squash & Merge** (bot PRs passing CI) | Human direct commits blocked |
-| **`<type>/<slug>`** / **`<type>/<scope>/<slug>`** | Ephemeral Task Branch | `<type>/*` & `<type>-breaking/*` from `dev`; non-breaking `fix/*` only from `release/v*` or `hotfix/v*` | Deleted automatically after Squash & Merge | Local development allowed (unsigned local commits OK; GitHub signs on Squash/Merge) |
+| **`main`** | Production | `release/v*`, `hotfix/v*` | **Signed Merge Commit only** | Strictly Forbidden (0 bypass actors) |
+| **`dev`** | Integration | `<type>/*`, `<type>-breaking/*`, `chore/dependabot`, `main` sync | **Signed Squash & Merge only** | Strictly Forbidden |
+| **`release/v*`** | Staging UAT (ephemeral) | Cut from `dev`; UAT fixes strictly via non-breaking `fix/*` | **Signed Squash & Merge** | Strictly Forbidden |
+| **`hotfix/v*`** | Urgent Hotfix (ephemeral) | Cut from `main`; incident fixes strictly via non-breaking `fix/*` | **Signed Squash & Merge** | Strictly Forbidden |
+| **`chore/dependabot`** | Bot-Only Dependency Pool | Verified bots (`dependabot[bot]`, `renovate[bot]`, `step-security-bot[bot]`) | **Signed Squash & Merge** | Human direct commits blocked |
+| **`<type>/<slug>`** | Ephemeral Task Branch | `<type>/*` & `<type>-breaking/*` from `dev`; non-breaking `fix/*` from `release/v*` or `hotfix/v*` | Deleted automatically after Squash & Merge | Local development allowed |
 
 ## The 12 Commit Conventions & Automatic SemVer 2.0 Calculation
 
-Eggy strictly enforces Conventional Commits 1.0.0 across Issues, branch prefixes, local commits, and Pull Requests. All 12 canonical types live in `@eggysh/core` (`DEFAULT_COMMIT_TYPES`):
+Eggy strictly enforces Conventional Commits 1.0.0 across Issues, branch prefixes, local commits, and Pull Requests. All 12 canonical types live in `@eggysh/core`:
 
-| Convention Type | Branch Prefix | Breaking Branch Prefix | SemVer 2.0 Bump (on `eggy release`) | Typical Usage |
+| Convention Type | Branch Prefix | Breaking Branch Prefix | SemVer 2.0 Bump | Typical Usage |
 | :--- | :--- | :--- | :--- | :--- |
-| **`feat`** | `feat/<slug>` | `feat-breaking/<slug>` | **Minor** (`0.X.0` or `X.Y.0`) | New user-facing or API features |
-| **`fix`** | `fix/<slug>` | `fix-breaking/<slug>` | **Patch** (`0.0.X` or `X.Y.Z`) | Bug fixes, UAT staging patches (`--release`), and production hotfixes (`--hotfix`) |
-| **`security`** | `security/<slug>` | `security-breaking/<slug>` | **Patch** (or **Major** if `!`) | Vulnerability patches, OIDC/auth hardening, dependency CVE remediations |
+| **`feat`** | `feat/<slug>` | `feat-breaking/<slug>` | **Minor** | New user-facing or API features |
+| **`fix`** | `fix/<slug>` | `fix-breaking/<slug>` | **Patch** | Bug fixes, UAT staging patches, and production hotfixes |
+| **`security`** | `security/<slug>` | `security-breaking/<slug>` | **Patch** (or **Major** if `!`) | Vulnerability patches, OIDC/auth hardening, dependency CVE fixes |
 | **`perf`** | `perf/<slug>` | `perf-breaking/<slug>` | **Patch** | Performance optimizations, caching, query tuning |
 | **`refactor`** | `refactor/<slug>` | `refactor-breaking/<slug>` | **Patch** | Internal code restructuring with no behavior change |
 | **`docs`** | `docs/<slug>` | `docs-breaking/<slug>` | **Patch** | Documentation, guides, README, and comments |
@@ -43,19 +43,19 @@ Eggy strictly enforces Conventional Commits 1.0.0 across Issues, branch prefixes
 
 ### Scope, Breaking Changes & Pre-Release Channels
 
-- **Optional Scope (`-s, --scope <scope>`)**: Lowercase `a-z`, `0-9`, and `-` up to `32` characters. Formats Issue/PR title as `<type>(<scope>): <title>` and 1:1 linked branch as `<type>/<scope>/<slug>` (for example `fix(auth): login bug` ⇄ `fix/auth/login-bug`).
-- **Breaking Changes (`-b, --breaking`)**: Adds `!` after type/scope (`feat(api)!: ...`), adds a `BREAKING CHANGE:` footer, maps branch prefix to `<type>-breaking/<slug>`, and forces a **Major** bump on `eggy release` (`v0.x.y -> v1.0.0`, `v1.2.3 -> v2.0.0`).
-- **Pre-Release Channels (`--prerelease <alpha|beta|rc>`)**: Emits monotonic pre-release SemVer tags (`v1.0.0-alpha.1`, `v1.0.0-beta.1`, `v1.0.0-rc.1`) without advancing floating `v1` / `v1.0` tags until a stable release ships.
+- **Optional Scope**: Use `-s` or `--scope` with lowercase `a-z`, `0-9`, and `-` up to 32 characters. Formats Issue/PR title as `<type>(<scope>): <title>` and 1:1 linked branch as `<type>/<scope>/<slug>`.
+- **Breaking Changes**: Use `-b` or `--breaking` to add `!` after type/scope, include a `BREAKING CHANGE:` footer, map the branch prefix to `<type>-breaking/<slug>`, and trigger a **Major** bump on release.
+- **Pre-Release Channels**: Use `--prerelease <alpha|beta|rc>` to emit monotonic pre-release SemVer tags (`v1.0.0-alpha.1`, `v1.0.0-beta.1`, `v1.0.0-rc.1`) without advancing floating `v1` / `v1.0` tags until a stable release ships.
 
 ## The 6 Signed GitHub Rulesets
 
-`eggy create` and `eggy init` provision six non-bypassable GitHub Repository Rulesets automatically (supporting both `personal` and `organization` governance modes):
+`eggy create` and `eggy init` provision six non-bypassable GitHub Repository Rulesets automatically:
 
-1. **`main` Protection**: Requires signed commits, linear/verified merge-commit-only PRs (`merge`), passing CI checks, zero force-pushes, zero branch deletion, and strictly **`0` bypass actors**.
-2. **`dev` Protection**: Requires signed commits, squash-merge-only PRs (`squash`), passing CI checks, and zero force-pushes. Stage-scoped Eggy GitHub Apps are authorized only for 3-Tier Zero-Sync-Commit fast-forward/replay operations.
+1. **`main` Protection**: Requires signed commits, verified merge-commit-only PRs, passing CI checks, zero force-pushes, zero branch deletion, and **0 bypass actors**.
+2. **`dev` Protection**: Requires signed commits, squash-merge-only PRs, passing CI checks, and zero force-pushes. Stage-scoped Eggy GitHub Apps are authorized only for 3-Tier Zero-Sync-Commit fast-forward/replay operations.
 3. **`release/v*` & `hotfix/v*` Protection**: Protects ephemeral Staging and Hotfix release branches from direct pushes or unsigned commits while allowing `fix/*` squash-merges and verified release promotions.
-4. **Immutable SemVer Tags (`v*.*.*`)**: Permanently blocks tag deletion, force-updates, or unsigned tag creation on `vX.Y.Z` tags (`0` bypass actors).
-5. **Floating Tags (`v*`)**: Protects floating major/minor tags (`v1`, `v1.0`) so only verified release automation updates them on stable releases.
+4. **Immutable SemVer Tags**: Permanently blocks tag deletion, force-updates, or unsigned tag creation on `v*.*.*` tags with 0 bypass actors.
+5. **Floating Tags**: Protects floating major/minor `v*` tags so only verified release automation updates them on stable releases.
 6. **`Eggy dependabot Pool Protection`**: Isolates `chore/dependabot` so only verified dependency bots (`dependabot[bot]`, `renovate[bot]`, `step-security-bot[bot]`) and Eggy sync automation can update the pool.
 
 ## Task, Branch, & Pull Request Lifecycle
@@ -156,5 +156,5 @@ To keep `dev` completely clean of dependency noise while retaining GitHub-signed
 
 - **Day-0 Pool Provisioning**: `eggy create`, `eggy init`, and `eggy deps init-pool` automatically create an open `chore: dependabot` tracking Issue (labeled `dependencies`, `do-not-close`, with native GitHub Issue Field `Priority: Low`), a 1:1 linked `chore/dependabot` branch from `dev`, and the 6th Ruleset (`Eggy dependabot Pool Protection`).
 - **Bot-Only Isolation & Auto-Retarget**: Only verified dependency bots (`dependabot[bot]`, `renovate[bot]`, `step-security-bot[bot]`) may merge into `chore/dependabot`. Dependabot Security Updates targeting `main` are automatically retargeted onto `chore/dependabot` and rebased.
-- **CI-Gated Minor/Patch Pooling vs. Major Draft Parking**: Minor and patch bumps passing 100% of CI checks and `0` unresolved review threads auto-squash-merge into `chore/dependabot`. Major bumps (and `0.x` breaking bumps) park as Draft PRs for explicit human review.
-- **3-Layer Smart Promotion & 7-Day Cooldown**: Scaffolded `.github/dependabot.yml` enforces a `7-day` supply-chain cooldown (`cooldown.default-days: 7`). By default (`dependabotPromote.mode: "rolling-pr"`), Eggy opens/refreshes one idempotent Wednesday Rolling PR (`chore/dependabot -> dev`) with immediate Security Advisory fast-track; opt-in `mode: "auto-merge"` (`biweekly`/`monthly`, Mon–Thu) enforces 6 hard security guardrails. See [`eggy deps`](/cli/deps#promote) and [Eggy GitOps Marketplace Action](/guides/gitops).
+- **CI-Gated Minor/Patch Pooling vs. Major Draft Parking**: Minor and patch bumps passing 100% of CI checks and 0 unresolved review threads auto-squash-merge into `chore/dependabot`. Major bumps and `0.x` breaking bumps park as Draft PRs for explicit human review.
+- **3-Layer Smart Promotion & 7-Day Cooldown**: Scaffolded `.github/dependabot.yml` enforces a 7-day supply-chain cooldown. By default, Eggy opens or refreshes one idempotent Wednesday Rolling PR from `chore/dependabot` to `dev` with immediate Security Advisory fast-track; opt-in `auto-merge` mode enforces 6 hard security guardrails. See [`eggy deps`](/cli/deps#promote) and [Eggy GitOps Marketplace Action](/guides/gitops).

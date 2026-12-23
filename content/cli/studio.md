@@ -17,12 +17,12 @@ Every workspace, governance, Vault, observability, and audit capability inside [
 eggy spaces [options]
 ```
 
-Inspects your GitHub-style 2-level **Repository Owner (Personal / Team) -> Repository** workspace hierarchy and active repository context synchronized with Eggy Studio (`/spaces`).
+Inspects your GitHub-style 2-level **Repository Owner -> Repository** workspace hierarchy and active repository context synchronized with Eggy Studio.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
 | `--url <origin>` | Stored session origin | Eggy SaaS API origin override. |
-| `--timeout-ms <ms>` | `12000` | HTTP timeout in milliseconds (`250`–`120000`). |
+| `--timeout-ms <ms>` | `12000` | HTTP timeout in milliseconds, from 250 to 120000. |
 | `--json` | `false` | Output structured JSON hierarchy. |
 | `-h, --help` | `false` | Show command help. |
 
@@ -82,7 +82,7 @@ Manages Personal & Team / GitHub Organization Repository Owners, single-use team
 eggy repo <list|active|select|add|move|remove> [repo-id-or-slug] [options]
 ```
 
-Manages Repositories (`<owner>/<repo>`) across Personal & Team Repository Owners and switches your active Eggy Studio repository context.
+Manages repositories across Personal & Team Repository Owners and switches your active Eggy Studio repository context.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
@@ -108,7 +108,7 @@ Manages Repositories (`<owner>/<repo>`) across Personal & Team Repository Owners
 eggy graph [options]
 ```
 
-Renders the governed multi-lane Git Branch Graph (`main`, `dev`, `release/v*`, `hotfix`, and `<type>/*` work branches) in your terminal from local Git or Eggy Cloud (`/git-graph`).
+Renders the governed multi-lane Git Branch Graph (`main`, `dev`, `release/v*`, `hotfix`, and `<type>/*` work branches) in your terminal from local Git or Eggy Cloud.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
@@ -131,7 +131,7 @@ Renders the governed multi-lane Git Branch Graph (`main`, `dev`, `release/v*`, `
 eggy integrations <list|status|connect|disconnect|sync-vercel> [provider-id] [options]
 ```
 
-Inspects and manages your 12-category, 73-provider 3rd-Party Integrations Hub (`/integrations`) and encrypted 1-click Vercel environment synchronization. **Secrets are read strictly from environment variables** (`EGGY_INTEGRATION_SECRET` or `--env-var <NAME>`) — never pass raw API keys on CLI `argv`.
+Inspects and manages your 12-category, 73-provider 3rd-Party Integrations Hub and encrypted 1-click Vercel environment synchronization. **Secrets are read strictly from environment variables** via `EGGY_INTEGRATION_SECRET` or `--env-var <NAME>` — never pass raw API keys on CLI `argv`.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
@@ -153,7 +153,7 @@ Inspects and manages your 12-category, 73-provider 3rd-Party Integrations Hub (`
 eggy config <show|validate|simulate|export|sync> [options]
 ```
 
-Inspects, validates, simulates, exports, and synchronizes repository governance (`.github/eggy.json` & `.github/eggy-token-policy.json`) and runs the PR / OIDC Policy Simulator (`/config`).
+Inspects, validates, simulates, exports, and synchronizes repository governance (`.github/eggy.json` & `.github/eggy-token-policy.json`) and runs the PR & OIDC Policy Simulator.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
@@ -178,7 +178,7 @@ Inspects, validates, simulates, exports, and synchronizes repository governance 
 eggy monitoring <status|test> [options]
 ```
 
-Inspects Sentry + OpenTelemetry + `/api/health` observability readiness or triggers a live synthetic telemetry probe (`/monitoring`).
+Inspects Sentry + OpenTelemetry + `/api/health` observability readiness or triggers a live synthetic telemetry probe.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
@@ -197,7 +197,7 @@ Inspects Sentry + OpenTelemetry + `/api/health` observability readiness or trigg
 eggy audit [list] [options]
 ```
 
-Inspects signed GitHub App webhook deliveries and ephemeral OIDC token-minting security audit logs (`/audit`).
+Inspects signed GitHub App webhook deliveries and ephemeral OIDC token-minting security audit logs.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
@@ -248,7 +248,7 @@ Inspects Eggy AI Assistant model catalog and readiness (interactive streaming AI
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
-| `--model <id>` | — | Model ID (`gemini-3.1-pro`, `gemini-3-flash`, `claude-opus-4-6`, `claude-sonnet-4-6`, `gpt-5.4`). |
-| `--thinking <level>` | `high` | Thinking level (`low`, `medium`, `high`, `max`). |
+| `--model <id>` | — | Model ID: `gemini-3.1-pro`, `gemini-3-flash`, `claude-opus-4-6`, `claude-sonnet-4-6`, `gpt-5.4`. |
+| `--thinking <level>` | `high` | Thinking level: `low`, `medium`, `high`, `max`. |
 | `--json` | `false` | Output structured JSON metadata. |
 | `-h, --help` | `false` | Show command help. |

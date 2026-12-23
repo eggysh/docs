@@ -237,6 +237,20 @@ describe("build-docs.mjs deterministic Markdown, SemVer, stage, and manifest eng
         /broken internal documentation link/
       )
 
+      const brokenAnchorTemp = mkdtempSync(join(tmpdir(), "eggy-docs-broken-anchor-"))
+      try {
+        writeFileSync(
+          join(brokenAnchorTemp, "index.md"),
+          '---\ntitle: "Home"\ndescription: "Desc"\nslug: "/"\norder: 0\n---\n# Real Heading\nSee [Bad Anchor](/#non-existent-heading).'
+        )
+        assert.throws(
+          () => loadAndValidateDocs(brokenAnchorTemp),
+          /broken internal anchor '#non-existent-heading'/
+        )
+      } finally {
+        rmSync(brokenAnchorTemp, { recursive: true, force: true })
+      }
+
       const badTableTemp = mkdtempSync(join(tmpdir(), "eggy-docs-bad-table-"))
       try {
         writeFileSync(

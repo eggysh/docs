@@ -7,7 +7,7 @@ order: 19
 
 # Account, Profile, Billing, Daemon & Reference Commands
 
-Complete flag-by-flag reference for workstation authentication (`eggy login`, `whoami`, `logout`), security & identity management (`eggy profile`, `device`, `billing`), the local IPC daemon (`eggy daemon`), and offline diagnostics & manuals (`eggy version`, `help`, `man`).
+Complete flag-by-flag reference for workstation authentication, security & identity management, the local IPC daemon, and offline diagnostics & manuals.
 
 ## `eggy login`
 
@@ -17,7 +17,7 @@ Complete flag-by-flag reference for workstation authentication (`eggy login`, `w
 eggy login [options]
 ```
 
-Authenticates your workstation with [Eggy Studio](https://eggy.sh) via OAuth 2.0 Device Code authorization and stores credentials with strict `0600` permissions at `~/.config/eggy/credentials.json` (enabling `--async` cloud handoff, Studio CLI commands, and real-time notifications).
+Authenticates your workstation with [Eggy Studio](https://eggy.sh) via OAuth 2.0 Device Code authorization and stores credentials with strict 0600 permissions at `~/.config/eggy/credentials.json` — enabling `--async` cloud handoff, Studio CLI commands, and real-time notifications.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
@@ -55,7 +55,7 @@ Displays your active Eggy SaaS Cloud user identity, email, workspace plan tier, 
 eggy logout [options]
 ```
 
-Revokes your active Eggy SaaS Cloud session online (best-effort) and deletes local credentials (`~/.config/eggy/credentials.json`).
+Revokes your active Eggy SaaS Cloud session online and deletes local credentials at `~/.config/eggy/credentials.json`.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
@@ -123,7 +123,7 @@ Manages your Eggy account profile, 14 Social OAuth connections, WebAuthn Passkey
 eggy billing <status|plans|upgrade> [options]
 ```
 
-Inspects your active Eggy SaaS subscription tier, repository seat entitlements, or generates a secure checkout session URL (`/billing`).
+Inspects your active Eggy SaaS subscription tier, repository seat entitlements, or generates a secure checkout session URL.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
@@ -143,7 +143,7 @@ Inspects your active Eggy SaaS subscription tier, repository seat entitlements, 
 eggy device <list|revoke> [device-id] [options]
 ```
 
-Inspects active Eggy CLI & Eggy Desktop device sessions authorized on your account or revokes a workstation token (`/device`).
+Inspects active Eggy CLI & Eggy Desktop device sessions authorized on your account or revokes a workstation token.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
@@ -161,14 +161,14 @@ Inspects active Eggy CLI & Eggy Desktop device sessions authorized on your accou
 eggy daemon <start|stop|status|list|workspaces|register|unregister|run> [dir] [options]
 ```
 
-Manages the optional local loopback IPC daemon (`127.0.0.1` only, bearer-authenticated, protocol `v1.0`) that powers real-time workspace telemetry and Eggy Desktop (`v0.2.0+`). Never started automatically by `eggy create` — runs strictly on explicit user command.
+Manages the optional local loopback IPC daemon on `127.0.0.1`, bearer-authenticated on protocol v1.0, that powers real-time workspace telemetry and Eggy Desktop. Never started automatically by `eggy create` — runs strictly on explicit user command.
 
 | Subcommand | Description |
 | :--- | :--- |
 | **`start`** | Launch the detached background daemon on `127.0.0.1`. |
 | **`stop`** | Gracefully stop the running local daemon. |
 | **`status`** | Inspect daemon health, PID, loopback port, tray state (`attention-required` when `conflictAutoStashCount > 0` or `redundantStashCount > 0`), and registered workspace count. |
-| **`list`** (`workspaces`) | List registered local workspaces with active branch, cleanliness, ahead/behind counts, and stash telemetry (`stashCount`, `eggyAutoStashCount`, `conflictAutoStashCount`, `redundantStashCount`). |
+| **`list`** / **`workspaces`** | List registered local workspaces with active branch, cleanliness, ahead/behind counts, and stash telemetry (`stashCount`, `eggyAutoStashCount`, `conflictAutoStashCount`, `redundantStashCount`). |
 | **`register [dir]`** | Register a local Eggy repository path (defaults to current directory); supports desktop IPC actions `stash-list`, `stash-clean`, `stash-apply`, and `stash-drop`. |
 | **`unregister [dir]`** | Unregister a local Eggy repository path. |
 | **`run`** | Run the daemon server in the foreground (for process supervisors). |
@@ -188,13 +188,13 @@ Manages the optional local loopback IPC daemon (`127.0.0.1` only, bearer-authent
 eggy version [options]
 ```
 
-Displays the installed `@eggysh/cli` SemVer version or runs offline toolchain & workspace governance diagnostics (`Node >= 24`, `git`, `gh`, `.github/eggy.json`) with zero network requests and credential-scrubbed subprocess probes.
+Displays the installed `@eggysh/cli` SemVer version or runs offline toolchain & workspace governance diagnostics for Node 24+, Git, GitHub CLI, and `.github/eggy.json` with zero network requests and credential-scrubbed subprocess probes.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
 | `-s, --short` | `true` *(default)* | Print only the bare SemVer version string. |
-| `-V, --verbose` | `false` | Show Node 24+ engine status, OS/arch, OpenSSL, `git`/`gh` versions, and workspace governance. |
-| `--doctor` | `false` | Verify local toolchain readiness (`Node >= 24`, `git`, `gh`) and exit non-zero if missing. |
+| `-V, --verbose` | `false` | Show Node 24+ engine status, OS/arch, OpenSSL, Git & GitHub CLI versions, and workspace governance. |
+| `--doctor` | `false` | Verify local toolchain readiness for Node 24+, Git, and GitHub CLI, exiting non-zero if missing. |
 | `--json` | `false` | Output structured JSON metadata. |
 | `-h, --help` | `false` | Show command help. |
 

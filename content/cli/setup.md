@@ -1,13 +1,13 @@
 ---
 title: "eggy create, clone & init"
-description: "Complete CLI reference and exhaustive flag tables for eggy create (135+ options), eggy clone, and eggy init."
+description: "Complete CLI reference and exhaustive flag tables for eggy create, eggy clone, and eggy init."
 slug: "/cli/setup"
 order: 10
 ---
 
 # Setup & Governance Adoption Commands
 
-Complete flag-by-flag reference for creating new Eggy-governed repositories (`eggy create`), bootstrapping existing Eggy clones (`eggy clone`), and adopting brownfield or polyglot repositories (`eggy init`).
+Complete flag-by-flag reference for creating new Eggy-governed repositories, bootstrapping existing Eggy clones, and adopting brownfield or polyglot repositories.
 
 ## `eggy create`
 
@@ -19,12 +19,12 @@ eggy create [name|owner/name] [options]
 
 ### Automated 6-Stage Bootstrap Pipeline
 
-1. Verifies `git`, `gh`, internet connection, GitHub API health, and auth scopes.
-2. Checks repository name availability (max 100 chars; empty uses current directory name) and prepares local directory (`"."` or new folder).
-3. Creates an empty GitHub repo (`auto_init: false`), immediately locks repository security settings & tag rulesets, then commits `README.md` via GitHub's Contents API (`chore: init commit` — automatically **Verified**).
-4. Creates `dev` from `main` (or custom branch name) and applies all Signed Branch & Tag Rulesets (merge-commit-only on `main`, squash-only on `dev`/`hotfix`).
-5. Auto-installs/attaches **Eggy (`eggysh`)**, **CodeRabbit (`coderabbitai`, Free)**, **Codecov (`codecov`, Free OIDC)**, and optional **Mergify**, plus Day-0 `chore: dependabot` pool.
-6. Creates Issue `feat: init scaff` + branch `feat/init-scaff` from `dev`, commits & squash-merges runnable scaffolding (with 100% unit/component/integration/E2E test harness, ESLint `--max-warnings=0`, and `scripts/verify-security.mjs`) into `dev` (or hands off via `--async`), then opens Issue `feat: init feat` and checks out linked branch `feat/init-feat` ready for coding.
+1. Verifies Git, GitHub CLI, internet connection, GitHub API health, and auth scopes.
+2. Checks repository name availability, max 100 chars, and prepares the local directory.
+3. Creates an empty GitHub repo, immediately locks repository security settings & tag rulesets, then commits `README.md` via GitHub's Contents API as `chore: init commit` — automatically **Verified**.
+4. Creates `dev` from `main` and applies all Signed Branch & Tag Rulesets: merge-commit-only on `main`, squash-only on `dev` and `hotfix`.
+5. Auto-installs and attaches **Eggy**, **CodeRabbit** Free, **Codecov** Free OIDC, and optional **Mergify**, plus the Day-0 `chore: dependabot` pool.
+6. Creates Issue `feat: init scaff` + branch `feat/init-scaff` from `dev`, commits & squash-merges runnable scaffolding with 100% unit/component/integration/E2E test harness, ESLint `--max-warnings=0`, and `scripts/verify-security.mjs` into `dev`, then opens Issue `feat: init feat` and checks out linked branch `feat/init-feat` ready for coding.
 
 ### Repository, Branch & Governance Flags
 
@@ -82,7 +82,7 @@ eggy create [name|owner/name] [options]
 | `--shadcn-heading <font>` | `outfit` | Heading font family or `inherit`. |
 | `--shadcn-font <font>` | `outfit` | Primary body font family. |
 | `--shadcn-icon-library <lib>` | `lucide` | Icon library: `lucide`, `hugeicons`, `tabler`, `phosphor`, `remixicon`. |
-| `--shadcn-radius <radius>` | `default` | Radius token: `default` (`0.625rem`), `none`, `small`, `medium`, `large`. |
+| `--shadcn-radius <radius>` | `default` | Radius token: `default`, `none`, `small`, `medium`, `large`. |
 | `--shadcn-menu-color <mode>` | `default` | Menu background: `default`, `inverted`, `default-translucent`, `inverted-translucent`. |
 | `--shadcn-menu-accent <mode>` | `subtle` | Menu accent intensity: `subtle` or `bold`. |
 | `--shadcn-template <tpl>` | `next` | Official `shadcn` framework template (`next`, `start`, `vite`, `react-router`, `laravel`, `astro`). |
@@ -165,11 +165,11 @@ eggy create [name|owner/name] [options]
 | `--[no-]notif-desktop-ipc` | `false` | Toggle Desktop native OS tray IPC notifications. |
 | `--notif-transport <mode>` | `sse-builtin` | Realtime transport: `sse-builtin`, `ably`, `pusher`, `supabase-realtime`. |
 | `--email-provider <provider>` | `resend` *(app projects)* | Email preset: `resend` or `none`. |
-| `--email-plan <plan>` | `free` | Resend plan tier: `free` (`3,000/mo`) or `pro`. |
+| `--email-plan <plan>` | `free` | Resend plan tier: `free` for 3,000 emails/mo or `pro`. |
 | `--[no-]email-outbound` | `true` | Toggle Resend outbound transactional template. |
 | `--[no-]email-inbound` | `true` | Toggle Resend inbound Svix webhook receiver. |
-| `--monitoring-provider <prov>` | `none` *(alias `--monitoring`)* | Monitoring preset: `sentry` (Free + OTel), `otel`, or `none`. |
-| `--monitoring-plan <plan>` | `free` | Sentry plan tier: `free` (`5,000` errors/mo) or `team`. |
+| `--monitoring-provider <prov>` | `none` | Monitoring preset: `sentry` Free + OTel, `otel`, or `none` (alias: `--monitoring`). |
+| `--monitoring-plan <plan>` | `free` | Sentry plan tier: `free` for 5,000 errors/mo or `team`. |
 | `--[no-]monitoring-tracing` | `true` | Toggle W3C OpenTelemetry `traceparent` tracing. |
 | `--[no-]monitoring-uptime` | `true` | Toggle `/api/health` uptime probe scaffolding. |
 | `--bot-protection <provider>` | `turnstile` | Anti-bot preset: `turnstile` (Cloudflare Turnstile) or `none`. |
@@ -223,7 +223,7 @@ eggy create [name|owner/name] [options]
 | `--docker-platforms <arch>` | `linux/amd64,linux/arm64` | Multi-arch OCI build matrix. |
 | `--marketplace-category <cat>` | `continuous-integration` | Primary GitHub Marketplace category. |
 | `--marketplace-secondary-category <cat\|none>` | `security` | Secondary GitHub Marketplace category. |
-| `--marketplace-icon <path>` | — | Custom square SVG, PNG, or WebP icon (`<= 256 KiB`) committed to `assets/marketplace-icon.*`. |
+| `--marketplace-icon <path>` | — | Custom square SVG, PNG, or WebP icon, up to 256 KiB, committed to `assets/marketplace-icon.*`. |
 | `--action-icon <feather-icon>` | `shield` | Official `action.yml` branding icon. |
 | `--action-color <color>` | `purple` | Official `action.yml` badge color (`purple`, `blue`, `green`, `orange`, `red`, `yellow`, `gray-dark`, `white`). |
 | `--app-permissions <preset>` | `checks-and-prs` | GitHub App manifest permission preset: `checks-and-prs`, `gitops-release`, `read-only-auditor`. |
@@ -234,14 +234,14 @@ eggy create [name|owner/name] [options]
 
 | Flag | Default / Values | Description |
 | :--- | :--- | :--- |
-| `--deployment <method>` | `vercel` | Auto-wire deployment: `vercel` (runs `eggy vercel`), `coolify` (runs `eggy coolify`), `mau`, or `none`. |
+| `--deployment <method>` | `vercel` | Auto-wire deployment: `vercel`, `coolify`, `mau`, or `none`. |
 | `--[no-]vercel-dedupe-builds` | `false` | Disable duplicate native Vercel Git builds so `vercel-deploy.yml` orchestrates single builds. |
 | `--coolify-provider <cloud>` | `google-cloud` | Cloud host for `--deployment coolify`: `google-cloud`, `aws`, `digitalocean`, `azure`, `hetzner`, `custom-server`. |
 | `--coolify-host <ip\|fqdn>` | — | Target Linux VPS IP/FQDN when `--deployment coolify`. |
 | `--coolify-user <username>` | `root` | SSH username when `--deployment coolify`. |
 | `--coolify-port <1..65535>` | `22` | SSH port when `--deployment coolify`. |
 | `--coolify-ssh-key <path>` | — | SSH private key path when `--deployment coolify`. |
-| `--coolify-generate-ssh-key` | `false` | Auto-generate dedicated `0600` Ed25519 SSH keypair when `--deployment coolify`. |
+| `--coolify-generate-ssh-key` | `false` | Auto-generate dedicated 0600 Ed25519 SSH keypair when `--deployment coolify`. |
 | `--provision-vm` | `false` | Auto-provision a new Linux cloud VM when `--deployment coolify`. |
 | `--skip-install` | `false` | Skip automatic local `pnpm install` during repository creation. |
 | `--async` | `false` | Hand off initial Draft PR CI/CodeRabbit/Squash-Merge to Eggy Cloud in background and check out `feat/init-feat` immediately. |
@@ -261,7 +261,7 @@ eggy create [name|owner/name] [options]
 eggy clone <owner/repo | https://github.com/owner/repo> [directory] [options]
 ```
 
-Clones an Eggy-governed repository created on [Eggy Studio `/create`](https://eggy.sh/create) or via `eggy create`, sets up `dev` tracking `origin/dev`, automatically checks out `feat/init-feat`, excludes `.env` & `.env.local` in `.git/info/exclude`, activates trusted `.githooks/*`, binds the open `feat: init feat` GitHub Issue, bootstraps a `0600` `.env` file with fresh cryptographic secrets from `.env.example`, and runs `pnpm install`.
+Clones an Eggy-governed repository created on [Eggy Studio `/create`](https://eggy.sh/create) or via `eggy create`, sets up `dev` tracking `origin/dev`, automatically checks out `feat/init-feat`, excludes `.env` & `.env.local` in `.git/info/exclude`, activates trusted `.githooks/*`, binds the open `feat: init feat` GitHub Issue, bootstraps a 0600 `.env` file with fresh cryptographic secrets from `.env.example`, and runs `pnpm install`.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |

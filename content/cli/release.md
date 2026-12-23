@@ -7,7 +7,7 @@ order: 12
 
 # Staging, Production & Recovery Commands
 
-Complete flag-by-flag reference for cutting Staging releases (`eggy release`), promoting verified releases to Production (`eggy production`), executing urgent production hotfixes (`eggy hotfix`), and performing auditable monotonic rollbacks (`eggy rollback`).
+Complete flag-by-flag reference for cutting Staging releases, promoting verified releases to Production, executing urgent production hotfixes, and performing auditable monotonic rollbacks.
 
 ## `eggy release`
 
@@ -17,7 +17,7 @@ Complete flag-by-flag reference for cutting Staging releases (`eggy release`), p
 eggy release [options]
 ```
 
-Calculates the next monotonic SemVer 2.0 tag from commits ahead of `main` (`breaking`/`!` -> Major, `feat:` -> Minor, any other commit -> Patch), displays a full Release Plan preview, confirms `<owner>/<repo> v<version>`, opens & assigns Issue `release: v<version>`, cuts ephemeral branch `release/v<version>` from `dev` (auto-deploying Staging `stg`), opens a Draft PR targeting `main`, gates Draft CI/Codecov, promotes to Ready for Review, gates CodeRabbit & peer review, and pauses on Staging ready for UAT and `eggy production`.
+Calculates the next monotonic SemVer 2.0 tag from commits ahead of `main`, displays a full Release Plan preview, confirms `<owner>/<repo> v<version>`, opens & assigns Issue `release: v<version>`, cuts ephemeral branch `release/v<version>` from `dev`, opens a Draft PR targeting `main`, gates Draft CI/Codecov, promotes to Ready for Review, gates CodeRabbit & peer review, and pauses on Staging ready for UAT and `eggy production`.
 
 ### All `eggy release` Flags
 
@@ -60,7 +60,7 @@ Calculates the next monotonic SemVer 2.0 tag from commits ahead of `main` (`brea
 eggy production [options]
 ```
 
-Promotes an active Staging release (`release/v<version> -> main`) or an urgent `<hotfix-branch> -> main` delivery into Production exclusively via **Signed Merge Commit** (`merge_method: merge` — never squash/rebase), deletes the ephemeral `release/v*` or `hotfix` branch, cryptographically verifies the **Cloud-Signed Annotated Tag** (`@eggyshbot` SSHSIG) and **Signed GitHub Release** with Auto-Generated Release Notes, triggers SLSA provenance / CD pipelines, optionally probes live HTTPS `/api/health`, and executes the 3-Tier Zero-Sync-Commit `main -> dev` hash sync.
+Promotes an active Staging release or an urgent hotfix delivery into Production exclusively via **Signed Merge Commit**, deletes the ephemeral `release/v*` or `hotfix` branch, cryptographically verifies the **Cloud-Signed Annotated Tag** and **Signed GitHub Release**, triggers SLSA provenance / CD pipelines, optionally probes live HTTPS `/api/health`, and executes the 3-Tier Zero-Sync-Commit `main -> dev` hash sync.
 
 ### All `eggy production` Flags
 
