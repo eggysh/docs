@@ -59,10 +59,10 @@ Every combination of architecture, shadcn design tokens, databases, domains, sur
 
 ```sh
 # Compute a shareable Eggy Preset-Token without creating a repo
-npx @eggysh/cli create --project-type fullstack --domain acme.io --print-preset
+npx @eggysh/cli@latest create --project-type fullstack --domain acme.io --print-preset
 
 # Replay an identical architecture anywhere
-npx @eggysh/cli create my-new-project --eggy-preset eWcaxXOyy --yes
+npx @eggysh/cli@latest create my-new-project --eggy-preset eWcaxXOyy --yes
 ```
 
 ## 6 Built-In Full-Stack Application Surfaces
@@ -107,7 +107,7 @@ Eggy's backend preset defaults to **NestJS 11** (`--[no-]use-nestjs`, `--[no-]ba
 
 ```sh
 # Example: Primary Supabase PostgreSQL + secondary Upstash Redis + MongoDB Atlas
-npx @eggysh/cli create my-app \
+npx @eggysh/cli@latest create my-app \
   --backend-database postgres --backend-orm prisma --backend-db-provider supabase \
   --add-db redis:ioredis:upstash-redis \
   --add-db mongodb:prisma:mongodb-atlas

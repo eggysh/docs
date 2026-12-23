@@ -23,7 +23,7 @@ Verify your local toolchain meets Eggy's zero-dependency Node 24 requirements be
 Run the built-in offline toolchain diagnostic at any time:
 
 ```sh
-npx @eggysh/cli version --doctor
+npx @eggysh/cli@latest version --doctor
 ```
 
 ## Path A: Visual Builder on Eggy Studio
@@ -34,7 +34,7 @@ npx @eggysh/cli version --doctor
 4. Clone your newly created repository and auto-bootstrap your local workspace:
 
 ```sh
-npx @eggysh/cli clone <owner>/<repo>
+npx @eggysh/cli@latest clone <owner>/<repo>
 ```
 
 `eggy clone` automatically clones the repository, configures `dev` tracking `origin/dev`, checks out the Day-0 feature branch `feat/init-feat`, binds the open `feat: init feat` GitHub Issue, activates trusted `.githooks/*`, excludes `.env` and `.env.local` in `.git/info/exclude`, generates a private `.env` file populated with fresh cryptographic secrets from `.env.example`, and runs `pnpm install`.
@@ -44,13 +44,13 @@ npx @eggysh/cli clone <owner>/<repo>
 Create a governed repository directly from your terminal with an Eggy Preset-Token or explicit flags:
 
 ```sh
-npx @eggysh/cli create my-app --eggy-preset e09m --yes
+npx @eggysh/cli@latest create my-app --eggy-preset e09m --yes
 ```
 
 Or specify your exact architecture inline (see all 135+ flags in [`eggy create`](/cli/setup#eggy-create)):
 
 ```sh
-npx @eggysh/cli create my-org/my-saas \
+npx @eggysh/cli@latest create my-org/my-saas \
   --project-type fullstack \
   --domain acme.io \
   --backend-db-provider supabase \

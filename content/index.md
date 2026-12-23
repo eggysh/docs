@@ -27,7 +27,7 @@ Every Eggy repository follows one predictable, cryptographically verified path f
 
 ```sh
 # 1. Create, harden, protect, scaffold, and wire cloud hosting in one command
-npx @eggysh/cli create my-saas-app --domain acme.io --yes
+npx @eggysh/cli@latest create my-saas-app --domain acme.io --yes
 
 # 2. Start a governed task (creates Issue + 1:1 linked branch + checks it out)
 eggy task feat "add passkey login" --scope auth --desc "Implement WebAuthn FIDO2 passkeys"

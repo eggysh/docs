@@ -65,7 +65,7 @@ test('@eggysh/docs validates frontmatter, internal cross-links, XSS escaping, an
     assert.match(depsHtml, /<h2 id="promote">Promote<\/h2>/)
     assert.match(dependabotHtml, /<h2 id="promote">Promote<\/h2>/)
     const quickstartHtml = readFileSync(join(outDir, 'guides/quickstart.html'), 'utf8')
-    assert.match(quickstartHtml, /npx @eggysh\/cli create/)
+    assert.match(quickstartHtml, /npx @eggysh\/cli@latest create/)
     assert.match(quickstartHtml, /v0\.0\.1/)
 
     const renderedFence = renderSafeMarkdownHtml('```text\n```sh\necho hi\n```')
@@ -568,6 +568,13 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   ]) {
     assert.match(body, /@eggysh\/cli@latest/, `${slug} must invoke @eggysh/cli@latest`)
     assert.doesNotMatch(body, /@eggysh\/cli@\^0\.1\./, `${slug} must not reference stale @eggysh/cli@^0.1.x`)
+  }
+  for (const page of pages) {
+    assert.doesNotMatch(
+      page.body,
+      /npx\s+(?:--yes\s+)?@eggysh\/cli\s+[a-z]/,
+      `${page.slug} must invoke @eggysh/cli@latest instead of bare cached npx @eggysh/cli`
+    )
   }
   const expectedGitopsPin = gitopsPage.body.match(/uses:\s*(eggysh\/gitops@[0-9a-f]{40}\s*#\s*v[^\r\n]+)/)?.[1]?.trim()
   assert.ok(expectedGitopsPin, 'content/guides/gitops.md must declare a 40-char SHA eggysh/gitops pin')
