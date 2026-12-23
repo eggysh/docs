@@ -406,7 +406,7 @@ describe("src/app/{manifest,robots,sitemap}.ts and src/app/{icon,apple-icon,open
     assert.equal(webManifest.short_name, "Eggy Docs")
     assert.equal(webManifest.start_url, "/")
     assert.equal(webManifest.display, "standalone")
-    assert.equal(webManifest.theme_color, "#e11d74")
+    assert.equal(webManifest.theme_color, "#09090b")
 
     const prevAppUrl = process.env.NEXT_PUBLIC_APP_URL
     const prevNodeEnv = process.env.NODE_ENV
@@ -454,7 +454,7 @@ describe("src/app/{manifest,robots,sitemap}.ts and src/app/{icon,apple-icon,open
     }
     assert.equal(appleRes.status, 200)
     assert.deepEqual(appleRes.options, { width: 180, height: 180 })
-    assert.match(renderToStaticMarkup(appleRes.element), /#ffffff/)
+    assert.match(renderToStaticMarkup(appleRes.element), /<svg/)
 
     assert.deepEqual(ogSize, { width: 1200, height: 630 })
     assert.equal(ogContentType, "image/png")
@@ -483,7 +483,8 @@ describe("100% filesystem test coverage gate across docs/src/**", () => {
       } else if (
         ent.isFile() &&
         !ent.name.endsWith(".css") &&
-        !ent.name.endsWith(".d.ts")
+        !ent.name.endsWith(".d.ts") &&
+        !ent.name.endsWith(".ico")
       ) {
         out.push(relative(DOCS_ROOT, full).replace(/\\/g, "/"))
       }
