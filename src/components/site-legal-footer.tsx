@@ -1,8 +1,11 @@
+"use client"
+
 import Link from "next/link"
-import { EggyBrandIcon } from "@/components/eggy-brand-mark"
+import { Badge } from "@/components/ui/badge"
 import { FeedbackActionLink } from "@/components/feedback-action-dialog"
 import { cn } from "@/lib/utils"
 import {
+  APP_VERSION,
   getStatusUrl,
   getStudioUrl,
   getSupportUrl,
@@ -40,22 +43,29 @@ export function SiteLegalFooter({
           isDashboard ? "w-full" : "mx-auto w-full max-w-5xl px-4 sm:px-6"
         )}
       >
-        <span>
-          &copy; {currentYear} {SITE_NAME}. All rights reserved.
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span>
+            &copy; {currentYear} {SITE_NAME}. All rights reserved.
+          </span>
+          <Badge
+            variant="outline"
+            className="h-5 px-2 font-mono text-[11px] font-normal text-muted-foreground"
+          >
+            {APP_VERSION}
+          </Badge>
+        </div>
 
         <nav
           aria-label="Eggy surfaces and legal links"
           className="flex flex-wrap items-center gap-3"
         >
           <a
-            href={getStudioUrl("/", resolvedStage)}
+            href={getStudioUrl("/surface?to=dashboard", resolvedStage)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            className="underline-offset-4 transition-colors hover:text-foreground hover:underline"
           >
-            <EggyBrandIcon className="size-3.5 bg-transparent" />
-            <span>Eggy Studio</span>
+            Studio
           </a>
           <a
             href={getSupportUrl("/", resolvedStage)}

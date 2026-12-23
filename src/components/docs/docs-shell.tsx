@@ -20,15 +20,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { Separator } from "@/components/ui/separator"
 import {
   Sheet,
@@ -72,10 +63,9 @@ import {
 import { DocsSearchDialog } from "@/components/docs/docs-search-dialog"
 import {
   APP_VERSION,
-  EGGY_DOCS_STAGE_URLS,
-  EGGY_LOCAL_DOCS_URL,
   EGGY_STUDIO_STAGE_URLS,
   getStatusUrl,
+  getStudioUrl,
   getSupportUrl,
   resolveRuntimeStageLabel,
   resolveStudioLandingNavigationUrl,
@@ -91,9 +81,7 @@ import {
   ActivityIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
-  CheckIcon,
   ExternalLinkIcon,
-  GlobeIcon,
   LifeBuoyIcon,
   ListTreeIcon,
   MoonIcon,
@@ -115,38 +103,6 @@ function useRuntimeStage(fallbackStage: RuntimeStageLabel): RuntimeStageLabel {
     () => fallbackStage
   )
 }
-
-const STAGE_ITEMS: ReadonlyArray<{
-  stage: RuntimeStageLabel
-  label: string
-  host: string
-  origin: string
-}> = [
-  {
-    stage: "PROD",
-    label: "Production",
-    host: "docs.eggy.sh",
-    origin: EGGY_DOCS_STAGE_URLS.PROD,
-  },
-  {
-    stage: "STG",
-    label: "Staging",
-    host: "docs-stg.eggy.sh",
-    origin: EGGY_DOCS_STAGE_URLS.STG,
-  },
-  {
-    stage: "HOT",
-    label: "Hotfix",
-    host: "docs-hot.eggy.sh",
-    origin: EGGY_DOCS_STAGE_URLS.HOT,
-  },
-  {
-    stage: "DEV",
-    label: "Development",
-    host: "docs-dev.eggy.sh",
-    origin: EGGY_DOCS_STAGE_URLS.DEV,
-  },
-]
 
 function DocsLeftSidebar({
   navGroups,
@@ -279,11 +235,11 @@ function DocsLeftSidebar({
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
-                tooltip={`Eggy Studio (${studioOrigin})`}
+                tooltip={`Studio (${getStudioUrl("/surface?to=dashboard", stageLabel)})`}
                 nativeButton={false}
                 render={
                   <a
-                    href={studioOrigin}
+                    href={getStudioUrl("/surface?to=dashboard", stageLabel)}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={handleNavClick}
@@ -291,7 +247,7 @@ function DocsLeftSidebar({
                 }
               >
                 <EggyBrandIcon />
-                <span className="flex-1 truncate">Eggy Studio</span>
+                <span className="flex-1 truncate">Studio</span>
                 <ExternalLinkIcon className="size-3.5 text-muted-foreground" />
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -407,20 +363,6 @@ export function DocsShell({
   const [searchOpen, setSearchOpen] = React.useState(false)
   const [mobileTocOpen, setMobileTocOpen] = React.useState(false)
 
-  const currentSlugPath = currentPage.slug === "/" ? "" : currentPage.slug
-  const visibleStageItems =
-    stageLabel === "LOCAL"
-      ? [
-          {
-            stage: "LOCAL" as const,
-            label: "Local",
-            host: "localhost:3002",
-            origin: EGGY_LOCAL_DOCS_URL,
-          },
-          ...STAGE_ITEMS,
-        ]
-      : STAGE_ITEMS
-
   return (
     <SidebarProvider>
       <DocsSearchDialog
@@ -464,12 +406,6 @@ export function DocsShell({
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
-
-            {stageLabel !== "PROD" && (
-              <Badge variant="secondary" className="hidden shrink-0 font-mono text-[10px] sm:inline-flex">
-                {stageLabel}
-              </Badge>
-            )}
           </div>
 
           <div className="ml-auto flex shrink-0 flex-nowrap items-center justify-end gap-1.5 px-3 @lg/main:gap-2 @lg/main:px-4">
@@ -518,53 +454,6 @@ export function DocsShell({
                 />
               </SheetContent>
             </Sheet>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    aria-label="Switch documentation environment"
-                    className="hidden sm:inline-flex"
-                  >
-                    <GlobeIcon data-icon="inline-start" />
-                    <span className="font-mono text-xs">{stageLabel}</span>
-                  </Button>
-                }
-              />
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuGroup>
-                  <DropdownMenuLabel>Documentation Environments</DropdownMenuLabel>
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuGroup>
-                  {visibleStageItems.map((envItem) => (
-                    <DropdownMenuItem
-                      key={envItem.stage}
-                      render={
-                        <a
-                          href={`${envItem.origin}${currentSlugPath}`}
-                          className="flex w-full items-center justify-between gap-2"
-                        />
-                      }
-                    >
-                      <div className="min-w-0">
-                        <div className="text-xs font-medium text-foreground">
-                          {envItem.label}
-                        </div>
-                        <div className="truncate font-mono text-[11px] text-muted-foreground">
-                          {envItem.host}
-                        </div>
-                      </div>
-                      {stageLabel === envItem.stage && (
-                        <CheckIcon className="size-4 shrink-0 text-primary" />
-                      )}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
 
             <Tooltip>
               <TooltipTrigger

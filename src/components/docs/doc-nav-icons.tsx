@@ -1,3 +1,5 @@
+"use client"
+
 import type * as React from "react"
 import { EggyBrandIcon } from "@/components/eggy-brand-mark"
 import {

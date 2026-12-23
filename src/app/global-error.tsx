@@ -1,6 +1,7 @@
 "use client"
 
 import "@/app/globals.css"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -12,6 +13,7 @@ import {
 import { Toaster } from "@/components/ui/sonner"
 import { FeedbackActionLink } from "@/components/feedback-action-dialog"
 import {
+  APP_VERSION,
   getStatusUrl,
   getStudioUrl,
   getSupportUrl,
@@ -48,15 +50,23 @@ export default function GlobalError({
         </main>
         <footer className="mt-auto w-full border-t py-4 text-xs text-muted-foreground">
           <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
-            <span>&copy; {new Date().getFullYear()} Eggy Docs. All rights reserved.</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span>&copy; {new Date().getFullYear()} Eggy Docs. All rights reserved.</span>
+              <Badge
+                variant="outline"
+                className="h-5 px-2 font-mono text-[11px] font-normal text-muted-foreground"
+              >
+                {APP_VERSION}
+              </Badge>
+            </div>
             <nav aria-label="Eggy surfaces and legal links" className="flex flex-wrap items-center gap-3">
               <a
-                href={getStudioUrl("/", stage)}
+                href={getStudioUrl("/surface?to=dashboard", stage)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline-offset-4 hover:text-foreground hover:underline"
               >
-                Eggy Studio
+                Studio
               </a>
               <a
                 href={getSupportUrl("/", stage)}

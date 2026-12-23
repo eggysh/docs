@@ -218,9 +218,19 @@ test('@eggysh/docs covers all 20 ecosystem guides & 37 CLI commands and enforces
 
   const docsShellSrc = readFileSync(new URL('../src/components/docs/docs-shell.tsx', import.meta.url), 'utf8')
   assert.match(docsShellSrc, /<EggyBrandMark size="sidebar" \/>/)
-  assert.match(docsShellSrc, /<EggyBrandIcon \/>\s*<span[^>]*>Eggy Studio<\/span>/)
+  assert.match(docsShellSrc, /<EggyBrandIcon \/>\s*<span[^>]*>Studio<\/span>/)
   assert.match(docsShellSrc, /<GitHubBrandIcon \/>\s*<span[^>]*>GitHub @eggysh<\/span>/)
   assert.match(docsShellSrc, /<NpmBrandIcon \/>\s*<span[^>]*>NPM @eggysh<\/span>/)
+  assert.equal(
+    docsShellSrc.includes('Switch documentation environment'),
+    false,
+    'DocsShell header must not include an environment switcher button'
+  )
+  assert.equal(
+    docsShellSrc.includes('Documentation Environments'),
+    false,
+    'DocsShell header must not include an environment dropdown menu'
+  )
 })
 
 test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across every footer surface', () => {
@@ -228,10 +238,19 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
     new URL('../src/components/site-legal-footer.tsx', import.meta.url),
     'utf8'
   )
+  assert.ok(
+    siteLegalFooterSrc.includes('{APP_VERSION}'),
+    'SiteLegalFooter must render APP_VERSION badge beside copyright'
+  )
+  assert.equal(
+    siteLegalFooterSrc.includes('<EggyBrandIcon'),
+    false,
+    'SiteLegalFooter links must remain clean text-only without stray icons'
+  )
   assert.match(
     siteLegalFooterSrc,
-    /Eggy Studio[\s\S]{0,400}Support[\s\S]{0,400}Status[\s\S]{0,400}Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink/,
-    'SiteLegalFooter must include Eggy Studio, Support, Status, Terms of Service, Privacy Policy, and FeedbackActionLink'
+    />\s*Studio\s*<[\s\S]{0,400}Support[\s\S]{0,400}Status[\s\S]{0,400}Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink/,
+    'SiteLegalFooter must include Studio, Support, Status, Terms of Service, Privacy Policy, and FeedbackActionLink'
   )
 
   for (const relPath of [
@@ -252,20 +271,35 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
     new URL('../src/app/global-error.tsx', import.meta.url),
     'utf8'
   )
+  assert.ok(
+    globalErrorSrc.includes('{APP_VERSION}'),
+    'global-error.tsx footer must render APP_VERSION badge beside copyright'
+  )
   assert.match(
     globalErrorSrc,
-    /Eggy Studio[\s\S]{0,400}Support[\s\S]{0,400}Status[\s\S]{0,400}Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink/,
-    'global-error.tsx footer must include Eggy Studio, Support, Status, Terms of Service, Privacy Policy, and FeedbackActionLink'
+    />\s*Studio\s*<[\s\S]{0,400}Support[\s\S]{0,400}Status[\s\S]{0,400}Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink/,
+    'global-error.tsx footer must include Studio, Support, Status, Terms of Service, Privacy Policy, and FeedbackActionLink'
   )
   assert.ok(globalErrorSrc.includes('Reload Docs'))
 
   const termsSrc = readFileSync(new URL('../src/app/terms/page.tsx', import.meta.url), 'utf8')
   assert.ok(termsSrc.includes('GitHub, Inc.'))
   assert.ok(termsSrc.includes('MIT License'))
+  assert.ok(termsSrc.includes('<LegalPageHeader kind="terms"'))
 
   const privacySrc = readFileSync(new URL('../src/app/privacy/page.tsx', import.meta.url), 'utf8')
   assert.ok(privacySrc.includes('privacy@eggy.sh'))
   assert.ok(privacySrc.includes('Vercel Inc.'))
+  assert.ok(privacySrc.includes('<LegalPageHeader kind="privacy"'))
+
+  const legalHeaderSrc = readFileSync(
+    new URL('../src/components/legal-page-header.tsx', import.meta.url),
+    'utf8'
+  )
+  assert.ok(legalHeaderSrc.includes('Eggy Terms of Service'))
+  assert.ok(legalHeaderSrc.includes('Eggy Privacy Policy'))
+  assert.ok(legalHeaderSrc.includes('<HistoryBackButton'))
+  assert.ok(legalHeaderSrc.includes('resolveStudioLandingNavigationUrl'))
 
   const feedbackDialogSrc = readFileSync(
     new URL('../src/components/feedback-action-dialog.tsx', import.meta.url),
@@ -294,7 +328,7 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
     const indexHtml = readFileSync(join(outDir, 'index.html'), 'utf8')
     assert.match(
       indexHtml,
-      /<footer>[\s\S]*Eggy Studio[\s\S]*Support[\s\S]*Status[\s\S]*Terms of Service[\s\S]*Privacy Policy[\s\S]*Feedback[\s\S]*<\/footer>/
+      /<footer>[\s\S]*>Studio<[\s\S]*Support[\s\S]*Status[\s\S]*Terms of Service[\s\S]*Privacy Policy[\s\S]*Feedback[\s\S]*<\/footer>/
     )
   } finally {
     rmSync(outDir, { recursive: true, force: true })
