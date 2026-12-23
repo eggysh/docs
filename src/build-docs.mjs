@@ -447,8 +447,7 @@ function renderStaticHtmlPage(page, allPages, releaseVersion) {
     </main>
     <footer>
       <div>
-        <span>&copy; ${new Date().getFullYear()} Eggy Docs. All rights reserved.</span>
-        <span>${escapeHtml(releaseVersion)}</span>
+        <span>&copy; ${new Date().getFullYear()} Eggy Docs. All rights reserved. &mdash; ${escapeHtml(releaseVersion)}</span>
       </div>
       <nav aria-label="Legal and policy links">
         <a href="https://eggy.sh/surface?to=dashboard">Studio</a>

@@ -239,8 +239,13 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
     'utf8'
   )
   assert.ok(
-    siteLegalFooterSrc.includes('{APP_VERSION}'),
-    'SiteLegalFooter must render APP_VERSION badge beside copyright'
+    siteLegalFooterSrc.includes('&mdash; {APP_VERSION}'),
+    'SiteLegalFooter must render plain em-dash APP_VERSION beside copyright'
+  )
+  assert.equal(
+    siteLegalFooterSrc.includes('<Badge'),
+    false,
+    'SiteLegalFooter must not render a bordered Badge around APP_VERSION'
   )
   assert.equal(
     siteLegalFooterSrc.includes('<EggyBrandIcon'),
@@ -272,8 +277,13 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
     'utf8'
   )
   assert.ok(
-    globalErrorSrc.includes('{APP_VERSION}'),
-    'global-error.tsx footer must render APP_VERSION badge beside copyright'
+    globalErrorSrc.includes('&mdash; {APP_VERSION}'),
+    'global-error.tsx footer must render plain em-dash APP_VERSION beside copyright'
+  )
+  assert.equal(
+    globalErrorSrc.includes('<Badge'),
+    false,
+    'global-error.tsx footer must not render a bordered Badge around APP_VERSION'
   )
   assert.match(
     globalErrorSrc,
@@ -328,7 +338,7 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
     const indexHtml = readFileSync(join(outDir, 'index.html'), 'utf8')
     assert.match(
       indexHtml,
-      /<footer>[\s\S]*>Studio<[\s\S]*Support[\s\S]*Status[\s\S]*Terms of Service[\s\S]*Privacy Policy[\s\S]*Feedback[\s\S]*<\/footer>/
+      /<footer>[\s\S]*&mdash;\s*v\d+\.\d+\.\d+[\s\S]*>Studio<[\s\S]*Support[\s\S]*Status[\s\S]*Terms of Service[\s\S]*Privacy Policy[\s\S]*Feedback[\s\S]*<\/footer>/
     )
   } finally {
     rmSync(outDir, { recursive: true, force: true })
@@ -422,10 +432,21 @@ test('@eggysh/docs directs the top-left sidebar Eggy brand and static header bra
     false,
     'SidebarHeader top-left brand must direct to the Eggy landing page instead of in-docs /'
   )
-  assert.match(
-    docsShellSrc,
-    /<BreadcrumbLink render=\{<Link href="\/" \/>\}>/,
-    'Center breadcrumb must keep Eggy Docs root navigation'
+  assert.ok(
+    sidebarHeaderSrc.includes('Eggy Docs'),
+    'SidebarHeader must retain Eggy Docs brand label'
+  )
+  const docsHeaderMatch = docsShellSrc.match(/<header[\s\S]*?<\/header>/)
+  assert.ok(docsHeaderMatch, 'DocsShell must render sticky center header')
+  assert.equal(
+    docsHeaderMatch[0].includes('Eggy Docs'),
+    false,
+    'DocsShell sticky header breadcrumb must not repeat Eggy Docs'
+  )
+  assert.equal(
+    docsShellSrc.includes('BreadcrumbLink'),
+    false,
+    'DocsShell must not keep unused BreadcrumbLink import'
   )
 
   const outDir = mkdtempSync(join(tmpdir(), 'eggy-docs-brand-'))

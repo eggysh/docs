@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge"
 import {
   Breadcrumb,
   BreadcrumbItem,
-  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
@@ -387,18 +386,16 @@ export function DocsShell({
             />
             <Breadcrumb className="min-w-0 flex-1 overflow-hidden">
               <BreadcrumbList className="min-w-0 flex-nowrap overflow-hidden">
-                <BreadcrumbItem className="hidden shrink-0 sm:inline-flex">
-                  <BreadcrumbLink render={<Link href="/" />}>
-                    Eggy Docs
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator className="hidden shrink-0 sm:inline-flex" />
-                <BreadcrumbItem className="hidden shrink-0 md:inline-flex">
-                  <span className="text-muted-foreground">
-                    {currentPage.group}
-                  </span>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator className="hidden shrink-0 md:inline-flex" />
+                {currentPage.group && currentPage.group !== currentPage.title && (
+                  <>
+                    <BreadcrumbItem className="hidden shrink-0 sm:inline-flex">
+                      <span className="text-muted-foreground">
+                        {currentPage.group}
+                      </span>
+                    </BreadcrumbItem>
+                    <BreadcrumbSeparator className="hidden shrink-0 sm:inline-flex" />
+                  </>
+                )}
                 <BreadcrumbItem className="min-w-0">
                   <BreadcrumbPage className="truncate">
                     {currentPage.title}
