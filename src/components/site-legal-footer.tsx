@@ -1,8 +1,11 @@
+"use client"
+
+import * as React from "react"
 import Link from "next/link"
-import { EggyBrandIcon } from "@/components/eggy-brand-mark"
 import { FeedbackActionLink } from "@/components/feedback-action-dialog"
 import { cn } from "@/lib/utils"
 import {
+  APP_VERSION,
   getStatusUrl,
   getStudioUrl,
   getSupportUrl,
@@ -17,6 +20,24 @@ export interface SiteLegalFooterProps {
   className?: string
 }
 
+function subscribeNoop(): () => void {
+  return () => {}
+}
+
+function useFooterStage(explicitStage?: RuntimeStageLabel): RuntimeStageLabel {
+  const serverFallback = explicitStage ?? resolveRuntimeStageLabel()
+  return React.useSyncExternalStore(
+    subscribeNoop,
+    () => {
+      if (explicitStage) return explicitStage
+      return typeof window !== "undefined"
+        ? resolveRuntimeStageLabel(window.location.hostname)
+        : serverFallback
+    },
+    () => serverFallback
+  )
+}
+
 export function SiteLegalFooter({
   variant = "standalone",
   stage,
@@ -24,7 +45,7 @@ export function SiteLegalFooter({
 }: SiteLegalFooterProps) {
   const currentYear = new Date().getFullYear()
   const isDashboard = variant === "dashboard"
-  const resolvedStage = stage ?? resolveRuntimeStageLabel()
+  const resolvedStage = useFooterStage(stage)
 
   return (
     <footer
@@ -41,7 +62,8 @@ export function SiteLegalFooter({
         )}
       >
         <span>
-          &copy; {currentYear} {SITE_NAME}. All rights reserved.
+          &copy; {currentYear} {SITE_NAME}. All rights reserved.{" "}
+          <span className="whitespace-nowrap">&mdash; {APP_VERSION}</span>
         </span>
 
         <nav
@@ -49,13 +71,12 @@ export function SiteLegalFooter({
           className="flex flex-wrap items-center gap-3"
         >
           <a
-            href={getStudioUrl("/", resolvedStage)}
+            href={getStudioUrl("/surface?to=dashboard", resolvedStage)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            className="underline-offset-4 transition-colors hover:text-foreground hover:underline"
           >
-            <EggyBrandIcon className="size-3.5 bg-transparent" />
-            <span>Eggy Studio</span>
+            Studio
           </a>
           <a
             href={getSupportUrl("/", resolvedStage)}

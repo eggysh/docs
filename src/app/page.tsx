@@ -42,7 +42,17 @@ export default function DocsHomePage() {
 
   const navGroups = getDocNavGroups()
   const searchEntries = getDocSearchEntries()
-  const guideCards = getAllDocs().filter((d) => d.slug !== "/")
+  const guideCards = getAllDocs()
+    .filter((d) => d.slug !== "/")
+    .map(({ slug, title, description, sourcePath, group, order, headings }) => ({
+      slug,
+      title,
+      description,
+      sourcePath,
+      group,
+      order,
+      headings,
+    }))
   const initialStage = resolveRuntimeStageLabel()
 
   return (

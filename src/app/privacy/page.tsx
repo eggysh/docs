@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
@@ -9,16 +8,17 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { EggyBrandIcon, EggyBrandMark } from "@/components/eggy-brand-mark"
-import { HistoryBackButton } from "@/components/history-back-button"
+import { EggyBrandIcon } from "@/components/eggy-brand-mark"
+import { LegalPageHeader } from "@/components/legal-page-header"
 import { SiteLegalFooter } from "@/components/site-legal-footer"
 import {
-  APP_VERSION,
   getStudioUrl,
   getSupportUrl,
   resolveRuntimeStageLabel,
   SITE_NAME,
 } from "@/lib/site-config"
+
+export const dynamic = "force-static"
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -33,22 +33,9 @@ export default function PrivacyPage() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">
-      <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <EggyBrandMark size="sm" />
-            <span className="font-heading text-sm font-semibold">
-              {SITE_NAME}
-            </span>
-            <Badge variant="secondary" className="font-mono text-[10px]">
-              {APP_VERSION}
-            </Badge>
-          </Link>
-          <HistoryBackButton />
-        </div>
-      </header>
+      <LegalPageHeader kind="privacy" initialStage={stage} />
 
-      <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
+      <main id="main-content" className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6">
         <Card>
           <CardHeader>
             <div className="flex flex-wrap items-center gap-2 pb-1">
