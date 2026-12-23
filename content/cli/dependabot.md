@@ -9,7 +9,7 @@ order: 14
 
 `eggy dependabot` is the canonical alias for [`eggy deps`](/cli/deps), supporting 100% identical subcommands and flags.
 
-> **Prerequisite:** Requires `@eggysh/cli` **v0.1.0+**; use `@eggysh/cli@^0.1.0` so `npx` does not reuse a cached `0.0.1` install.
+> **Prerequisite:** Requires `@eggysh/cli` **v0.3.0+**; use `@eggysh/cli@latest` so `npx` always resolves the latest published release.
 
 ```sh
 eggy dependabot [status|init-pool|rebase|promote] [<pr-number>] [options]
@@ -18,28 +18,28 @@ eggy dependabot [status|init-pool|rebase|promote] [<pr-number>] [options]
 ## Status
 
 ```sh
-npx @eggysh/cli@^0.1.0 dependabot status
+npx @eggysh/cli@latest dependabot status
 ```
 
 ## Initialize Pool
 
 ```sh
-npx @eggysh/cli@^0.1.0 dependabot init-pool
+npx @eggysh/cli@latest dependabot init-pool
 ```
 
 ## Rebase
 
 ```sh
-npx @eggysh/cli@^0.1.0 dependabot rebase
-npx @eggysh/cli@^0.1.0 dependabot rebase --all
+npx @eggysh/cli@latest dependabot rebase
+npx @eggysh/cli@latest dependabot rebase --all
 ```
 
 ## Promote
 
 ```sh
-npx @eggysh/cli@^0.1.0 dependabot promote
-npx @eggysh/cli@^0.1.0 dependabot promote --pool
-npx @eggysh/cli@^0.1.0 dependabot promote --all
+npx @eggysh/cli@latest dependabot promote
+npx @eggysh/cli@latest dependabot promote --pool
+npx @eggysh/cli@latest dependabot promote --all
 ```
 
 - Promotes pooled dependency updates from `chore/dependabot` (or parked Draft Pool PRs) into `dev` via a GitHub-signed Squash & Merge PR titled `chore: dependabot`.

@@ -9,7 +9,7 @@ order: 13
 
 Manage, retarget, rebase, and safely promote trusted dependency bot PRs (`dependabot[bot]`, `renovate[bot]`, `step-security-bot[bot]`) parked in Eggy's Virtual Draft Pool or bot-only `chore/dependabot` branch pool onto `dev` without polluting `dev` with unsigned bot commits.
 
-> **Prerequisite:** Requires `@eggysh/cli` **v0.1.0+** (released in lockstep with `@eggysh/docs` `v0.1.0`; use `@eggysh/cli@^0.1.0` to ensure `npx` does not reuse a cached `0.0.1` install).
+> **Prerequisite:** Requires `@eggysh/cli` **v0.3.0+**; use `@eggysh/cli@latest` so `npx` always resolves the latest published release.
 
 ```sh
 eggy deps [status|init-pool|rebase|promote] [<pr-number>] [options]
@@ -18,7 +18,7 @@ eggy deps [status|init-pool|rebase|promote] [<pr-number>] [options]
 ## Status
 
 ```sh
-npx @eggysh/cli@^0.1.0 deps status
+npx @eggysh/cli@latest deps status
 ```
 
 - Lists open trusted dependency bot PRs targeting `chore/dependabot`, `dev`, or `main`, together with ahead/behind commit counts against `dev`.
@@ -27,7 +27,7 @@ npx @eggysh/cli@^0.1.0 deps status
 ## Initialize Pool
 
 ```sh
-npx @eggysh/cli@^0.1.0 deps init-pool
+npx @eggysh/cli@latest deps init-pool
 ```
 
 - Provisions the `chore: dependabot` tracking Issue (labeled `dependencies`, `do-not-close`, with native GitHub Issue Field `Priority: Low`), links `chore/dependabot` 1:1 from `dev`, and ensures the 6th Ruleset (`Eggy dependabot Pool Protection`) is active.
@@ -35,9 +35,9 @@ npx @eggysh/cli@^0.1.0 deps init-pool
 ## Rebase
 
 ```sh
-npx @eggysh/cli@^0.1.0 deps rebase
-npx @eggysh/cli@^0.1.0 deps rebase 42
-npx @eggysh/cli@^0.1.0 deps rebase --all
+npx @eggysh/cli@latest deps rebase
+npx @eggysh/cli@latest deps rebase 42
+npx @eggysh/cli@latest deps rebase --all
 ```
 
 - Retargets security bot PRs opened against `main` onto `chore/dependabot` / `dev`, triggers `@dependabot rebase`, and re-syncs stale pool branches.
@@ -45,10 +45,10 @@ npx @eggysh/cli@^0.1.0 deps rebase --all
 ## Promote
 
 ```sh
-npx @eggysh/cli@^0.1.0 deps promote
-npx @eggysh/cli@^0.1.0 deps promote 42
-npx @eggysh/cli@^0.1.0 deps promote --pool
-npx @eggysh/cli@^0.1.0 deps promote --all
+npx @eggysh/cli@latest deps promote
+npx @eggysh/cli@latest deps promote 42
+npx @eggysh/cli@latest deps promote --pool
+npx @eggysh/cli@latest deps promote --all
 ```
 
 - Opens or reuses a `chore: dependabot` PR from `chore/dependabot` into `dev`, waits for required CI + CodeRabbit checks, and performs a GitHub-signed Squash & Merge into `dev`.

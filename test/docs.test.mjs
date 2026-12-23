@@ -557,4 +557,26 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
     'utf8'
   )
   assert.ok(docsGlobalsCss.includes('[data-slot="button"][aria-disabled="true"]'))
+
+  // 8. Eggy first-party latest-version policy enforcement (@eggysh/cli@latest & workflow pin parity)
+  const dependabotDoc = pages.find((p) => p.slug === '/cli/dependabot')
+  const depsDoc = pages.find((p) => p.slug === '/cli/deps')
+  assert.ok(dependabotDoc && depsDoc)
+  for (const [slug, body] of [
+    ['/cli/dependabot', dependabotDoc.body],
+    ['/cli/deps', depsDoc.body],
+  ]) {
+    assert.match(body, /@eggysh\/cli@latest/, `${slug} must invoke @eggysh/cli@latest`)
+    assert.doesNotMatch(body, /@eggysh\/cli@\^0\.1\./, `${slug} must not reference stale @eggysh/cli@^0.1.x`)
+  }
+  const expectedGitopsPin = gitopsPage.body.match(/uses:\s*(eggysh\/gitops@[0-9a-f]{40}\s*#\s*v[^\r\n]+)/)?.[1]?.trim()
+  assert.ok(expectedGitopsPin, 'content/guides/gitops.md must declare a 40-char SHA eggysh/gitops pin')
+  for (const wf of ['issue.yml', 'pr.yml', 'release.yml']) {
+    const wfTxt = readFileSync(new URL(`../.github/workflows/${wf}`, import.meta.url), 'utf8')
+    const matches = [...wfTxt.matchAll(/uses:\s*(eggysh\/gitops@[^\r\n]+)/g)].map((m) => m[1].trim())
+    assert.ok(matches.length > 0, `.github/workflows/${wf} must reference eggysh/gitops`)
+    for (const ref of matches) {
+      assert.equal(ref, expectedGitopsPin, `.github/workflows/${wf} must match latest ${expectedGitopsPin}`)
+    }
+  }
 })
