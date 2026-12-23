@@ -345,6 +345,42 @@ describe("docs-server.ts -> DocsMarkdownArticle full content integration", () =>
       for (const tableTag of html.match(/<table\b[^>]*>/g) ?? []) {
         assert.match(tableTag, /data-slot="table"/)
       }
+      assert.equal(
+        html.includes("wrap-anywhere"),
+        false,
+        `${doc.slug} must not render wrap-anywhere inside DocsMarkdownArticle`
+      )
+      assert.doesNotMatch(
+        html,
+        /<p[^>]*>---<\/p>/,
+        `${doc.slug} must render thematic breaks as <Separator /> instead of literal <p>---</p>`
+      )
+      const withoutPre = html.replace(/<pre\b[\s\S]*?<\/pre>/g, "")
+      assert.doesNotMatch(
+        withoutPre,
+        /<strong[^>]*>[^<]*`[^<]*<\/strong>/,
+        `${doc.slug} must parse nested inline backticks inside <strong>`
+      )
+      assert.doesNotMatch(
+        withoutPre,
+        /<td[^>]*>[\s\S]*?\\\|[\s\S]*?<\/td>/,
+        `${doc.slug} must unescape \\| inside rendered table cells`
+      )
+      for (const tableHtml of html.match(/<table\b[\s\S]*?<\/table>/g) ?? []) {
+        const headerCount = (tableHtml.match(/<th\b/g) ?? []).length
+        assert.ok(headerCount >= 2, `${doc.slug} table must have >= 2 columns`)
+        const tbodyMatch = tableHtml.match(/<tbody\b[\s\S]*?<\/tbody>/)
+        if (tbodyMatch) {
+          for (const rowHtml of tbodyMatch[0].match(/<tr\b[\s\S]*?<\/tr>/g) ?? []) {
+            const cellCount = (rowHtml.match(/<td\b/g) ?? []).length
+            assert.equal(
+              cellCount,
+              headerCount,
+              `${doc.slug} table row cell count (${cellCount}) must match header count (${headerCount})`
+            )
+          }
+        }
+      }
       assert.doesNotMatch(html, /<script/i)
     }
   })

@@ -337,7 +337,7 @@ describe("All 14 custom UI components under docs/src/components/**", () => {
       </TooltipProvider>
     )
     assert.match(codeHtml, /eggy commit --check/)
-    assert.match(codeHtml, />sh</)
+    assert.match(codeHtml, />Bash</)
 
     const syntheticBlocks: DocBlock[] = [
       {
@@ -359,8 +359,15 @@ describe("All 14 custom UI components under docs/src/components/**", () => {
         level: 4,
         id: "sec-four",
         text: "Section Four",
-        tokens: [{ type: "strong", value: "Details" }],
+        tokens: [
+          {
+            type: "strong",
+            value: "release/v*",
+            children: [{ type: "code", value: "release/v*" }],
+          },
+        ],
       },
+      { type: "hr" },
       {
         type: "paragraph",
         tokens: [
@@ -390,12 +397,18 @@ describe("All 14 custom UI components under docs/src/components/**", () => {
         type: "table",
         headers: [
           [{ type: "text", value: "Provider" }],
+          [{ type: "text", value: "Package" }],
           [{ type: "text", value: "Role" }],
         ],
         rows: [
           [
-            [{ type: "text", value: "GitHub" }],
-            [{ type: "text", value: "Hosting" }],
+            [{ type: "strong", value: "GitHub" }],
+            [{ type: "code", value: "@eggysh/gitops" }],
+            [
+              { type: "text", value: "Action (" },
+              { type: "code", value: "mode: auto | token | release" },
+              { type: "text", value: ")" },
+            ],
           ],
         ],
       },
@@ -428,8 +441,14 @@ describe("All 14 custom UI components under docs/src/components/**", () => {
     assert.match(articleHtml, /id="sec-two"/)
     assert.match(articleHtml, /id="sec-three"/)
     assert.match(articleHtml, /id="sec-four"/)
+    assert.match(articleHtml, /<strong[^>]*><code[^>]*>release\/v\*<\/code><\/strong>/)
+    assert.match(articleHtml, /data-slot="separator"/)
     assert.match(articleHtml, /Security Note/)
     assert.match(articleHtml, /data-slot="table"/)
+    assert.match(articleHtml, /min-w-\[660px\]/)
+    assert.match(articleHtml, /min-w-40/)
+    assert.match(articleHtml, /line-clamp-2/)
+    assert.equal(articleHtml.includes("wrap-anywhere"), false)
     assert.match(articleHtml, /Explore Eggy Documentation/)
 
     const tocFilledHtml = renderToStaticMarkup(

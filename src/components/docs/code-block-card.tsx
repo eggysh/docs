@@ -16,6 +16,40 @@ import {
 import { toast } from "@/lib/toast"
 import { CheckIcon, CopyIcon, TerminalIcon } from "lucide-react"
 
+const CODE_LANG_LABELS: Record<string, string> = {
+  ts: "TypeScript",
+  typescript: "TypeScript",
+  tsx: "TSX",
+  js: "JavaScript",
+  javascript: "JavaScript",
+  jsx: "JSX",
+  sh: "Bash",
+  bash: "Bash",
+  zsh: "Bash",
+  shell: "Shell",
+  json: "JSON",
+  yaml: "YAML",
+  yml: "YAML",
+  toml: "TOML",
+  sql: "SQL",
+  html: "HTML",
+  css: "CSS",
+  md: "Markdown",
+  markdown: "Markdown",
+  txt: "Text",
+  text: "Text",
+  env: "Env",
+  http: "HTTP",
+}
+
+function formatCodeLanguageLabel(lang?: string): string {
+  const clean = (lang || "text").trim()
+  if (!clean) return "Text"
+  const mapped = CODE_LANG_LABELS[clean.toLowerCase()]
+  if (mapped) return mapped
+  return clean.charAt(0).toUpperCase() + clean.slice(1)
+}
+
 export function CodeBlockCard({
   code,
   lang = "text",
@@ -56,8 +90,8 @@ export function CodeBlockCard({
       <div className="flex items-center justify-between gap-2 border-b bg-muted/60 px-3.5 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <TerminalIcon className="size-3.5 shrink-0 text-muted-foreground" />
-          <Badge variant="secondary" className="font-mono text-[11px] uppercase">
-            {lang || "text"}
+          <Badge variant="secondary" className="font-mono text-[11px]">
+            {formatCodeLanguageLabel(lang)}
           </Badge>
         </div>
         <Tooltip>

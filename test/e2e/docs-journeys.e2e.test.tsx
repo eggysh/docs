@@ -61,10 +61,49 @@ describe("End-to-end documentation build -> search manifest -> all 20 pages -> l
       )
 
       // 3. Render Home Page (/) and all 19 [...slug] guide/CLI routes end-to-end
+      const assertTablesAndProseClean = (html: string, label: string) => {
+        assert.equal(
+          html.includes("wrap-anywhere"),
+          false,
+          `${label}: must not emit wrap-anywhere (prevents 1ch table column collapse)`
+        )
+        assert.doesNotMatch(
+          html,
+          /<p[^>]*>---<\/p>/,
+          `${label}: must render thematic breaks cleanly`
+        )
+        const withoutPre = html.replace(/<pre\b[\s\S]*?<\/pre>/g, "")
+        assert.doesNotMatch(
+          withoutPre,
+          /<strong[^>]*>[^<]*`[^<]*<\/strong>/,
+          `${label}: must not leak raw backticks inside <strong>`
+        )
+        for (const tableHtml of html.match(/<table\b[\s\S]*?<\/table>/g) ?? []) {
+          const headerCount = (tableHtml.match(/<th\b/g) ?? []).length
+          assert.ok(headerCount >= 2, `${label}: table must have >= 2 headers`)
+          const tbodyMatch = tableHtml.match(/<tbody\b[\s\S]*?<\/tbody>/)
+          if (tbodyMatch) {
+            for (const rowHtml of tbodyMatch[0].match(/<tr\b[\s\S]*?<\/tr>/g) ?? []) {
+              const cellCount = (rowHtml.match(/<td\b/g) ?? []).length
+              assert.equal(
+                cellCount,
+                headerCount,
+                `${label}: table row column count (${cellCount}) must match header count (${headerCount})`
+              )
+            }
+          }
+        }
+      }
+
       const homeHtml = renderToStaticMarkup(<DocsHomePage />)
       assert.match(homeHtml, /id="main-content"/)
       assert.match(homeHtml, /Eggy Documentation/)
       assert.match(homeHtml, /Eggy Docs\. All rights reserved\./)
+      assertTablesAndProseClean(homeHtml, "SSR /")
+      assertTablesAndProseClean(
+        readFileSync(join(distTemp, "index.html"), "utf8"),
+        "static index.html"
+      )
 
       const slugParamsList = generateStaticParams()
       assert.equal(slugParamsList.length, 19)
@@ -89,11 +128,17 @@ describe("End-to-end documentation build -> search manifest -> all 20 pages -> l
           /Eggy Docs\. All rights reserved\./,
           `${routePath} must render standardized SiteLegalFooter`
         )
+        assertTablesAndProseClean(pageHtml, `SSR ${routePath}`)
         const staticRel = `${routePath.slice(1)}.html`
+        const staticPath = join(distTemp, staticRel)
         assert.equal(
-          existsSync(join(distTemp, staticRel)),
+          existsSync(staticPath),
           true,
           `Static HTML output missing for ${staticRel}`
+        )
+        assertTablesAndProseClean(
+          readFileSync(staticPath, "utf8"),
+          `static ${staticRel}`
         )
       }
 

@@ -430,7 +430,7 @@ export function DocsShell({
             id="main-content"
             className="min-w-0 flex-1 px-4 py-8 sm:px-8 lg:px-10 xl:px-12"
           >
-            <div className="mx-auto w-full max-w-3xl min-w-0">
+            <div className="mx-auto w-full max-w-4xl min-w-0">
               <div className="mb-8 space-y-3 border-b pb-6">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="outline">{currentPage.group}</Badge>
@@ -464,7 +464,7 @@ export function DocsShell({
                             <ArrowLeftIcon className="size-3.5" />
                             <span>Previous</span>
                           </CardDescription>
-                          <CardTitle className="truncate text-sm sm:text-base">
+                          <CardTitle className="line-clamp-2 text-sm leading-snug whitespace-normal sm:text-base">
                             {previous.title}
                           </CardTitle>
                         </CardHeader>
@@ -485,7 +485,7 @@ export function DocsShell({
                             <span>Next</span>
                             <ArrowRightIcon className="size-3.5" />
                           </CardDescription>
-                          <CardTitle className="truncate text-sm sm:text-base">
+                          <CardTitle className="line-clamp-2 text-sm leading-snug whitespace-normal sm:text-base">
                             {next.title}
                           </CardTitle>
                         </CardHeader>

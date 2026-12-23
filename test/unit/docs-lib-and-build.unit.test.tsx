@@ -46,6 +46,7 @@ import {
   renderSafeMarkdownHtml,
   resolveDocsStageFromHost,
   slugifyHeading,
+  splitMarkdownTableRow,
 } from "@/build-docs.mjs"
 import { useIsMobile } from "@/hooks/use-mobile"
 import {
@@ -165,6 +166,36 @@ describe("build-docs.mjs deterministic Markdown, SemVer, stage, and manifest eng
     assert.match(rendered, /<td>&lt;script&gt;<\/td>/)
     assert.match(rendered, /<pre><code class="language-sh">eggy commit --check<\/code><\/pre>/)
 
+    // GFM table row splitting: escaped pipes outside/inside backticks, unescaped pipes inside backticks, escaped backslashes
+    assert.deepEqual(
+      splitMarkdownTableRow('| `--host <ip\\|fqdn>` | — | Target host (`a | b`) |'),
+      ['`--host <ip|fqdn>`', '—', 'Target host (`a | b`)']
+    )
+    assert.deepEqual(
+      splitMarkdownTableRow('| A | B \\| C | D \\\\|'),
+      ['A', 'B | C', 'D \\\\']
+    )
+
+    // Nested inline formatting (**`code`**, **`release/v*`**, [**bold link**](/guides/cli)) & thematic breaks (---)
+    const richRendered = renderSafeMarkdownHtml(
+      [
+        'Use **`eggy commit`** and **`release/v*`** plus [**CLI Reference**](/guides/cli).',
+        '',
+        '---',
+        '',
+        '| Service | Flags | Role |',
+        '| :--- | :--- | :--- |',
+        '| **GitOps** | `--mode <auto\\|token>` | Action (`mode: auto | token`) |',
+      ].join('\n')
+    )
+    assert.match(richRendered, /<strong><code>eggy commit<\/code><\/strong>/)
+    assert.match(richRendered, /<strong><code>release\/v\*<\/code><\/strong>/)
+    assert.match(richRendered, /<a href="\/guides\/cli"><strong>CLI Reference<\/strong><\/a>/)
+    assert.match(richRendered, /<hr \/>/)
+    assert.match(richRendered, /<td><code>--mode &lt;auto\|token&gt;<\/code><\/td>/)
+    assert.match(richRendered, /<td>Action \(<code>mode: auto \| token<\/code>\)<\/td>/)
+    assert.doesNotMatch(richRendered, /<p>---<\/p>/)
+
     assert.throws(
       () => parseFrontmatterDocument("---\nmalformed_line\n---\nbody", "bad-line.md"),
       /invalid frontmatter line/
@@ -205,6 +236,30 @@ describe("build-docs.mjs deterministic Markdown, SemVer, stage, and manifest eng
         () => loadAndValidateDocs(brokenLinkTemp),
         /broken internal documentation link/
       )
+
+      const badTableTemp = mkdtempSync(join(tmpdir(), "eggy-docs-bad-table-"))
+      try {
+        writeFileSync(
+          join(badTableTemp, "index.md"),
+          [
+            '---',
+            'title: "Bad Table"',
+            'description: "Desc"',
+            'slug: "/"',
+            'order: 0',
+            '---',
+            '| Col A | Col B |',
+            '| :--- | :--- |',
+            '| only one | two | three |',
+          ].join('\n')
+        )
+        assert.throws(
+          () => loadAndValidateDocs(badTableTemp),
+          /table row column count 3 does not match header count 2/
+        )
+      } finally {
+        rmSync(badTableTemp, { recursive: true, force: true })
+      }
     } finally {
       rmSync(emptyTemp, { recursive: true, force: true })
       rmSync(dupTemp, { recursive: true, force: true })
