@@ -13,12 +13,12 @@ Eggy eliminates brittle manual clicking across GitHub settings, cloud consoles, 
 
 When you run `eggy create` (or visually via [Eggy Studio `/create`](https://eggy.sh/create)), Eggy executes a strict fail-closed provisioning sequence against the GitHub API:
 
-1. **Preflight Toolchain & Availability Check**: Verifies `git`, `gh`, internet connectivity, GitHub API health, required OAuth scopes, and repository name availability (max 100 chars).
-2. **Hardened Empty Creation**: Creates the repository with `auto_init: false`, configures repository security settings (merge methods, auto-delete head branches, vulnerability alerts), and installs immutable tag rulesets **before** any commit exists.
-3. **Verified Initial Commit & Branch Bootstrap**: Commits `README.md` via GitHub's Contents API (`chore: init commit`) so GitHub cryptographically signs it as **Verified**, then creates `dev` from `main` and applies all **6 Signed GitHub Rulesets** (`main`, `dev`, `release/v*` + `hotfix/v*`, SemVer tags `v*.*.*`, floating tags `v*`, and `Eggy dependabot Pool Protection`).
-4. **Automated GitHub App Attachment**: Installs/attaches **Eggy (`eggysh`)**, **CodeRabbit (`coderabbitai`, Free)**, **Codecov (`codecov`, Free OIDC)**, and optional **Mergify (`mergify`)** onto the repository.
-5. **Day-0 Baseline & Governance Merge**: Cuts the baseline `v0.0.1` Cloud-Signed Release, provisions the `chore: dependabot` tracking Issue + linked `chore/dependabot` pool branch, opens `feat: init scaff` + `feat/init-scaff`, squash-merges runnable scaffolding into `dev` (or hands off in background with `--async`), and checks out `feat/init-feat` bound to Issue `feat: init feat`.
-6. **Brownfield / Polyglot Adoption (`eggy init`)**: Auto-detects existing Node.js, Go, Rust, Python, JVM, .NET, Ruby, or PHP repositories, applies security hardening + rulesets + GitHub Apps + `chore/dependabot` pool, and injects non-destructive governance files and AI rules without overwriting existing code unless `--overwrite` is explicitly passed.
+1. **Preflight Toolchain & Availability Check**: Verifies Git, GitHub CLI, internet connectivity, GitHub API health, required OAuth scopes, and repository name availability.
+2. **Hardened Empty Creation**: Creates an empty repository, configures security settings (merge methods, auto-delete head branches, vulnerability alerts), and installs immutable tag rulesets **before** any commit exists.
+3. **Verified Initial Commit & Branch Bootstrap**: Commits `README.md` via GitHub's Contents API so GitHub cryptographically signs it as **Verified**, then creates `dev` from `main` and applies all **6 Signed GitHub Rulesets**.
+4. **Automated GitHub App Attachment**: Installs and attaches **Eggy**, **CodeRabbit**, **Codecov**, and optional **Mergify** onto the repository.
+5. **Day-0 Baseline & Governance Merge**: Cuts the baseline `v0.0.1` Cloud-Signed Release, provisions the `chore: dependabot` tracking Issue + linked `chore/dependabot` pool branch, opens `feat: init scaff` + `feat/init-scaff`, squash-merges runnable scaffolding into `dev`, and checks out `feat/init-feat` bound to Issue `feat: init feat`.
+6. **Brownfield / Polyglot Adoption**: Auto-detects existing Node.js, Go, Rust, Python, JVM, .NET, Ruby, or PHP repositories, applies security hardening + rulesets + GitHub Apps + `chore/dependabot` pool, and injects non-destructive governance files and AI rules without overwriting existing code unless `--overwrite` is explicitly passed.
 
 ## 2. Zero-Touch Local Workspace & Cryptographic `.env` Provisioning
 
@@ -53,12 +53,12 @@ When `--deployment coolify` is selected or whenever you run [`eggy coolify`](/cl
 
 | Cloud Provider | CLI `--provider` | Cost & Free-Tier Allowance | Default Region & Shape | Direct 1-Token REST API VM Auto-Create |
 | :--- | :--- | :--- | :--- | :--- |
-| **Google Cloud (Compute Engine)** | `google-cloud` *(default #1)* | Always Free `e2-micro` (+2 GB swap) + `$300` Free Credits | `us-central1-a` • `e2-medium` (amd64) | Cloud-init via `gcloud` CLI |
-| **Amazon Web Services (AWS EC2)** | `aws` | 12-Month Free Tier + up to `$200` Credits | `ap-southeast-1` • `t4g.small` (arm64) | Cloud-init via `aws` CLI |
-| **DigitalOcean (Droplets)** | `digitalocean` | `$200` Free Credits (60 Days / GitHub Student) | `sgp1` • `s-2vcpu-4gb` (amd64) | **Yes** — 1-Token REST API v2 (`DIGITALOCEAN_ACCESS_TOKEN`) |
-| **Microsoft Azure (Linux VMs)** | `azure` | 12-Month Free Tier + `$200` Free Credits | `southeastasia` • `Standard_B2pts_v2` (arm64) | Cloud-init via `az` CLI |
-| **Hetzner Cloud** | `hetzner` | Best Paid Value (`~$4/mo` • 4 GB RAM • 40 GB NVMe) | `sin` • `cax11` (arm64) | **Yes** — 1-Token REST API v1 (`HCLOUD_TOKEN`) |
-| **Custom Server / Bare-Metal** | `custom-server` | Bring Your Own Linux VPS or Home Lab (behind CGNAT) | `on-premise` • Min 2 GB RAM (+2 GB swap) | Direct Ed25519 SSH + Tailscale / Cloudflare Tunnel |
+| **Google Cloud Compute Engine** | `google-cloud` *(default #1)* | Always Free `e2-micro` (+2 GB swap) + $300 Free Credits | `us-central1-a` • `e2-medium` (amd64) | Cloud-init via Google Cloud CLI |
+| **Amazon Web Services EC2** | `aws` | 12-Month Free Tier + up to $200 Credits | `ap-southeast-1` • `t4g.small` (arm64) | Cloud-init via AWS CLI |
+| **DigitalOcean Droplets** | `digitalocean` | $200 Free Credits (60 Days / GitHub Student) | `sgp1` • `s-2vcpu-4gb` (amd64) | **Yes** — 1-Token REST API v2 via `DIGITALOCEAN_ACCESS_TOKEN` |
+| **Microsoft Azure Linux VMs** | `azure` | 12-Month Free Tier + $200 Free Credits | `southeastasia` • `Standard_B2pts_v2` (arm64) | Cloud-init via Azure CLI |
+| **Hetzner Cloud** | `hetzner` | Best Paid Value (~$4/mo • 4 GB RAM • 40 GB NVMe) | `sin` • `cax11` (arm64) | **Yes** — 1-Token REST API v1 via `HCLOUD_TOKEN` |
+| **Custom Server / Bare-Metal** | `custom-server` | Bring Your Own Linux VPS or Home Lab | `on-premise` • Min 2 GB RAM (+2 GB swap) | Direct Ed25519 SSH + Tailscale / Cloudflare Tunnel |
 
 ### Zero-Trust Hardening Sequence Over Ed25519 SSH
 

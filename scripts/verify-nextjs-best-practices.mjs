@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -119,6 +124,7 @@ if (activeAppDirRel) {
       "not-found.tsx",
       "error.tsx",
       "global-error.tsx",
+      "loading.tsx",
       "robots.ts",
       "sitemap.ts",
     ]) {
@@ -138,9 +144,19 @@ if (activeAppDirRel) {
     }
   }
 
-  const webScanRoot = join(ROOT_DIR, WEB_ROOT === "." ? activeAppDirRel : WEB_ROOT);
+  const scanDirs = IS_MONOREPO
+    ? [WEB_ROOT]
+    : ["src", "app", "components", "hooks", "lib"];
+  const scannedFiles = new Set();
+  for (const relDir of scanDirs) {
+    for (const f of collectSourceFiles(join(ROOT_DIR, relDir))) {
+      scannedFiles.add(f);
+    }
+  }
   const legacyNextImportRe = /from\s+["']next\/(?:router|head|document)["']/;
-  for (const srcFile of collectSourceFiles(webScanRoot)) {
+  const clientServerImportRe =
+    /^\s*import\s+(?!type\b)[^"']*?from\s+["'](?:@workspace\/core\/server|server-only|[^"']*-server(?:\.[jt]s)?)["']/m;
+  for (const srcFile of scannedFiles) {
     const relPath = relative(ROOT_DIR, srcFile);
     if (relPath.includes("components/ui/") || relPath.startsWith("packages/ui/")) {
       continue;
@@ -151,11 +167,7 @@ if (activeAppDirRel) {
       fail(`${relPath}: forbidden legacy import '${legacyMatch[0]}'; use Next.js App Router APIs.`);
     }
     if (hasTopDirective(src, "use client")) {
-      if (
-        /from\s+["'](?:@workspace\/core\/server|server-only|[^"']*-server(?:\.[jt]s)?)["']/.test(
-          src
-        )
-      ) {
+      if (clientServerImportRe.test(src)) {
         fail(`${relPath}: '"use client"' modules must never import server-only modules ('@workspace/core/server' or '*-server').`);
       }
     }

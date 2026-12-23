@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -10,12 +15,25 @@ import {
 } from "@/components/ui/card"
 import { EggyBrandMark } from "@/components/eggy-brand-mark"
 import { SiteLegalFooter } from "@/components/site-legal-footer"
-import { resolveRuntimeStageLabel } from "@/lib/site-config"
+import { getStudioUrl, resolveRuntimeStageLabel } from "@/lib/site-config"
 import { ArrowLeftIcon } from "lucide-react"
 
 export default function NotFound() {
+  const stage = resolveRuntimeStageLabel()
+  const landingUrl = getStudioUrl("/surface?to=landing", stage)
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">
+      <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
+        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+          <a
+            href={landingUrl}
+            className="flex min-w-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-foreground transition-opacity hover:opacity-85"
+          >
+            <EggyBrandMark size="sm" />
+            <span className="truncate font-heading">Eggy Docs</span>
+          </a>
+        </div>
+      </header>
       <main className="flex flex-1 items-center justify-center p-6">
         <Card className="w-full max-w-md">
           <CardHeader className="gap-3">
@@ -45,7 +63,7 @@ export default function NotFound() {
           </CardFooter>
         </Card>
       </main>
-      <SiteLegalFooter stage={resolveRuntimeStageLabel()} />
+      <SiteLegalFooter stage={stage} />
     </div>
   )
 }

@@ -1,3 +1,14 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ *
+ * TRADEMARK NOTICE: Third-party company names, logos, and SVG brand marks in
+ * this file remain the exclusive trademarks and intellectual property of their
+ * respective owners and are explicitly excluded from the repository MIT license
+ * grant. Marks are rendered strictly for nominative technical interoperability
+ * identification without implying sponsorship, endorsement, or affiliation.
+ */
 import * as React from "react"
 import { EggyBrandIcon } from "@/components/eggy-brand-mark"
 import { cn } from "@/lib/utils"
@@ -621,7 +632,7 @@ export function resolveExternalLinkBrandIcon(
     return EggyBrandIcon
   }
 
-  let host = ""
+  let host: string
   try {
     const parsed = new URL(href)
     host = parsed.hostname.toLowerCase()

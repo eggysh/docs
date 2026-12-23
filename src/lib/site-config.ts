@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 export const SITE_NAME = "Eggy Docs"
 export const SITE_TAGLINE =
   "Zero-PAT GitHub Governance, 3-Tier GitFlow, OIDC Token Broker & Full-Stack Scaffolder"
@@ -115,9 +120,33 @@ export function getStatusUrl(
   return joinOriginAndPath(EGGY_STATUS_STAGE_URLS[stage], pathAndHash)
 }
 
-export function resolveRuntimeStageLabel(hostname?: string): RuntimeStageLabel {
-  const host = (hostname || "").trim().toLowerCase()
-  if (host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host.endsWith(".localhost")) {
+function normalizeHostName(rawHost?: string): string {
+  const cleaned = (rawHost || "").trim().toLowerCase()
+  if (!cleaned) return ""
+  if (cleaned.startsWith("[")) {
+    const closeIdx = cleaned.indexOf("]")
+    return closeIdx > 0 ? cleaned.slice(0, closeIdx + 1) : cleaned
+  }
+  const firstColon = cleaned.indexOf(":")
+  const lastColon = cleaned.lastIndexOf(":")
+  if (firstColon > 0 && firstColon === lastColon) {
+    return cleaned.slice(0, firstColon)
+  }
+  return cleaned
+}
+
+export function resolveRuntimeStageLabel(
+  hostname?: string,
+  fallbackStage?: RuntimeStageLabel
+): RuntimeStageLabel {
+  const host = normalizeHostName(hostname)
+  if (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "[::1]" ||
+    host === "::1" ||
+    host.endsWith(".localhost")
+  ) {
     return "LOCAL"
   }
   if (host === "docs-hot.eggy.sh" || host.startsWith("hot.") || host.includes("-hot.")) {
@@ -129,7 +158,13 @@ export function resolveRuntimeStageLabel(hostname?: string): RuntimeStageLabel {
   if (host === "docs-dev.eggy.sh" || host.startsWith("dev.") || host.includes("-dev.")) {
     return "DEV"
   }
-  if (host) {
+  if (host === "docs.eggy.sh" || host === "eggy.sh") {
+    return "PROD"
+  }
+  if (host && fallbackStage) {
+    return fallbackStage
+  }
+  if (host && !host.endsWith(".vercel.app")) {
     return "PROD"
   }
 
@@ -199,7 +234,7 @@ export function isSameSiteStudioHost(
   currentHostname: string | undefined,
   studioOrigin: string
 ): boolean {
-  const current = (currentHostname || "").trim().toLowerCase()
+  const current = normalizeHostName(currentHostname)
   if (!current) return false
   try {
     const target = new URL(studioOrigin).hostname.trim().toLowerCase()

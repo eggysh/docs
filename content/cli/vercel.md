@@ -19,10 +19,10 @@ Turnkey Non-Self-Hosted Vercel + Full 3rd-Party Cloud Provisioner. Automatically
 
 1. **Scaffold Deployment Artifacts**: Emits `apps/api/vercel.json`, `.github/workflows/vercel-deploy.yml`, `eggy/VERCEL_INTEGRATIONS.md`, and optional Official NestJS Mau configuration files.
 2. **Verify & Link Vercel Project**: Authenticates `VERCEL_TOKEN` against `https://api.vercel.com/v2/user`, creates or links your Vercel Project (personal or `--team`), and binds the GitHub repository.
-3. **Wire Serverless Databases & 3rd-Party Stack**: Connects **Supabase** Management API + Supavisor (`:6543` transaction pooler) or **Neon** Serverless Postgres API v2 (`-pooler` SSL) or **MongoDB Atlas**, Official **NestJS Devtools**, **NestJS Observe**, **NestJS Mau**, **Upstash Redis/QStash**, **Inngest/Trigger.dev**, **Resend + Svix**, **Sentry + OpenTelemetry**, **Better Stack**, **Cloudflare Turnstile**, **Cloudflare R2 & DNS**, **PostHog/Plausible/Vercel Analytics**, and **Polar.sh/Stripe/Lemon Squeezy**.
+3. **Wire Serverless Databases & 3rd-Party Stack**: Connects **Supabase** Management API + Supavisor transaction pooler, **Neon** Serverless Postgres API v2 SSL pooler, or **MongoDB Atlas**, Official **NestJS Devtools**, **NestJS Observe**, **NestJS Mau**, **Upstash Redis/QStash**, **Inngest/Trigger.dev**, **Resend + Svix**, **Sentry + OpenTelemetry**, **Better Stack**, **Cloudflare Turnstile**, **Cloudflare R2 & DNS**, **PostHog/Plausible/Vercel Analytics**, and **Polar.sh/Stripe/Lemon Squeezy**.
 4. **Encrypt & Sync Environments**: Upserts all runtime environment variables encrypted into Vercel **Production** and **Preview**, syncs CI secrets to GitHub Actions via `gh secret set`, and automatically opens your live HTTPS URL in your browser.
 
-## All `eggy vercel` Flags (17 Options)
+## All `eggy vercel` Flags
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |

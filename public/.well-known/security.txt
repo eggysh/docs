@@ -1,0 +1,7 @@
+# RFC 9116 Security Contact Information for Eggy Docs (https://docs.eggy.sh)
+Contact: https://support.eggy.sh/?tab=ticket&category=security
+Contact: https://github.com/eggysh/core/security/advisories/new
+Policy: https://eggy.sh/terms
+Preferred-Languages: en, id
+Canonical: https://docs.eggy.sh/.well-known/security.txt
+Expires: 2027-12-31T23:59:59.000Z

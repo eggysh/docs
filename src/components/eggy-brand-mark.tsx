@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { RocketIcon } from "lucide-react"

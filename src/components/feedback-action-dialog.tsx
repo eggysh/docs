@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 "use client"
 
 import * as React from "react"
@@ -90,7 +95,7 @@ export function FeedbackActionLink({
       if (!res.ok || !data.ok) {
         setErrorMsg(
           data.error ||
-            "Could not send feedback right now. You can also email support@eggy.sh."
+            "Could not send feedback right now. Please try again or visit https://support.eggy.sh."
         )
         return
       }
@@ -101,7 +106,7 @@ export function FeedbackActionLink({
       setOpen(false)
     } catch {
       setErrorMsg(
-        "Network error while sending feedback. Please try again or email support@eggy.sh."
+        "Network error while sending feedback. Please try again or visit https://support.eggy.sh."
       )
     } finally {
       setSubmitting(false)
@@ -111,7 +116,7 @@ export function FeedbackActionLink({
   return (
     <>
       <a
-        href="mailto:support@eggy.sh?subject=Eggy%20Docs%20Feedback"
+        href="https://support.eggy.sh/?tab=ticket"
         onClick={(event) => {
           event.preventDefault()
           setErrorMsg(null)
@@ -195,10 +200,12 @@ export function FeedbackActionLink({
 
             <DialogFooter className="flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <a
-                href="mailto:support@eggy.sh?subject=Eggy%20Docs%20Feedback"
+                href="https://support.eggy.sh/?tab=ticket"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
               >
-                Or email support@eggy.sh
+                Or open Eggy Support
               </a>
               <div className="flex items-center justify-end gap-2">
                 <Button

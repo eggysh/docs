@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -89,6 +94,12 @@ for (const cssRel of cssCandidates) {
   if (LOCKED_PRESET.pointer && !css.includes("cursor: pointer;")) {
     fail(`${cssRel}: missing pointer cursor rule ('use pointer on buttons = true').`);
   }
+  if (!css.includes('[data-slot="table-container"]')) {
+    fail(`${cssRel}: missing universal '[data-slot="table-container"]' horizontal scrollability guard. See DESIGN_SYSTEM.md.`);
+  }
+  if (!css.includes('[data-slot="popover-content"]')) {
+    fail(`${cssRel}: missing '[data-slot="popover-content"]' overflow guard. See DESIGN_SYSTEM.md.`);
+  }
   if (LOCKED_PRESET.monorepo && cssRel === "packages/ui/src/styles/globals.css") {
     if (!css.includes("@source") || !css.includes("apps/")) {
       fail(`${cssRel}: must declare Tailwind v4 '@source' scanning workspace 'apps/' templates.`);
@@ -115,18 +126,35 @@ for (const pkgRel of pkgCandidates) {
 const appDirs = LOCKED_PRESET.monorepo
   ? ["apps/web/app", "apps/web/components"]
   : ["src/app", "src/components", "app", "components"];
-const rawControlRe = /<(button|input|select|textarea|label)(?=[\s/>])/g;
+const rawControlRe = /<(button|input|select|textarea|label|table)(?=[\s/>])/g;
 const hardcodedPaletteRe =
   /\b(?:bg|text|border|ring|fill|stroke)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:\d{2,3}|950)\b/g;
 const rtlBloatRe =
   /\b(?:rtl:|ltr:|DirectionProvider|useDirection)|(?:^|[\s"':])(?:-?(?:ps|pe|ms|me)-\d|text-(?:start|end)|slide-(?:in-from|out-to)-(?:start|end)-)/m;
 const physicalLtrRe = /\b(?:pl|pr|ml|mr)-\d|\btext-(?:left|right)\b/g;
 
+let usesInsetSidebar = false;
 for (const dirRel of appDirs) {
   for (const fullPath of collectFiles(join(ROOT_DIR, dirRel), ".tsx")) {
     const relPath = relative(ROOT_DIR, fullPath);
     if (relPath.includes("components/ui/")) continue;
     const content = readFileSync(fullPath, "utf8");
+    if (content.includes('variant="inset"')) {
+      usesInsetSidebar = true;
+    }
+    const insetTagMatch = content.match(/<SidebarInset\b[^>]*>/);
+    if (insetTagMatch && /\b(?:min-h-svh|min-h-screen|rounded-none|m-0)\b/.test(insetTagMatch[0])) {
+      fail(`${relPath}: <SidebarInset> must not set min-h-svh, min-h-screen, rounded-none, or m-0; preserve official shadcn inset margins and rounded-xl corners. See DESIGN_SYSTEM.md.`);
+    }
+    if (insetTagMatch && !/\bmin-w-0\b/.test(insetTagMatch[0])) {
+      fail(`${relPath}: <SidebarInset> must declare 'min-w-0' so wide tables/code blocks scroll cleanly without expanding past the viewport. See DESIGN_SYSTEM.md.`);
+    }
+    if (/<SidebarGroupLabel\b[^>]*>\s*(?:Surfaces|Ecosystem)\s*<\/SidebarGroupLabel>/i.test(content)) {
+      fail(`${relPath}: redundant left-sidebar 'Surfaces'/'Ecosystem' group is forbidden because <SiteLegalFooter /> already renders sibling surfaces. See DESIGN_SYSTEM.md.`);
+    }
+    if (/<TabsList\b[^>]*\bflex-wrap\b/.test(content)) {
+      fail(`${relPath}: <TabsList> must scroll horizontally ('overflow-x-auto') instead of wrapping with 'flex-wrap'. See DESIGN_SYSTEM.md.`);
+    }
     const rawMatch = content.match(rawControlRe);
     if (rawMatch) {
       fail(`${relPath}: raw HTML control '${rawMatch[0]}>' is forbidden; use official shadcn components.`);
@@ -144,6 +172,14 @@ for (const dirRel of appDirs) {
         fail(`${relPath}:${line}: wrap mixed text + inline tags inside '<Label><span>...</span></Label>' to prevent flex-column splitting.`);
       }
     }
+    const headerBlockRe = /<header\b[\s\S]*?<\/header>/g;
+    let hm;
+    while ((hm = headerBlockRe.exec(content)) !== null) {
+      if (/<Badge\b[^>]*>\s*\{(?:stage|stageLabel|activeStage)\}\s*<\/Badge>/.test(hm[0])) {
+        const line = content.slice(0, hm.index).split("\n").length;
+        fail(`${relPath}:${line}: environment/stage <Badge> is forbidden inside <header>; show lowercase stage only in the left <SidebarFooter>. See DESIGN_SYSTEM.md.`);
+      }
+    }
     if (!LOCKED_PRESET.rtl) {
       const rtlMatch = content.match(rtlBloatRe);
       if (rtlMatch) {
@@ -154,6 +190,17 @@ for (const dirRel of appDirs) {
       if (ltrMatch) {
         fail(`${relPath}: physical LTR class '${ltrMatch[0]}' is forbidden when 'enable rtl support = true'.`);
       }
+    }
+  }
+}
+
+if (usesInsetSidebar) {
+  const layoutFull = join(ROOT_DIR, "src/app/layout.tsx");
+  if (existsSync(layoutFull)) {
+    const layoutSrc = readFileSync(layoutFull, "utf8");
+    const insetBgMatches = layoutSrc.match(/has-data-\[variant=inset\]:bg-sidebar/g) ?? [];
+    if (insetBgMatches.length < 2) {
+      fail("src/app/layout.tsx: root <html> and <body> must BOTH include 'has-data-[variant=inset]:bg-sidebar' so overscroll never exposes bg-background.");
     }
   }
 }

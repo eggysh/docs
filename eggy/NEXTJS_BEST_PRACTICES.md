@@ -15,7 +15,7 @@ This document defines the **immutable Next.js App Router architecture, React 19 
 
 1. **App Router Exclusively (Zero Pages Router):** Place all routes inside `src/app`. Legacy `pages/` directories and imports from `next/router`, `next/head`, or `next/document` are **strictly forbidden** (use `next/navigation`, `next/headers`, and the typed Metadata API).
 2. **Server Components by Default:** Every `layout.tsx` and `page.tsx` inside `src/app/**` **MUST** remain a React Server Component (never place `"use client"` at the top of `page.tsx` or `layout.tsx`).
-3. **Leaf-Level Client Islands & Code Splitting:** Push `"use client"` down to the smallest interactive leaf components in `components/*`, pass serializable props across the server-to-client boundary, and lazy-load heavy below-the-fold client visualizations/editors with `next/dynamic`.
+3. **Thin RSC Shell + Client-Side First Interactive UI:** Keep `layout.tsx` and `page.tsx` strictly as thin, fast React Server Components (SEO metadata, static/auth gating, lightweight bootstrap). Any interactive UI surface that does not require server rendering (live search dialogs, filters, tab state, theme toggles, scroll-spy) MUST be Client-Side First (`"use client"` leaf islands) using `React.useDeferredValue`, `React.startTransition`, and `next/dynamic` code splitting to deliver instant TTFB and zero blocking hydration waterfalls.
 
 ---
 
@@ -58,3 +58,4 @@ This document defines the **immutable Next.js App Router architecture, React 19 
 1. Enable `reactStrictMode: true` and `poweredByHeader: false`.
 2. Configure `images: { formats: ["image/avif", "image/webp"], remotePatterns: [...] }` for vetted OAuth avatar hosts and `experimental: { optimizePackageImports: [...] }` for icon/chart packages.
 3. Emit defense-in-depth HTTP headers (`Strict-Transport-Security`, `Content-Security-Policy` without `'unsafe-eval'` in production, `Cross-Origin-Opener-Policy: same-origin`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `X-DNS-Prefetch-Control: off`, `Referrer-Policy`, `Permissions-Policy`) and `no-store` caching on `/api/:path*`.
+4. Verify all Next.js App Router modules continuously through `pnpm check:nextjs` (`scripts/verify-nextjs-best-practices.mjs`), `pnpm check:security` (`scripts/verify-security.mjs`), `pnpm lint` (`@next/eslint-plugin-next` `core-web-vitals` with `--max-warnings=0`), `pnpm typecheck` (`next typegen && tsc --noEmit`), and 100% automated test coverage across unit (`test/unit`), component (`test/component`), Route Handler integration (`test/integration`), and full-reader E2E (`test/e2e`) suites.
