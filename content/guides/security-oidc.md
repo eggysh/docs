@@ -22,8 +22,39 @@ Repositories govern which workflows, branches, and permissions may mint tokens v
 
 ```json
 {
-  "allowedPermissions": ["contents", "pull_requests", "issues", "actions", "metadata"],
-  "requireMainOrProtectedRef": true
+  "policies": [
+    {
+      "workflow": "issue.yml",
+      "branch": "main",
+      "events": ["issues"],
+      "permissions": {
+        "contents": "write",
+        "issues": "write"
+      }
+    },
+    {
+      "workflow": "pr.yml",
+      "branch": "main",
+      "events": ["issue_comment"],
+      "permissions": {
+        "checks": "write",
+        "contents": "write",
+        "issues": "write",
+        "pull_requests": "write",
+        "statuses": "read"
+      }
+    },
+    {
+      "workflow": "release.yml",
+      "branch": "main",
+      "events": ["push"],
+      "permissions": {
+        "contents": "write",
+        "issues": "write",
+        "pull_requests": "write"
+      }
+    }
+  ]
 }
 ```
 

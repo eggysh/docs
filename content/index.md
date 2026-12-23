@@ -1,6 +1,6 @@
 ---
 title: "Eggy Documentation"
-description: "Complete developer handbook for Eggy — Zero-PAT GitHub Governance, 3-Tier Zero-Sync-Commit GitFlow, Automated Provisioning, Full-Stack Scaffolding, 73+ 3rd-Party Integrations, and all 36 CLI Commands."
+description: "Complete developer handbook for Eggy — Zero-PAT GitHub Governance, 3-Tier Zero-Sync-Commit GitFlow, Automated Provisioning, Full-Stack Scaffolding, 73+ 3rd-Party Integrations, and all 37 CLI Commands."
 slug: "/"
 order: 0
 ---
@@ -15,8 +15,8 @@ Eggy spans five tightly synchronized open-source and SaaS packages built around 
 
 | Service | Package / Origin | Role in the Eggy Ecosystem |
 | :--- | :--- | :--- |
-| **Eggy Core** | `@eggysh/core` | Zero-dependency Node 24 Single Source of Truth for GitFlow policy, Base62 Preset-Token codec (`e...`), `shadcn` `b44FiwNyC` preset, 73-provider Integration Catalog, multi-stage CI/CD builders, and scaffolding templates. |
-| **Eggy CLI** | `@eggysh/cli` | Zero-dependency Node 24 terminal CLI (`eggy`) covering all 36 commands: repository creation, brownfield adoption, daily governed commits/PRs, Dependabot pool promotion, SemVer releases, Vercel & Coolify provisioning, and Eggy Studio Cloud parity. |
+| **Eggy Core** | `@eggysh/core` | Zero-dependency Node 24 Single Source of Truth with [14 programmatic SDK subpath exports](/guides/scaffolding#programmatic-sdk-zero-dependency-ssot-sync-eggyshcore) (including `./mfa-webauthn` and `./cloud-tag-signer`), Base62 Preset-Token codec (`e...`), `shadcn` `b44FiwNyC` preset, 73-provider Integration Catalog, and SHA-256 consumer synchronization. |
+| **Eggy CLI** | `@eggysh/cli` | Zero-dependency Node 24 terminal CLI (`eggy`) covering all 37 commands: repository creation, brownfield adoption, daily governed commits/PRs, Dependabot pool promotion, SemVer releases, Vercel & Coolify provisioning, and Eggy Studio Cloud parity. |
 | **GitHub Marketplace Action** | `@eggysh/gitops` (`eggysh/gitops`) | Zero-dependency Node 24 GitHub Action (`mode: auto | token | issue | pr-validate | pr-merge | pr-close | release`) with single-step OIDC token exchange and automatic `post` revocation. |
 | **Eggy Studio** | [`eggy.sh`](https://eggy.sh) & `api.eggy.sh` | Visual `/create` architecture builder, GitHub-style Spaces (`Owner -> Repository`), SVG Git Graph, 12-category 3rd-Party Integrations Hub & encrypted Vault, PR/OIDC Policy Simulator, OIDC Token Broker (`POST /api/token`), and Cloud `@eggyshbot` Ed25519 `SSHSIG` tag signer (`POST /api/webhook` & `POST /api/tag-sign`). |
 | **Eggy Docs** | `docs.eggy.sh` | Strict 3-pane Next.js 16 + `shadcn/ui` (`b44FiwNyC`) documentation suite across `PROD`, `STG`, `HOT`, `DEV`, and `LOCAL`. |
@@ -69,7 +69,7 @@ Eggy isolates every stage with dedicated subdomains, stage-scoped GitHub Apps, a
 - [Eggy GitOps Marketplace Action (`@eggysh/gitops`)](/guides/gitops)
 - [Zero-PAT OIDC & Supply-Chain Security Architecture](/guides/security-oidc)
 - [4-Stage Multi-Target Distribution (`prod`, `dev`, `stg`, `hot`)](/guides/distribution)
-- [Eggy CLI Overview & Master 36-Command Index](/guides/cli)
+- [Eggy CLI Overview & Master 37-Command Index](/guides/cli)
 
 ### Complete CLI Command & Flag Reference
 

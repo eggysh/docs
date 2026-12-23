@@ -467,3 +467,38 @@ test('@eggysh/docs directs the top-left sidebar Eggy brand and static header bra
     rmSync(outDir, { recursive: true, force: true })
   }
 })
+
+test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy schema, 26 gitops inputs + 13 outputs, and @eggysh/core SDK docs', () => {
+  // 1. Protocol-relative //evil.example links must NOT be rendered as anchor tags
+  const renderedProtoRel = renderSafeMarkdownHtml('Avoid [phish](//evil.example/xss) links.')
+  assert.doesNotMatch(renderedProtoRel, /<a\s+href="\/\/evil\.example/)
+
+  // 2. Canonical OIDC policy schema in /guides/security-oidc
+  const pages = loadAndValidateDocs()
+  const oidcPage = pages.find((p) => p.slug === '/guides/security-oidc')
+  assert.ok(oidcPage)
+  assert.match(oidcPage.body, /"policies":\s*\[/)
+  assert.doesNotMatch(oidcPage.body, /"requireMainOrProtectedRef"/)
+
+  // 3. All 26 inputs, 13 outputs, and v0.3.0 SHA pin in /guides/gitops
+  const gitopsPage = pages.find((p) => p.slug === '/guides/gitops')
+  assert.ok(gitopsPage)
+  assert.match(gitopsPage.body, /eggysh\/gitops@587828086e617cb3d7e6e7f704deca8ca405d4ab # v0\.3\.0/)
+  assert.match(gitopsPage.body, /All 26 Inputs/)
+  assert.match(gitopsPage.body, /All 13 Outputs/)
+  for (const token of ['ssh-signing-key', 'tagger-name', 'tagger-email', 'skipped', 'dev-sync-status']) {
+    assert.ok(gitopsPage.body.includes(token), `gitops.md must document ${token}`)
+  }
+
+  // 4. @eggysh/core 14 subpath exports & SHA-256 SSoT sync documented in /guides/scaffolding
+  const scaffoldingPage = pages.find((p) => p.slug === '/guides/scaffolding')
+  assert.ok(scaffoldingPage)
+  assert.match(scaffoldingPage.body, /@eggysh\/core\/mfa-webauthn/)
+  assert.match(scaffoldingPage.body, /sync-consumers\.mjs/)
+
+  // 5. CLI command count reconciled to 37 on index.md
+  const indexPage = pages.find((p) => p.slug === '/')
+  assert.ok(indexPage)
+  assert.match(indexPage.body, /all 37 commands/)
+  assert.doesNotMatch(indexPage.body, /36-Command|all 36/)
+})

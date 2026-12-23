@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto"
 import {
+  EGGY_DOCS_STAGE_URLS,
+  EGGY_LOCAL_DOCS_URL,
   EGGY_STUDIO_STAGE_URLS,
   getSiteUrl,
   resolveRuntimeStageLabel,
@@ -60,24 +62,29 @@ function escapeHtml(raw: string): string {
 }
 
 function extractTrustedClientIp(req: Request): string {
-  const vercelIp = req.headers
-    .get("x-vercel-forwarded-for")
-    ?.split(",")[0]
-    ?.trim()
-  if (vercelIp) return vercelIp
+  if (process.env.VERCEL === "1") {
+    const vercelIp = req.headers
+      .get("x-vercel-forwarded-for")
+      ?.split(",")[0]
+      ?.trim()
+    if (vercelIp) return vercelIp
+  }
 
-  const forwarded = req.headers.get("x-forwarded-for")
-  if (forwarded) {
-    const hops = forwarded
-      .split(",")
-      .map((part) => part.trim())
-      .filter(Boolean)
-    const trustedHops = Math.max(
-      1,
-      Number.parseInt(process.env.TRUSTED_PROXY_HOPS || "1", 10) || 1
-    )
-    const idx = Math.max(0, hops.length - trustedHops)
-    if (hops[idx]) return hops[idx]
+  if (process.env.VERCEL === "1" || process.env.TRUST_PROXY === "1") {
+    const forwarded = req.headers.get("x-forwarded-for")
+    if (forwarded) {
+      const hops = forwarded
+        .split(",")
+        .map((part) => part.trim())
+        .filter(Boolean)
+      const parsedHops = Number.parseInt(process.env.TRUSTED_PROXY_HOPS || "1", 10)
+      const trustedHops =
+        Number.isFinite(parsedHops) && parsedHops >= 1
+          ? Math.min(parsedHops, 16)
+          : 1
+      const idx = Math.max(0, hops.length - trustedHops)
+      if (hops[idx]) return hops[idx]
+    }
   }
 
   return "local"
@@ -115,11 +122,16 @@ function checkRateLimit(
 }
 
 function isSameOriginMutation(req: Request): boolean {
-  const allowedOrigins = new Set<string>()
-  try {
-    allowedOrigins.add(new URL(req.url).origin)
-  } catch {
-    // Ignore malformed request URL
+  const allowedOrigins = new Set<string>([
+    ...Object.values(EGGY_DOCS_STAGE_URLS),
+    EGGY_LOCAL_DOCS_URL,
+  ])
+  if (process.env.NODE_ENV !== "production" || process.env.VERCEL !== "1") {
+    try {
+      allowedOrigins.add(new URL(req.url).origin)
+    } catch {
+      // Ignore malformed request URL
+    }
   }
   try {
     allowedOrigins.add(new URL(getSiteUrl()).origin)
@@ -380,8 +392,12 @@ export async function POST(req: Request): Promise<Response> {
 
   // 2. Stage-matched server-to-server relay to Eggy Studio (/api/feedback)
   const host =
-    req.headers.get("x-forwarded-host") || req.headers.get("host") || ""
-  const stage = resolveRuntimeStageLabel(host.split(":")[0])
+    (process.env.VERCEL === "1" ? req.headers.get("x-forwarded-host") : null) ||
+    req.headers.get("host") ||
+    ""
+  const stage = resolveRuntimeStageLabel(host)
+  const docsOrigin =
+    stage === "LOCAL" ? EGGY_LOCAL_DOCS_URL : EGGY_DOCS_STAGE_URLS[stage]
   const studioOrigin = (
     process.env.EGGY_STUDIO_ORIGIN?.trim() || EGGY_STUDIO_STAGE_URLS[stage]
   ).replace(/\/+$/, "")
@@ -394,7 +410,7 @@ export async function POST(req: Request): Promise<Response> {
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
-        Origin: getSiteUrl(),
+        Origin: docsOrigin,
         "X-Request-Id": requestId,
         ...(clientIp !== "local" ? { "X-Forwarded-For": clientIp } : {}),
       },
@@ -422,8 +438,11 @@ export async function POST(req: Request): Promise<Response> {
     // Fall through to dry-run fallback in non-production / standalone local dev
   }
 
-  // 3. Graceful zero-PII dry-run fallback when running standalone locally or in tests
-  if (stage === "LOCAL" || process.env.NODE_ENV !== "production") {
+  // 3. Graceful zero-PII dry-run fallback when running standalone locally or outside live production
+  if (
+    process.env.VERCEL_ENV !== "production" &&
+    (stage === "LOCAL" || process.env.NODE_ENV !== "production")
+  ) {
     console.info(
       `[eggy-docs][feedback:dry-run] RequestId=${requestId} Category=${category} Surface=${rawSurface} Page=${rawPagePath}`
     )
@@ -444,7 +463,7 @@ export async function POST(req: Request): Promise<Response> {
         "We could not deliver your feedback right now. Please try again or email support@eggy.sh.",
       requestId,
     },
-    502,
+    503,
     requestId
   )
 }

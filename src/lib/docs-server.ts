@@ -74,7 +74,7 @@ function classifyDocGroup(slug: string): "Overview" | "Core Guides" | "CLI Comma
 function isSafeHref(rawHref: string): boolean {
   const href = rawHref.trim()
   return (
-    href.startsWith("/") ||
+    (href.startsWith("/") && !href.startsWith("//")) ||
     href.startsWith("#") ||
     href.startsWith("https://") ||
     href.startsWith("http://")

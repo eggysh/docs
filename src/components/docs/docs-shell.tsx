@@ -97,7 +97,7 @@ function useRuntimeStage(fallbackStage: RuntimeStageLabel): RuntimeStageLabel {
     subscribeNoop,
     () =>
       typeof window !== "undefined"
-        ? resolveRuntimeStageLabel(window.location.hostname)
+        ? resolveRuntimeStageLabel(window.location.hostname, fallbackStage)
         : fallbackStage,
     () => fallbackStage
   )

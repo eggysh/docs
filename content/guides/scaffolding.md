@@ -148,4 +148,33 @@ scripts/
   provision-auth-mfa.mjs           # Zero-touch 0600 .env cryptographic secret & WebAuthn provisioner
 ```
 
+## Programmatic SDK & Zero-Dependency SSoT Sync (`@eggysh/core`)
+
+`@eggysh/core` is Eggy's canonical zero-runtime-dependency TypeScript Single Source of Truth (Node 24 built-ins only), publishing **14 modular subpath exports** for programmatic integrations, custom CI/CD tooling, and self-hosted orchestrators:
+
+| Subpath Export | Purpose |
+| :--- | :--- |
+| **`@eggysh/core`** (`.`) | Full barrel exporting SemVer/GitFlow validators, Preset-Token codecs, scaffolding builders, and enums. |
+| **`@eggysh/core/enums`** | Locked tuple enums (`EGGY_PRIMARY_PROJECT_TYPES`, `BACKEND_DATABASES`, `DEFAULT_COMMIT_TYPES`, `RUNTIME_STAGE_IDS`). |
+| **`@eggysh/core/presets`** | Base62 Eggy Preset-Token codec (`e...`), database compatibility matrices, and PSL domain/icon validators. |
+| **`@eggysh/core/distribution`** | 4-stage (`prod`/`stg`/`hot`/`dev`) distribution targets, mobile/desktop store metadata, and OCI image builders. |
+| **`@eggysh/core/blueprints`** | Generators for `eggy/*.md` governance specifications (`GITFLOW_STRICT.md`, `AI_AUTOPILOT.md`, `DESIGN_SYSTEM.md`). |
+| **`@eggysh/core/errors`** | Structured `GitOpsError` and error-code primitives. |
+| **`@eggysh/core/gitops`** | Strict 3-Tier Zero-Sync-Commit GitFlow matrix, PR/Issue validators, and Dependabot pool classifiers. |
+| **`@eggysh/core/policy`** | `.github/eggy-token-policy.json` schema parser, least-privilege evaluator, and offline policy simulator. |
+| **`@eggysh/core/governance`** | GitHub Repository Rulesets builders (`main` merge-only, `dev`/`release`/`hotfix` squash-only, `0`-bypass tags). |
+| **`@eggysh/core/scaffolding`** | 40-char SHA-pinned workflow generators, `.githooks/*`, `CODEOWNERS`, and `rulesets.preview.json` builders. |
+| **`@eggysh/core/oidc-client`** | GitHub Actions OIDC JWT requester and SSRF-hardened token broker exchange client. |
+| **`@eggysh/core/cloud-tag-signer`** | Pure Node 24 Ed25519 `SSHSIG` annotated Git tag builder and Smart-HTTP `git-receive-pack` pusher. |
+| **`@eggysh/core/github-client`** | Hardened GitHub REST & GraphQL client with `redirect: "error"`, `AbortSignal.timeout`, and IPv6/NAT64 SSRF defenses. |
+| **`@eggysh/core/mfa-webauthn`** | Public-Suffix-List-aware WebAuthn FIDO2 related origins, RP ID guards, and `0600` MFA secret provisioning. |
+
+### Why Sibling Eggy Repositories Use SHA-256 SSoT Synchronization Instead of Runtime `dependencies`
+
+You will intentionally see **zero** `"@eggysh/core"` entry inside `@eggysh/cli/package.json`, `@eggysh/gitops/package.json`, or `@eggysh/platform/package.json`:
+
+- **Zero npm Runtime Dependencies (`@eggysh/cli` & `@eggysh/gitops`)**: `@eggysh/cli` and `@eggysh/gitops` ship with zero runtime `dependencies` so `npx @eggysh/cli` and GitHub Actions `node24` runners execute with minimal install latency and zero transitive supply-chain drift.
+- **Standalone Next.js 16 `turbopack.root` Isolation (`@eggysh/platform`)**: `@eggysh/platform` keeps its monorepo self-contained inside `packages/core/src/*` with zero out-of-root symlinks so Vercel/Turbopack builds deterministically.
+- **Deterministic SHA-256 Parity (`scripts/sync-consumers.mjs`)**: Every edit under `@eggysh/core/src/*` is synchronized into `@eggysh/platform` (`packages/core/src/*`) and `@eggysh/cli` (`src/{enums,blueprints}/*`, `eggy-blueprint.ts`, `presets/public-suffix-list.ts`) and verified byte-for-byte via `pnpm check:sync` (`node scripts/sync-consumers.mjs --check`), alongside cross-repo semantic parity checks (`eggysh/gitops` SHA pin, `DEFAULT_COMMIT_TYPES`, and prototype-safe lookups).
+
 Explore what Eggy provisions automatically next in [Automated Cloud & Self-Hosted Provisioning](/guides/provisioning) or inspect every bundled provider in [3rd-Party Integrations Catalog](/guides/integrations).

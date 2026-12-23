@@ -1,6 +1,6 @@
 ---
 title: "Eggy GitOps Marketplace Action"
-description: "Complete reference for eggysh/gitops — all 24 action inputs, 11 outputs, 7 execution modes, automated Marketplace releases, cloud-signed Verified SemVer tags, Dependabot pool automation, and 5-environment GitHub App isolation."
+description: "Complete reference for eggysh/gitops — all 26 action inputs, 13 outputs, 7 execution modes, automated Marketplace releases, cloud-signed Verified SemVer tags, Dependabot pool automation, and 5-environment GitHub App isolation."
 slug: "/guides/gitops"
 order: 6
 ---
@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - id: gitops
-        uses: eggysh/gitops@d6aee6d0685a8ccdcab0341c18b7a8a81c4d5752 # v0.1.2
+        uses: eggysh/gitops@587828086e617cb3d7e6e7f704deca8ca405d4ab # v0.3.0
         with:
           use-oidc: "true"
           mode: "auto"
@@ -49,7 +49,7 @@ jobs:
 | **`pr-close`** | `pull_request` (`closed`) | Cleans up merged remote branches, closes linked Issues, and updates pool status. |
 | **`release`** | `push` to `main` / release merge | Calculates/validates `release: v<version>`, publishes Cloud-Signed Annotated Tag + GitHub Release with auto-generated notes, updates floating `vX` / `vX.Y` tags, and triggers 3-Tier `main -> dev` sync. |
 
-## Complete Action Inputs Reference (All 24 Inputs)
+## Complete Action Inputs Reference (All 26 Inputs)
 
 | Input | Default | Description |
 | :--- | :--- | :--- |
@@ -76,8 +76,11 @@ jobs:
 | **`branch-author-associations`** | `""` *(`OWNER,MEMBER,COLLABORATOR`)* | Comma-separated `author_association` values allowed to auto-create branches on Issue creation, or `ALL`. |
 | **`required-checks`** | `""` | Optional comma-separated CI check-run or commit-status names required before `/release` merges. |
 | **`timeout-ms`** | `"15000"` | HTTP request timeout in milliseconds (`1000`–`120000`). |
+| **`ssh-signing-key`** | `""` | Optional Ed25519 SSH/PKCS#8 private key (masked line-by-line in logs) for direct cloud-signed annotated Git tags when not using Eggy OIDC `/api/tag-sign`. |
+| **`tagger-name`** | `"Eggysh Bot"` | Optional Git tagger display name when using `ssh-signing-key`. |
+| **`tagger-email`** | `""` | Optional verified GitHub email matching the SSH signing key account when using `ssh-signing-key`. |
 
-## Complete Action Outputs Reference (All 11 Outputs)
+## Complete Action Outputs Reference (All 13 Outputs)
 
 | Output | Available In | Description |
 | :--- | :--- | :--- |
@@ -92,6 +95,8 @@ jobs:
 | **`minor-tag`** | `release`, `pr-merge` | Floating minor tag updated on stable release (e.g., `v1.2` or `v0.2`). |
 | **`release-url`** | `release` | HTML URL of the published GitHub Release. |
 | **`merged-sha`** | `pr-merge` | Merge commit SHA created on `main-branch`. |
+| **`skipped`** | All modes | Set to `"true"` when the event was intentionally skipped without performing mutations. |
+| **`dev-sync-status`** | `release`, `pr-merge` | Result status of the 3-Tier Zero-Sync-Commit `main -> dev` synchronization. |
 
 ## Dependabot Pool & 5-Environment GitHub App Matrix
 

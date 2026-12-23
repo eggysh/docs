@@ -268,7 +268,7 @@ export function extractMarkdownHeadings(markdown) {
 function isSafeLinkHref(rawHref) {
   const href = String(rawHref ?? '').trim()
   return (
-    href.startsWith('/') ||
+    (href.startsWith('/') && !href.startsWith('//')) ||
     href.startsWith('#') ||
     href.startsWith('https://') ||
     href.startsWith('http://')

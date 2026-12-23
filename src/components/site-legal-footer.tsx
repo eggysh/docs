@@ -31,7 +31,7 @@ function useFooterStage(explicitStage?: RuntimeStageLabel): RuntimeStageLabel {
     () => {
       if (explicitStage) return explicitStage
       return typeof window !== "undefined"
-        ? resolveRuntimeStageLabel(window.location.hostname)
+        ? resolveRuntimeStageLabel(window.location.hostname, serverFallback)
         : serverFallback
     },
     () => serverFallback

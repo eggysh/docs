@@ -3,6 +3,7 @@ import { getAllDocs } from "@/lib/docs-server"
 import {
   APP_VERSION,
   EGGY_DOCS_STAGE_URLS,
+  EGGY_LOCAL_DOCS_URL,
   resolveRuntimeStageLabel,
 } from "@/lib/site-config"
 
@@ -11,13 +12,15 @@ export const dynamic = "force-dynamic"
 
 export function GET(request: Request) {
   const host =
-    request.headers.get("x-forwarded-host") ||
+    (process.env.VERCEL === "1"
+      ? request.headers.get("x-forwarded-host")
+      : null) ||
     request.headers.get("host") ||
     ""
   const stage = resolveRuntimeStageLabel(host)
   const site =
     stage === "LOCAL"
-      ? "http://localhost:3000"
+      ? EGGY_LOCAL_DOCS_URL
       : EGGY_DOCS_STAGE_URLS[stage]
   let pageCount = 20
   try {
