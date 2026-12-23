@@ -62,7 +62,7 @@ export interface EggyOgBrandBadgeProps {
 export function EggyOgBrandBadge({
   size = 52,
   radius = 9999,
-  iconSize = 36,
+  iconSize = 42,
 }: EggyOgBrandBadgeProps) {
   return (
     <div

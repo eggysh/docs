@@ -223,8 +223,8 @@ eggy create [name|owner/name] [options]
 | `--marketplace-category <cat>` | `continuous-integration` | Primary GitHub Marketplace category. |
 | `--marketplace-secondary-category <cat\|none>` | `security` | Secondary GitHub Marketplace category. |
 | `--marketplace-icon <path>` | — | Custom square SVG, PNG, or WebP icon (`<= 256 KiB`) committed to `assets/marketplace-icon.*`. |
-| `--action-icon <feather-icon>` | `shield` | Official `action.yml` branding icon. |
-| `--action-color <color>` | `purple` | Official `action.yml` badge color (`purple`, `blue`, `green`, `orange`, `red`, `yellow`, `gray-dark`, `white`). |
+| `--action-icon <feather-icon>` | `send` | Official `action.yml` branding icon. |
+| `--action-color <color>` | `red` | Official `action.yml` badge color (`red`, `purple`, `blue`, `green`, `orange`, `yellow`, `gray-dark`, `white`). |
 | `--app-permissions <preset>` | `checks-and-prs` | GitHub App manifest permission preset: `checks-and-prs`, `gitops-release`, `read-only-auditor`. |
 | `--app-events <csv>` | `pull_request,issue_comment,push,release` | GitHub App subscribed webhook events. |
 | `--[no-]floating-action-tags` | `true` | Sync Verified signed floating `v1` & `v1.0` annotated tags. |

@@ -11,42 +11,81 @@ export const contentType = "image/png"
 
 export default function OpenGraphImage() {
   return new ImageResponse(
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        width: "100%",
-        height: "100%",
-        backgroundColor: "#0a0a0a",
-        color: "#fafafa",
-        padding: "72px",
-        fontFamily: "sans-serif",
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-        <EggyOgBrandBadge size={64} iconSize={38} />
-        <div style={{ fontSize: 34, fontWeight: 700 }}>{SITE_NAME}</div>
+    (
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          width: "100%",
+          height: "100%",
+          padding: "64px",
+          backgroundColor: "hsl(0, 0%, 7%)",
+          color: "hsl(0, 0%, 98%)",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+          <EggyOgBrandBadge size={52} radius={26} iconSize={28} />
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <span style={{ fontSize: "28px", fontWeight: 700 }}>
+              {SITE_NAME}
+            </span>
+            <span style={{ fontSize: "16px", color: "hsl(0, 0%, 66%)" }}>
+              docs.eggy.sh — Official Guides &amp; CLI Reference
+            </span>
+          </div>
+        </div>
+
         <div
           style={{
-            marginLeft: "auto",
-            fontSize: 22,
-            color: "#f472b6",
+            display: "flex",
+            flexDirection: "column",
+            gap: "20px",
+            maxWidth: "960px",
           }}
         >
-          {APP_VERSION}
+          <div
+            style={{
+              display: "flex",
+              fontSize: "56px",
+              fontWeight: 700,
+              lineHeight: 1.12,
+              letterSpacing: "-0.02em",
+            }}
+          >
+            Zero-PAT GitHub Governance &amp; 3-Tier GitFlow Documentation
+          </div>
+          <div
+            style={{
+              display: "flex",
+              fontSize: "24px",
+              lineHeight: 1.45,
+              color: "hsl(0, 0%, 72%)",
+            }}
+          >
+            Guides, 37-command CLI reference, Eggy GitOps Action, Zero-PAT OIDC
+            Token Broker, and Cloud Ed25519 Tag Signing.
+          </div>
         </div>
-      </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-        <div style={{ fontSize: 56, fontWeight: 700, lineHeight: 1.15 }}>
-          Zero-PAT GitHub Governance &amp; 3-Tier GitFlow Documentation
-        </div>
-        <div style={{ fontSize: 26, color: "#a3a3a3" }}>
-          docs.eggy.sh · Guides, CLI Reference, GitOps Action &amp; 4-Stage Distribution
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            borderTop: "1px solid hsl(0, 0%, 18%)",
+            paddingTop: "24px",
+            fontSize: "18px",
+            color: "hsl(0, 0%, 74%)",
+          }}
+        >
+          <span>npx @eggysh/cli@latest --help</span>
+          <span style={{ color: "hsl(338, 78%, 62%)", fontWeight: 600 }}>
+            Eggy Platform • {APP_VERSION}
+          </span>
         </div>
       </div>
-    </div>,
-    size
+    ),
+    { ...size }
   )
 }
