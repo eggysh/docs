@@ -44,7 +44,7 @@ export default function PrivacyPage() {
         <Card>
           <CardHeader>
             <div className="flex flex-wrap items-center gap-2 pb-1">
-              <Badge variant="outline">Effective December 22, 2026</Badge>
+              <Badge variant="outline">Effective December 23, 2026</Badge>
               <Badge variant="secondary">Zero-PII &amp; Cookie-Free Reading</Badge>
             </div>
             <CardTitle className="font-heading text-2xl">
@@ -90,10 +90,14 @@ export default function PrivacyPage() {
                 3. Subprocessors, Storage Regions &amp; Deletion Rights
               </h2>
               <p>
-                Eggy Docs hosting and optional feedback email delivery operate via vetted
-                subprocessors (Vercel Inc. and Resend Inc.) in the United States and European Union
-                over TLS 1.3. You may request access to or deletion of any feedback correspondence
-                within 30 days via{" "}
+                Eggy Docs (Data Controller: Eggy, Jakarta, Republic of Indonesia) hosting and
+                optional feedback email delivery operate via vetted subprocessors (Vercel Inc. and
+                Resend Inc.) in the United States and European Union over TLS 1.3. You may request
+                access to or deletion of any feedback correspondence within applicable global
+                statutory timelines (EU/UK GDPR 30 days, Swiss revFADP 30 days, California
+                CCPA/CPRA 45 days, Brazil LGPD 15 days, Singapore PDPA / Japan APPI / Australia
+                APPs / South Korea PIPA / India DPDP / Canada PIPEDA, and Indonesia UU PDP
+                3 x 24 hours where applicable) via{" "}
                 <a
                   href={supportUrl}
                   target="_blank"
@@ -103,8 +107,8 @@ export default function PrivacyPage() {
                   Eggy Support
                 </a>
                 . For the
-                complete Eggy Studio, GitHub App, and GitHub Marketplace Privacy Policy (including
-                GDPR, UK GDPR, CCPA/CPRA, and Indonesia UU PDP rights), visit{" "}
+                complete international Eggy Studio, GitHub App, and GitHub Marketplace Privacy
+                Policy, visit{" "}
                 <a
                   href={masterPrivacyUrl}
                   target="_blank"

@@ -46,7 +46,7 @@ export default function TermsPage() {
         <Card>
           <CardHeader>
             <div className="flex flex-wrap items-center gap-2 pb-1">
-              <Badge variant="outline">Effective December 22, 2026</Badge>
+              <Badge variant="outline">Effective December 23, 2026</Badge>
               <Badge variant="secondary">MIT License</Badge>
             </div>
             <CardTitle className="font-heading text-2xl">
@@ -101,11 +101,15 @@ export default function TermsPage() {
               </h2>
               <p>
                 GitHub, GitHub Actions, GitHub Marketplace, and Octocat are registered trademarks or
-                trademarks of GitHub, Inc. npm, Vercel, Coolify, Supabase, Cloudflare, Resend,
-                Polar.sh, Stripe, CodeRabbit, Codecov, Docker, Google, and all other third-party
-                marks referenced in these guides are the property of their respective owners and are
-                used strictly for nominative interoperability identification. Eggy is an independent
-                platform and is not affiliated with, sponsored by, or endorsed by GitHub, Inc.
+                trademarks of GitHub, Inc. Google, Apple, Microsoft, Meta, AWS, OpenAI, Anthropic,
+                npm, Vercel, Coolify, Supabase, Neon, Cloudflare, Resend, Polar.sh, Stripe,
+                Midtrans, Xendit, DOKU, PayPal, Atlassian, Linear, Notion, Slack, Discord, WhatsApp,
+                Telegram, Twilio, Sentry, PostHog, Tailscale, CodeRabbit, Codecov, Docker, Tauri,
+                and all other third-party marks referenced in these guides are the property of their
+                respective owners, are excluded from the MIT license grant, and are used strictly
+                for nominative interoperability identification. Eggy (Jakarta, Republic of
+                Indonesia) is an independent platform and is not affiliated with, sponsored by, or
+                endorsed by GitHub, Inc. or any third-party vendor.
               </p>
             </div>
 
@@ -117,7 +121,10 @@ export default function TermsPage() {
               </h2>
               <p>
                 Use of hosted Eggy services, the Eggy GitHub App, GitHub Marketplace subscriptions,
-                and the Zero-PAT OIDC Token Broker is governed by the master Eggy Terms of Service at{" "}
+                and the Zero-PAT OIDC Token Broker is governed by the master International Eggy
+                Terms of Service (English-first governing international commercial terms with
+                1958 New York Convention SIAC/UNCITRAL arbitration and mandatory international
+                consumer carve-outs) at{" "}
                 <a
                   href={masterTermsUrl}
                   target="_blank"
@@ -156,7 +163,7 @@ export default function TermsPage() {
                 </a>{" "}
                 and security disclosures privately via{" "}
                 <a
-                  href="https://github.com/eggysh/docs/security/advisories/new"
+                  href="https://github.com/eggysh/core/security/advisories/new"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-medium text-foreground underline underline-offset-4"

@@ -1,0 +1,351 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
+import assert from "node:assert/strict"
+import { describe, test } from "node:test"
+import * as React from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+
+import {
+  dynamic as feedbackDynamic,
+  POST as postFeedback,
+  runtime as feedbackRuntime,
+} from "@/app/api/feedback/route"
+import {
+  dynamic as healthDynamic,
+  GET as getHealth,
+  runtime as healthRuntime,
+} from "@/app/api/health/route"
+import { DocsMarkdownArticle } from "@/components/docs/docs-markdown-article"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import { getAllDocs, getDocBySlug } from "@/lib/docs-server"
+
+describe("GET /api/health Route Handler integration", () => {
+  test("returns stage-aware health telemetry, no-store headers, and nosniff protection", async () => {
+    assert.equal(healthRuntime, "nodejs")
+    assert.equal(healthDynamic, "force-dynamic")
+
+    const stages: Array<[string, string, string]> = [
+      ["localhost:3002", "LOCAL", "http://localhost:3002"],
+      ["docs-dev.eggy.sh", "DEV", "https://docs-dev.eggy.sh"],
+      ["docs-stg.eggy.sh", "STG", "https://docs-stg.eggy.sh"],
+      ["docs-hot.eggy.sh", "HOT", "https://docs-hot.eggy.sh"],
+      ["docs.eggy.sh", "PROD", "https://docs.eggy.sh"],
+    ]
+
+    for (const [host, expectedStage, expectedSite] of stages) {
+      const res = getHealth(
+        new Request(`https://${host}/api/health`, {
+          headers: { host },
+        })
+      )
+      assert.equal(res.status, 200)
+      assert.equal(res.headers.get("Cache-Control"), "no-store, max-age=0")
+      assert.equal(res.headers.get("X-Content-Type-Options"), "nosniff")
+      const payload = (await res.json()) as {
+        ok: boolean
+        status: string
+        stage: string
+        site: string
+        package: string
+        version: string
+        release_version: string
+        pageCount: number
+      }
+      assert.equal(payload.ok, true)
+      assert.equal(payload.status, "ok")
+      assert.equal(payload.stage, expectedStage)
+      assert.equal(payload.site, expectedSite)
+      assert.equal(payload.package, "@eggysh/docs")
+      assert.equal(payload.pageCount, 20)
+      assert.equal(payload.release_version, `v${payload.version}`)
+    }
+  })
+})
+
+describe("POST /api/feedback Route Handler security, validation, rate-limit, and delivery integration", () => {
+  function buildFeedbackRequest(
+    body: string | ReadableStream<Uint8Array>,
+    headers: Record<string, string> = {}
+  ): Request {
+    return new Request("http://localhost:3002/api/feedback", {
+      method: "POST",
+      headers: {
+        Origin: "https://docs.eggy.sh",
+        "Content-Type": "application/json",
+        ...headers,
+      },
+      body,
+      ...(typeof body === "string" ? {} : { duplex: "half" }),
+    } as RequestInit)
+  }
+
+  test("enforces same-origin CSRF guard, payload byte cap, input validation, and control-char stripping", async () => {
+    assert.equal(feedbackRuntime, "nodejs")
+    assert.equal(feedbackDynamic, "force-dynamic")
+
+    // 1. Missing Origin & Referer -> 403
+    const missingOriginRes = await postFeedback(
+      new Request("https://docs.eggy.sh/api/feedback", {
+        method: "POST",
+        body: JSON.stringify({ message: "Valid feedback text" }),
+      })
+    )
+    assert.equal(missingOriginRes.status, 403)
+    assert.equal(missingOriginRes.headers.get("Cache-Control"), "no-store")
+    assert.equal(missingOriginRes.headers.get("X-Content-Type-Options"), "nosniff")
+
+    // 2. Evil cross-origin -> 403
+    const crossOriginRes = await postFeedback(
+      buildFeedbackRequest(JSON.stringify({ message: "Attempted CSRF" }), {
+        Origin: "https://attacker.example.org",
+      })
+    )
+    assert.equal(crossOriginRes.status, 403)
+
+    // 3. Oversized Content-Length -> 413
+    const oversizedHeaderRes = await postFeedback(
+      buildFeedbackRequest(JSON.stringify({ message: "Too big" }), {
+        "Content-Length": "32768",
+        "X-Forwarded-For": "203.0.113.10",
+      })
+    )
+    assert.equal(oversizedHeaderRes.status, 413)
+
+    // 4. Oversized streaming body without Content-Length -> 413
+    const largeChunk = new TextEncoder().encode("a".repeat(17_000))
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(largeChunk)
+        controller.close()
+      },
+    })
+    const oversizedStreamRes = await postFeedback(
+      buildFeedbackRequest(stream, { "X-Forwarded-For": "203.0.113.11" })
+    )
+    assert.equal(oversizedStreamRes.status, 413)
+
+    // 5. Invalid JSON & JSON array -> 400
+    const badJsonRes = await postFeedback(
+      buildFeedbackRequest("{not-json", { "X-Forwarded-For": "203.0.113.12" })
+    )
+    assert.equal(badJsonRes.status, 400)
+
+    const arrayJsonRes = await postFeedback(
+      buildFeedbackRequest("[]", { "X-Forwarded-For": "203.0.113.12" })
+    )
+    assert.equal(arrayJsonRes.status, 400)
+
+    // 6. Message too short (after control-char stripping) -> 400
+    const shortMsgRes = await postFeedback(
+      buildFeedbackRequest(JSON.stringify({ message: "\u0000ab\u0007" }), {
+        "X-Forwarded-For": "203.0.113.13",
+      })
+    )
+    assert.equal(shortMsgRes.status, 400)
+
+    // 7. Invalid email address -> 400
+    const badEmailRes = await postFeedback(
+      buildFeedbackRequest(
+        JSON.stringify({
+          category: "bug",
+          message: "Broken anchor on quickstart guide",
+          email: "invalid-email-format",
+        }),
+        { "X-Forwarded-For": "203.0.113.14" }
+      )
+    )
+    assert.equal(badEmailRes.status, 400)
+  })
+
+  test("delivers via Resend (with HTML escaping), falls back to Studio relay and dry-run, and enforces 429 IP rate limiting", async () => {
+    const originalFetch = globalThis.fetch
+    const prevTrustProxy = process.env.TRUST_PROXY
+    const prevResendKey = process.env.RESEND_API_KEY
+    const prevFeedbackTo = process.env.EGGY_FEEDBACK_TO
+    const prevVercelEnv = process.env.VERCEL_ENV
+    const prevNodeEnv = process.env.NODE_ENV
+
+    try {
+      process.env.TRUST_PROXY = "1"
+
+      // 1. Direct Resend mode (200 + XSS escaping in outbound email HTML)
+      process.env.RESEND_API_KEY = "test_resend_placeholder"
+      process.env.EGGY_FEEDBACK_TO = "inbox@example.com"
+
+      let capturedResendBody = ""
+      globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+        capturedResendBody = String(init?.body ?? "")
+        return new Response(JSON.stringify({ id: "email_123" }), { status: 200 })
+      }) as typeof fetch
+
+      const resendOkRes = await postFeedback(
+        buildFeedbackRequest(
+          JSON.stringify({
+            category: "praise",
+            message: "Love the docs <script>alert(1)</script>!",
+            email: "reader@example.com",
+            pagePath: "/guides/gitflow",
+            surface: "docs-shell",
+          }),
+          {
+            "X-Request-Id": "req-docs-resend-1",
+            "X-Forwarded-For": "198.51.100.21",
+          }
+        )
+      )
+      assert.equal(resendOkRes.status, 200)
+      assert.equal(resendOkRes.headers.get("X-Request-Id"), "req-docs-resend-1")
+      const resendOkJson = (await resendOkRes.json()) as {
+        ok: boolean
+        deliveryMode: string
+      }
+      assert.equal(resendOkJson.ok, true)
+      assert.equal(resendOkJson.deliveryMode, "resend")
+      assert.ok(capturedResendBody.includes("&lt;script&gt;alert(1)&lt;/script&gt;"))
+
+      // 2. Resend upstream 500 -> 502 fail-closed
+      globalThis.fetch = (async () =>
+        new Response("Upstream error", { status: 500 })) as typeof fetch
+
+      const resendFailRes = await postFeedback(
+        buildFeedbackRequest(
+          JSON.stringify({ message: "Testing upstream failure handling" }),
+          { "X-Forwarded-For": "198.51.100.22" }
+        )
+      )
+      assert.equal(resendFailRes.status, 502)
+
+      // 3. Studio relay mode (when RESEND_API_KEY is unset)
+      delete process.env.RESEND_API_KEY
+      delete process.env.EGGY_FEEDBACK_TO
+
+      globalThis.fetch = (async () =>
+        Response.json({ ok: true }, { status: 200 })) as typeof fetch
+
+      const relayRes = await postFeedback(
+        new Request("https://docs-stg.eggy.sh/api/feedback", {
+          method: "POST",
+          headers: {
+            host: "docs-stg.eggy.sh",
+            Referer: "https://docs-stg.eggy.sh/guides/quickstart",
+            "Content-Type": "application/json",
+            "X-Forwarded-For": "198.51.100.23",
+          },
+          body: JSON.stringify({
+            category: "question",
+            message: "How does OIDC tag signing work on staging?",
+          }),
+        })
+      )
+      assert.equal(relayRes.status, 200)
+      const relayJson = (await relayRes.json()) as { deliveryMode: string }
+      assert.equal(relayJson.deliveryMode, "studio-relay")
+
+      // 4. Standalone dry-run fallback when relay rejects locally
+      globalThis.fetch = (async () => {
+        throw new Error("ECONNREFUSED")
+      }) as typeof fetch
+
+      const dryRunRes = await postFeedback(
+        buildFeedbackRequest(
+          JSON.stringify({ message: "Local standalone feedback check" }),
+          {
+            host: "localhost:3002",
+            "X-Forwarded-For": "198.51.100.24",
+          }
+        )
+      )
+      assert.equal(dryRunRes.status, 200)
+      const dryRunJson = (await dryRunRes.json()) as { deliveryMode: string }
+      assert.equal(dryRunJson.deliveryMode, "dry-run")
+
+      // 5. Production fail-closed 503 when relay fails in live VERCEL_ENV=production
+      process.env.VERCEL_ENV = "production"
+      ;(process.env as Record<string, string | undefined>).NODE_ENV = "production"
+      const prodFailRes = await postFeedback(
+        new Request("https://docs.eggy.sh/api/feedback", {
+          method: "POST",
+          headers: {
+            host: "docs.eggy.sh",
+            Origin: "https://docs.eggy.sh",
+            "Content-Type": "application/json",
+            "X-Forwarded-For": "198.51.100.25",
+          },
+          body: JSON.stringify({ message: "Production relay outage probe" }),
+        })
+      )
+      assert.equal(prodFailRes.status, 503)
+      delete process.env.VERCEL_ENV
+      ;(process.env as Record<string, string | undefined>).NODE_ENV = prevNodeEnv
+
+      // 6. Rate-limit enforcement: 8 allowed requests, 9th returns 429 + Retry-After
+      const rateLimitedIp = "198.51.100.99"
+      for (let attempt = 1; attempt <= 8; attempt += 1) {
+        const okAttempt = await postFeedback(
+          buildFeedbackRequest(
+            JSON.stringify({ message: `Rate limit probe #${attempt}` }),
+            {
+              host: "localhost:3002",
+              "X-Forwarded-For": rateLimitedIp,
+            }
+          )
+        )
+        assert.equal(okAttempt.status, 200)
+      }
+      const ninthRes = await postFeedback(
+        buildFeedbackRequest(
+          JSON.stringify({ message: "Rate limit probe #9" }),
+          {
+            host: "localhost:3002",
+            "X-Forwarded-For": rateLimitedIp,
+          }
+        )
+      )
+      assert.equal(ninthRes.status, 429)
+      assert.ok(Number(ninthRes.headers.get("Retry-After")) >= 1)
+    } finally {
+      globalThis.fetch = originalFetch
+      if (prevTrustProxy === undefined) delete process.env.TRUST_PROXY
+      else process.env.TRUST_PROXY = prevTrustProxy
+      if (prevResendKey === undefined) delete process.env.RESEND_API_KEY
+      else process.env.RESEND_API_KEY = prevResendKey
+      if (prevFeedbackTo === undefined) delete process.env.EGGY_FEEDBACK_TO
+      else process.env.EGGY_FEEDBACK_TO = prevFeedbackTo
+      if (prevVercelEnv === undefined) delete process.env.VERCEL_ENV
+      else process.env.VERCEL_ENV = prevVercelEnv
+      ;(process.env as Record<string, string | undefined>).NODE_ENV = prevNodeEnv
+    }
+  })
+})
+
+describe("docs-server.ts -> DocsMarkdownArticle full content integration", () => {
+  test("parses and renders every real Markdown page in content/ through DocsMarkdownArticle with zero raw HTML leaks", () => {
+    const docs = getAllDocs()
+    assert.equal(docs.length, 20)
+
+    const integrationsDoc = getDocBySlug("/guides/integrations")
+    assert.ok(integrationsDoc)
+
+    for (const doc of docs) {
+      const html = renderToStaticMarkup(
+        React.createElement(
+          TooltipProvider,
+          null,
+          React.createElement(DocsMarkdownArticle, {
+            blocks: doc.blocks,
+            isHomePage: doc.slug === "/",
+            guideCards: doc.slug === "/" ? docs.slice(1) : [],
+          })
+        )
+      )
+      assert.ok(html.length > 100, `Expected non-empty rendered article for ${doc.slug}`)
+      for (const tableTag of html.match(/<table\b[^>]*>/g) ?? []) {
+        assert.match(tableTag, /data-slot="table"/)
+      }
+      assert.doesNotMatch(html, /<script/i)
+    }
+  })
+})

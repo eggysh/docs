@@ -19,7 +19,7 @@ Eggy spans five tightly synchronized open-source and SaaS packages built around 
 | **Eggy CLI** | `@eggysh/cli` | Zero-dependency Node 24 terminal CLI (`eggy`) covering all 37 commands: repository creation, brownfield adoption, daily governed commits/PRs, Dependabot pool promotion, SemVer releases, Vercel & Coolify provisioning, and Eggy Studio Cloud parity. |
 | **GitHub Marketplace Action** | `@eggysh/gitops` (`eggysh/gitops`) | Zero-dependency Node 24 GitHub Action (`mode: auto | token | issue | pr-validate | pr-merge | pr-close | release`) with single-step OIDC token exchange and automatic `post` revocation. |
 | **Eggy Studio** | [`eggy.sh`](https://eggy.sh) & `api.eggy.sh` | Visual `/create` architecture builder, GitHub-style Spaces (`Owner -> Repository`), SVG Git Graph, 12-category 3rd-Party Integrations Hub & encrypted Vault, PR/OIDC Policy Simulator, OIDC Token Broker (`POST /api/token`), and Cloud `@eggyshbot` Ed25519 `SSHSIG` tag signer (`POST /api/webhook` & `POST /api/tag-sign`). |
-| **Eggy Docs** | `docs.eggy.sh` | Strict 3-pane Next.js 16 + `shadcn/ui` (`b44FiwNyC`) documentation suite across `PROD`, `STG`, `HOT`, `DEV`, and `LOCAL`. |
+| **Eggy Docs** | `docs.eggy.sh` | Strict 3-pane Next.js 16 + `shadcn/ui` (`b44FiwNyC`) documentation suite across `PROD`, `STG`, `HOT`, `DEV`, and `LOCAL`, enforced by 100% unit/component/integration/E2E test coverage, ESLint v10 (`--max-warnings=0`), and zero-risk security verification (`pnpm check:security`). |
 
 ## End-to-End Governed Lifecycle
 
@@ -32,7 +32,7 @@ npx @eggysh/cli create my-saas-app --domain acme.io --yes
 # 2. Start a governed task (creates Issue + 1:1 linked branch + checks it out)
 eggy task feat "add passkey login" --scope auth --desc "Implement WebAuthn FIDO2 passkeys"
 
-# 3. Sync remote/local dev, run incremental checks, scan staged files, and commit locally
+# 3. Sync remote/local dev, enforce 100% unit/component/integration/E2E tests, README.md sync, ESLint (--max-warnings=0), & check:security, and commit locally
 eggy commit --check
 
 # 4. Push, open Draft PR, gate CI/Codecov & CodeRabbit, squash-merge to dev, and prune branch

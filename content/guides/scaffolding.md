@@ -76,7 +76,20 @@ Toggle which production UI surfaces are scaffolded via `--surfaces <csv>` (or `a
 | **Dashboard Shell** | Enabled | `--[no-]surface-dashboard` | `shadcn` `<Sidebar variant="inset" collapsible="icon">`, instant client-side switching, portrait auto-close, breadcrumb header, & clean `v<version>` + stage footer. |
 | **User Profile & Security** (`/profile`) | Enabled | `--[no-]surface-profile` | Circular canvas avatar crop/pan/zoom, linked Social OAuth accounts, WebAuthn Passkeys manager, RFC 6238 Authenticator App TOTP 2FA (default-enabled 6-digit auto-verify + 10 HMAC recovery codes), and Multi-Channel Phone OTP (WhatsApp/SMS/Telegram). |
 | **Cookie Consent Dialog** | Enabled | `--[no-]surface-cookie-dialog` | Non-blocking GDPR-friendly consent banner with granular preference storage. |
-| **RBAC Backoffice** (`/backoffice` / `/admin`) | Disabled | `--[no-]surface-backoffice` | Role-gated administrative surface with optional dedicated `backoffice.<domain>` subdomain (`--[no-]backoffice-subdomain`). |
+| **VPN-Only Backoffice App** (`apps/backoffice`, `:3005`) | Enabled by default on Fullstack (`web + backend`); optional on frontend-only | `--[no-]backoffice` / `--[no-]surface-backoffice` | Dedicated Next.js 16 operations console with Zero-Trust VPN-only gate (`proxy.ts`), **100% isolated staff auth/2FA/Passkey realm** (separate cookies, separate `{BrandName} Backoffice` TOTP QR issuer even for the same owner email), `pnpm backoffice:bootstrap-owner` CSPRNG first-time password + formatted HTML onboarding email + 4-step recommended onboarding (`1. Change Password -> 2. SMS + WhatsApp + Telegram OTP -> 3. Backoffice 2FA/MFA -> 4. Passkey`), mandatory **Passkey** (`variant="default"`, primary #1) + **Google** (`variant="outline"`) + **Email & Password** (`variant="secondary"`) default login, Forgot/Reset Password, 8 operational tabs (Users & Subscriptions + Connected Repos directory, Workspaces & Billing, Tickets, Incidents, Broadcasts, Audit Logs, Account Security), and dedicated `backoffice.<domain>` subdomain (`--[no-]backoffice-subdomain`). |
+
+### Backoffice Zero-Trust VPN Setup Guide (Tailscale & WireGuard)
+
+Backoffice fails closed with **HTTP `403`** for public internet traffic so your admin console is never exposed on the open web:
+
+1. **Tailscale (Recommended — Free, 2-Minute Zero-Config Setup):**
+   - Sign up free at `https://tailscale.com`, install the official **Tailscale** app (macOS, Windows, Linux, iOS, Android), and click **Connect** (or run `tailscale up`).
+   - **Local development:** Keep opening `http://localhost:3005/login` so browser WebAuthn Passkeys work natively; Backoffice detects your active local VPN tunnel interface automatically (`HTTP 200` when connected, `HTTP 403` when disconnected).
+   - **Production:** On a self-hosted VPS/Coolify, run `tailscale serve --bg 3005` with zero public ports open. On Vercel/serverless, route through a Tailscale Exit Node and add its static IP to `BACKOFFICE_VPN_ALLOWED_IPS`.
+2. **WireGuard (Self-Hosted Open-Source Alternative):**
+   - Deploy WireGuard (e.g., `wg-easy` Docker) on your private VPS, import the generated `.conf` file or scan the QR code in the official **WireGuard** client app, click **Activate**, and add the VPS public IP to `BACKOFFICE_VPN_ALLOWED_IPS` (or subnet to `BACKOFFICE_VPN_ALLOWED_CIDRS`).
+3. **Zero-Trust Cloud Tunnel Header (Serverless Alternative):**
+   - Place Cloudflare Tunnel (`cloudflared`) or a private ingress proxy in front of Backoffice and forward the constant-time secret header (`BACKOFFICE_VPN_HEADER_NAME` + `BACKOFFICE_VPN_HEADER_SECRET`).
 
 ## Backend, ORM & Multi-Database Compatibility Matrix
 
@@ -130,11 +143,12 @@ Every scaffolded repository includes a standardized governance layer protected b
   reference-transaction       # Guards local ref history rewrites
 .coderabbit.yaml              # Automated AI code review config (Free/Pro)
 codecov.yml                   # OIDC coverage thresholds (default 80% patch target)
+eslint.config.mjs             # Strict zero-warning ESLint v10 flat config (--max-warnings=0)
 AGENTS.md / CLAUDE.md / GEMINI.md  # Universal AI agent entrypoints referencing eggy/*.md
 eggy/
   README.md                   # Governance overview
-  GITFLOW_STRICT.md           # Non-negotiable GitFlow & per-prompt eggy commit rule
-  AI_AUTOPILOT.md             # Autonomous agent execution & safety rules
+  GITFLOW_STRICT.md           # Non-negotiable GitFlow, 5 strict mandatory task rules (zero untested code), & per-prompt eggy commit rule
+  AI_AUTOPILOT.md             # Autonomous agent execution, 5 strict task rules (100% tests, README, ESLint, check:security), & safety rules
   DESIGN_SYSTEM.md            # Locked shadcn b44FiwNyC specification (for web projects)
   NEXTJS_BEST_PRACTICES.md    # App Router Server Component & CSP/HSTS rules (for Next.js)
   PRODUCTION_READINESS.md     # Production security, health probes, & audit checklist
@@ -142,10 +156,16 @@ eggy/
   FEATURES_SETUP.md           # Setup guide for auth, email, billing, monitoring, & messaging
   scaffolding/                # Runtime integration blueprints & Playwright E2E config
 scripts/
+  verify-security.mjs              # Enforces zero secrets, zero BiDi CVE-2021-42574, zero eval/shell:true, & zero unescaped HTML (pnpm check:security)
   verify-production-readiness.mjs  # Enforces 40-char action pins, persist-credentials: false, & hooks
   verify-design-system.mjs         # Enforces preset b44FiwNyC, no rival UI kits, no hardcoded colors/RTL
   verify-nextjs-best-practices.mjs # Enforces App Router Server Components, CSP/HSTS, & SEO boundaries
   provision-auth-mfa.mjs           # Zero-touch 0600 .env cryptographic secret & WebAuthn provisioner
+test/
+  unit/                            # 100% module unit tests + zero-untested-code filesystem coverage gate
+  component/                       # UI component tests rendering every custom component, primitive, & view
+  integration/                     # API Route Handler, database/service, & Markdown pipeline integration tests
+  e2e/                             # End-to-end user journey & Playwright browser suites
 ```
 
 ## Programmatic SDK & Zero-Dependency SSoT Sync (`@eggysh/core`)

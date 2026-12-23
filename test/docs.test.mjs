@@ -513,4 +513,22 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   assert.ok(indexPage)
   assert.match(indexPage.body, /all 37 commands/)
   assert.doesNotMatch(indexPage.body, /36-Command|all 36/)
+
+  // 6. Eggy 5 Strict Mandatory Task Rules documented in /cli/delivery and /guides/gitflow
+  const deliveryPage = pages.find((p) => p.slug === '/cli/delivery')
+  const gitflowPage = pages.find((p) => p.slug === '/guides/gitflow')
+  assert.ok(deliveryPage && gitflowPage)
+  for (const [label, body] of [
+    ['/cli/delivery', deliveryPage.body],
+    ['/guides/gitflow', gitflowPage.body],
+  ]) {
+    assert.match(body, /5 Strict Mandatory.*Task Rules/i, `${label} must document 5 Strict Mandatory Task Rules`)
+    assert.match(body, /unit tests/i, `${label} must document unit tests`)
+    assert.match(body, /integration/i, `${label} must document integration tests`)
+    assert.match(body, /component/i, `${label} must document component tests`)
+    assert.match(body, /E2E/i, `${label} must document E2E tests`)
+    assert.match(body, /README\.md/, `${label} must document README.md updates`)
+    assert.match(body, /ESLint/i, `${label} must document ESLint default lint`)
+    assert.match(body, /security checks/i, `${label} must document security checks`)
+  }
 })

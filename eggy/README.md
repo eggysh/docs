@@ -11,4 +11,11 @@ This `eggy/` directory centralizes the AI instructions, static documentation bui
 | **Hotfix Staging (`hot`)** | `hotfix/v*` | `https://docs-hot.eggy.sh` |
 | **Development (`dev`)** | `dev` | `https://docs-dev.eggy.sh` |
 
+- [`LEGAL_COMPLIANCE.md`](./LEGAL_COMPLIANCE.md) — **International Legal, IP, Privacy & Regulatory Compliance Policy** (mandatory Pre-Execution AI Confirmation Gate — STOP and confirm with the user first whenever a prompt could violate any legal rule).
 - [`COPYRIGHT_AND_AUTHOR.md`](./COPYRIGHT_AND_AUTHOR.md) — **Internal Eggy Copyright (`Eggy`), Author (`Muhammad Rendra`), & Zero-Exposed-Email Policy** (mandatory for every AI agent creating or editing Eggy repository files).
+- [`GITFLOW_STRICT.md`](./GITFLOW_STRICT.md) — **Strict Eggy GitFlow, 5 Strict Mandatory Task Rules (Zero Untested Code), & Per-Prompt Local Auto-Commit** (`100%` unit + UI component + integration + E2E tests, `README.md` sync, ESLint `--max-warnings=0`, `pnpm check:security`, and `eggy commit --check`).
+- [`AI_AUTOPILOT.md`](./AI_AUTOPILOT.md) — **AI Autopilot Execution & Zero-Untested-Code Verification Protocol**.
+- [`PRODUCTION_READINESS.md`](./PRODUCTION_READINESS.md) — **GitHub Supply-Chain, Zero-Risk Security (`scripts/verify-security.mjs`), & Production Readiness Specification**.
+- [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) — **Locked `shadcn/ui` Preset `b44FiwNyC` & 100% UI Component Verification Specification**.
+- [`NEXTJS_BEST_PRACTICES.md`](./NEXTJS_BEST_PRACTICES.md) — **Next.js 16 App Router, React 19 Purity, CSP/HSTS, & Route Handler Specification**.
+- [`THIRD_PARTY_STACK.md`](./THIRD_PARTY_STACK.md) & [`FEATURES_SETUP.md`](./FEATURES_SETUP.md) — **Third-Party Stack & Operational Setup Reference**.

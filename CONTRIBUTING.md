@@ -8,7 +8,17 @@ Thank you for your interest in contributing to **@eggysh/docs** ([https://docs.e
 - **pnpm**
 - **Git**
 
-This documentation site intentionally builds with **zero npm runtime dependencies**.
+The Markdown compiler (`src/build-docs.mjs`) and all security/governance verifiers (`scripts/verify-*.mjs`) run purely on zero-dependency Node 24 built-ins, while the interactive 3-pane documentation reader builds on Next.js 16 App Router and untouched official `shadcn/ui` primitives (`b44FiwNyC`).
+
+## Mandatory 5 Strict Eggy Task Rules (Zero Untested Code)
+
+Every task branch created via `eggy task`, `eggy hotfix`, or Eggy Studio MUST satisfy all five gates before committing (`eggy commit --check`) or merging (`eggy push`):
+
+1. **Zero Untested Code (100% Automated Tests):** Add or update **unit tests** (`pnpm test:unit`), **UI component tests** (`pnpm test:component`, covering every custom UI component, UI primitive, and App Router view), **integration tests** (`pnpm test:integration`), and **E2E tests** (`pnpm test:e2e`) so 100% of `src/**` files are covered.
+2. **Synchronize `README.md`:** Update `README.md` whenever the task changes documented behavior or affects repository users/readers.
+3. **100% Test Suite Pass:** Run all unit, component, integration, and E2E suites (`pnpm test`) with 100% pass.
+4. **Zero-Warning ESLint (`--max-warnings=0`):** Run `pnpm lint` (`eslint --max-warnings=0 .`) with zero errors and zero warnings (never mutating untouched `src/components/ui/*.tsx` primitives).
+5. **Zero-Risk Security Check:** Run `pnpm check:security` (`scripts/verify-security.mjs` + `scripts/verify-production-readiness.mjs`) to enforce zero hardcoded secrets, zero Trojan Source BiDi `CVE-2021-42574`, zero tracked credentials, zero `eval`/`new Function`/`shell: true`, and zero unescaped `dangerouslySetInnerHTML`.
 
 ## GitOps Workflow (Mandatory)
 
@@ -22,7 +32,7 @@ This repository follows Eggy's automated GitFlow branch and release workflow enf
    ```sh
    pnpm install
    pnpm verify
-   # (runs production readiness, syntax check, static build, and docs tests)
+   # Runs check:security, check:ui, check:nextjs, syntax check, ESLint (--max-warnings=0), typecheck, Next.js build, and 100% unit/component/integration/E2E tests
    ```
 3. **Open a Pull Request** ([.github/PULL_REQUEST_TEMPLATE.md](./.github/PULL_REQUEST_TEMPLATE.md)):
    - **1 Issue = 1 Branch = 1 PR** with identical title (individual commits inside a task branch may use distinct Conventional Commit messages via `eggy commit`; `issues:` and `commits:` are populated automatically by `eggysh/gitops`, and merging closes the linked Issue and deletes the branch).

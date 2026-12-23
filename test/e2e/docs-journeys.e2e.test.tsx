@@ -1,0 +1,167 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
+import assert from "node:assert/strict"
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { describe, test } from "node:test"
+import * as React from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+
+import DocsSlugPage, { generateStaticParams } from "@/app/[...slug]/page"
+import { POST as postFeedback } from "@/app/api/feedback/route"
+import { GET as getHealth } from "@/app/api/health/route"
+import NotFound from "@/app/not-found"
+import DocsHomePage from "@/app/page"
+import PrivacyPage from "@/app/privacy/page"
+import TermsPage from "@/app/terms/page"
+import { buildDocumentationSite } from "@/build-docs.mjs"
+import { getAllDocs, getDocSearchEntries } from "@/lib/docs-server"
+
+describe("End-to-end documentation build -> search manifest -> all 20 pages -> legal -> health & feedback journey", () => {
+  test("completes full reader, search, legal, health probe, and feedback submission journey", async () => {
+    const distTemp = mkdtempSync(join(tmpdir(), "eggy-docs-e2e-dist-"))
+    const pubTemp = mkdtempSync(join(tmpdir(), "eggy-docs-e2e-pub-"))
+
+    try {
+      // 1. Static & public manifest builds
+      const distManifest = buildDocumentationSite({
+        distDir: distTemp,
+        version: "0.3.0",
+        useGitHistory: false,
+      })
+      const pubManifest = buildDocumentationSite({
+        publicDir: pubTemp,
+        publicOnly: true,
+        version: "0.3.0",
+        useGitHistory: false,
+      })
+      assert.equal(distManifest.pageCount, 20)
+      assert.equal(pubManifest.pageCount, 20)
+      assert.equal(existsSync(join(pubTemp, "search-manifest.json")), true)
+      assert.equal(existsSync(join(pubTemp, "health.json")), true)
+      assert.equal(existsSync(join(pubTemp, "version.json")), true)
+
+      const parsedSearchManifest = JSON.parse(
+        readFileSync(join(pubTemp, "search-manifest.json"), "utf8")
+      ) as {
+        pageCount: number
+        pages: Array<{ slug: string; title: string; headings: unknown[] }>
+      }
+      assert.equal(parsedSearchManifest.pageCount, 20)
+
+      // 2. Search index parity between public search-manifest.json and server getDocSearchEntries()
+      const liveSearchEntries = getDocSearchEntries()
+      assert.deepEqual(
+        liveSearchEntries.map((e) => e.slug),
+        parsedSearchManifest.pages.map((p) => p.slug)
+      )
+
+      // 3. Render Home Page (/) and all 19 [...slug] guide/CLI routes end-to-end
+      const homeHtml = renderToStaticMarkup(<DocsHomePage />)
+      assert.match(homeHtml, /id="main-content"/)
+      assert.match(homeHtml, /Eggy Documentation/)
+      assert.match(homeHtml, /Eggy Docs\. All rights reserved\./)
+
+      const slugParamsList = generateStaticParams()
+      assert.equal(slugParamsList.length, 19)
+
+      const docsBySlug = new Map(getAllDocs().map((d) => [d.slug, d]))
+      for (const { slug } of slugParamsList) {
+        const routePath = `/${slug.join("/")}`
+        const expectedDoc = docsBySlug.get(routePath)
+        assert.ok(expectedDoc, `Missing doc record for ${routePath}`)
+
+        const pageElement = await DocsSlugPage({
+          params: Promise.resolve({ slug }),
+        })
+        const pageHtml = renderToStaticMarkup(pageElement)
+        assert.match(
+          pageHtml,
+          /id="main-content"/,
+          `${routePath} must render main content landmark`
+        )
+        assert.match(
+          pageHtml,
+          /Eggy Docs\. All rights reserved\./,
+          `${routePath} must render standardized SiteLegalFooter`
+        )
+        const staticRel = `${routePath.slice(1)}.html`
+        assert.equal(
+          existsSync(join(distTemp, staticRel)),
+          true,
+          `Static HTML output missing for ${staticRel}`
+        )
+      }
+
+      // 4. Legal & 404 journeys (/terms, /privacy, NotFound)
+      const termsHtml = renderToStaticMarkup(<TermsPage />)
+      assert.match(termsHtml, /Terms of Service/)
+      assert.match(termsHtml, /MIT License/)
+
+      const privacyHtml = renderToStaticMarkup(<PrivacyPage />)
+      assert.match(privacyHtml, /Privacy Policy/)
+      assert.match(privacyHtml, /POST \/api\/feedback/)
+
+      const notFoundHtml = renderToStaticMarkup(<NotFound />)
+      assert.match(notFoundHtml, /404/)
+
+      // 5. Health check endpoint journey
+      const healthRes = getHealth(
+        new Request("https://docs.eggy.sh/api/health", {
+          headers: { host: "docs.eggy.sh" },
+        })
+      )
+      assert.equal(healthRes.status, 200)
+      const healthBody = (await healthRes.json()) as {
+        ok: boolean
+        stage: string
+        pageCount: number
+      }
+      assert.equal(healthBody.ok, true)
+      assert.equal(healthBody.stage, "PROD")
+      assert.equal(healthBody.pageCount, 20)
+
+      // 6. Reader Feedback submission journey
+      const originalFetch = globalThis.fetch
+      try {
+        globalThis.fetch = (async () =>
+          Response.json({ ok: true }, { status: 200 })) as typeof fetch
+
+        const feedbackRes = await postFeedback(
+          new Request("https://docs.eggy.sh/api/feedback", {
+            method: "POST",
+            headers: {
+              host: "docs.eggy.sh",
+              Origin: "https://docs.eggy.sh",
+              "Content-Type": "application/json",
+              "X-Request-Id": "e2e-journey-feedback-01",
+            },
+            body: JSON.stringify({
+              category: "idea",
+              message: "End-to-end documentation reader feedback verification.",
+              email: "e2e-reader@example.com",
+              pagePath: "/guides/gitflow",
+              surface: "docs-shell",
+            }),
+          })
+        )
+        assert.equal(feedbackRes.status, 200)
+        const feedbackBody = (await feedbackRes.json()) as {
+          ok: boolean
+          requestId: string
+        }
+        assert.equal(feedbackBody.ok, true)
+        assert.equal(feedbackBody.requestId, "e2e-journey-feedback-01")
+      } finally {
+        globalThis.fetch = originalFetch
+      }
+    } finally {
+      rmSync(distTemp, { recursive: true, force: true })
+      rmSync(pubTemp, { recursive: true, force: true })
+    }
+  })
+})

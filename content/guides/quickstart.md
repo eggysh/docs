@@ -72,7 +72,7 @@ Every repository created by Eggy completes a hardened, auditable Day-0 pipeline 
    - `Eggy dependabot Pool Protection` (bot-only `chore/dependabot` isolation)
 3. **Baseline `v0.0.1` Verified Release**: Tagged and signed in the cloud via `@eggyshbot` Ed25519 `SSHSIG` with zero diff between `main` and `dev`.
 4. **Day-0 `chore: dependabot` Pool**: Opens the `chore: dependabot` tracking Issue and linked `chore/dependabot` branch with a `7-day` supply-chain cooldown in `.github/dependabot.yml`.
-5. **Run-Ready Scaffolding & AI Governance**: Squash-merges runnable scaffolding via `feat: init scaff` -> `dev` including locked `shadcn/ui` (`b44FiwNyC`), Next.js 16, NestJS 11, 40-char SHA-pinned CI/CodeQL workflows, `.githooks/*`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `eggy/*.md`, and `scripts/verify-*.mjs`.
+5. **Run-Ready Scaffolding, Zero-Untested-Code Harness & AI Governance**: Squash-merges runnable scaffolding via `feat: init scaff` -> `dev` including locked `shadcn/ui` (`b44FiwNyC`), Next.js 16, NestJS 11, ESLint v10 (`--max-warnings=0`), 100% unit/component/integration/E2E test suites, 40-char SHA-pinned CI/CodeQL workflows, `.githooks/*`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `eggy/*.md`, and `scripts/verify-{security,production-readiness,design-system,nextjs-best-practices}.mjs`.
 6. **Ready-to-Code Feature Branch**: Opens Issue `feat: init feat` and checks out linked branch `feat/init-feat` so you can write code immediately without touching protected branches.
 
 ## Running Everything Locally (`pnpm dev`)
@@ -97,7 +97,7 @@ Once you finish building your first feature on `feat/init-feat` (or any new task
 # 1. Start or switch onto a feature task from dev (immediately opens 1:1 GitHub Issue + branch)
 eggy task feat "user billing dashboard" --scope billing --desc "Add Polar subscription overview"
 
-# 2. Sync origin/dev, run incremental checks, scan for secrets/BiDi, and commit locally
+# 2. Sync origin/dev, run 100% unit/component/integration/E2E tests, README.md sync, ESLint (--max-warnings=0), & check:security, and commit locally
 eggy commit --check
 
 # 3. Push, open Draft PR, gate CI/Codecov & CodeRabbit, squash-merge into dev, & prune branch (leaving only main & dev locally)

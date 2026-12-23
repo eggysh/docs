@@ -63,7 +63,7 @@ export function resolveDocsStageFromHost(hostnameOrRef = '') {
   return 'PROD'
 }
 
-export function readDocsVersion({ env = process.env, version, useGitHistory = true } = {}) {
+export function readDocsVersion({ env = process.env, version = '', useGitHistory = true } = {}) {
   const explicit = String(version ?? '').trim().replace(/^v/i, '')
   if (explicit && SEMVER_EXACT_RE.test(explicit)) return explicit
 
@@ -478,7 +478,7 @@ export function buildDocumentationSite({
   publicDir = PUBLIC_DIR,
   publicOnly = false,
   env = process.env,
-  version: explicitVersion,
+  version: explicitVersion = '',
   useGitHistory = true,
 } = {}) {
   const version = readDocsVersion({ env, version: explicitVersion, useGitHistory })

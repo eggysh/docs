@@ -24,7 +24,7 @@ eggy create [name|owner/name] [options]
 3. Creates an empty GitHub repo (`auto_init: false`), immediately locks repository security settings & tag rulesets, then commits `README.md` via GitHub's Contents API (`chore: init commit` — automatically **Verified**).
 4. Creates `dev` from `main` (or custom branch name) and applies all Signed Branch & Tag Rulesets (merge-commit-only on `main`, squash-only on `dev`/`hotfix`).
 5. Auto-installs/attaches **Eggy (`eggysh`)**, **CodeRabbit (`coderabbitai`, Free)**, **Codecov (`codecov`, Free OIDC)**, and optional **Mergify**, plus Day-0 `chore: dependabot` pool.
-6. Creates Issue `feat: init scaff` + branch `feat/init-scaff` from `dev`, commits & squash-merges runnable scaffolding into `dev` (or hands off via `--async`), then opens Issue `feat: init feat` and checks out linked branch `feat/init-feat` ready for coding.
+6. Creates Issue `feat: init scaff` + branch `feat/init-scaff` from `dev`, commits & squash-merges runnable scaffolding (with 100% unit/component/integration/E2E test harness, ESLint `--max-warnings=0`, and `scripts/verify-security.mjs`) into `dev` (or hands off via `--async`), then opens Issue `feat: init feat` and checks out linked branch `feat/init-feat` ready for coding.
 
 ### Repository, Branch & Governance Flags
 
@@ -102,16 +102,17 @@ eggy create [name|owner/name] [options]
 | `--hotfix-subdomain <pre\|none>` | `hot` | Hotfix subdomain prefix (`none` or `--no-hotfix-subdomain` disables). |
 | `--dev-subdomain <prefix\|none>` | `dev` | Development subdomain prefix (`none` disables). |
 | `--[no-]api-subdomain` | `true` *(when backend enabled)* | Enable or disable dedicated `api.<domain>` subdomain. |
-| `--[no-]backoffice-subdomain` | `false` | Enable or disable dedicated `backoffice.<domain>` subdomain. |
+| `--[no-]backoffice-subdomain` | `true` *(on fullstack `web + backend`)* | Enable or disable dedicated `backoffice.<domain>` subdomain. |
 | `--[no-]coolify-subdomain` | `true` *(on Coolify)* | Enable or disable `coolify.<domain>` dashboard subdomain. |
 | `--subdomains <csv>` | — | Additional custom subdomains (e.g., `docs,cdn,status,webhooks`). |
-| `--surfaces <csv>` | `landing,auth,dashboard,profile,cookie-dialog` | Active app surfaces: `landing,auth,dashboard,profile,cookie-dialog,backoffice` (or `all`/`none`). |
+| `--surfaces <csv>` | `landing,auth,dashboard,profile,cookie-dialog,backoffice` *(on fullstack)* | Active app surfaces: `landing,auth,dashboard,profile,cookie-dialog,backoffice` (or `all`/`none`). |
 | `--[no-]surface-landing` | `true` | Enable or disable Landing Page surface. |
 | `--[no-]surface-auth` | `true` | Enable or disable Auth (`/login` & `/signup`) surface. |
 | `--[no-]surface-dashboard` | `true` | Enable or disable Dashboard Shell surface. |
 | `--[no-]surface-profile` | `true` | Enable or disable User Profile & Security surface. |
 | `--[no-]surface-cookie-dialog` | `true` | Enable or disable non-blocking Cookie Consent surface. |
-| `--[no-]surface-backoffice` | `false` | Enable or disable RBAC Backoffice (`/backoffice`) surface. |
+| `--[no-]surface-backoffice` | `true` *(on fullstack `web + backend`)* | Enable or disable dedicated VPN-only Backoffice app (`apps/backoffice`, alias: `--[no-]backoffice`) with 100% isolated staff auth/2FA (`{BrandName} Backoffice` QR), `pnpm backoffice:bootstrap-owner` generated first-time owner password + HTML email + 4-step security onboarding, Passkey-primary + Google + Email/Password default login, and 8 operational tabs. |
+| `--[no-]backoffice` | `true` *(on fullstack `web + backend`)* | Ergonomic alias for `--[no-]surface-backoffice` (auto-checked by default for fullstack `web + backend`; auto-enables `backoffice.<domain>` unless `--no-backoffice-subdomain` is passed). |
 
 ### Backend, Multi-Database & NestJS Suite Flags
 
@@ -287,7 +288,7 @@ Clones an Eggy-governed repository created on [Eggy Studio `/create`](https://eg
 eggy init [options]
 ```
 
-Adopts any existing brownfield or polyglot GitHub repository (Node.js, Go, Rust, Python, JVM, .NET, Ruby, or PHP) into Eggy governance non-destructively: detects the ecosystem, applies repository security hardening, immutable tag rulesets, signed branch rulesets, Eggy/CodeRabbit/Codecov GitHub Apps, Day-0 `chore: dependabot` pool, `.github/eggy.json`, `.githooks/*`, `.coderabbit.yaml`, `codecov.yml`, and AI agent instructions (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `eggy/GITFLOW_STRICT.md`, `eggy/AI_AUTOPILOT.md`).
+Adopts any existing brownfield or polyglot GitHub repository (Node.js, Go, Rust, Python, JVM, .NET, Ruby, or PHP) into Eggy governance non-destructively: detects the ecosystem, applies repository security hardening, immutable tag rulesets, signed branch rulesets, Eggy/CodeRabbit/Codecov GitHub Apps, Day-0 `chore: dependabot` pool, `.github/eggy.json`, `.githooks/*`, `.coderabbit.yaml`, `codecov.yml`, `scripts/verify-security.mjs`, and AI agent instructions (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `eggy/GITFLOW_STRICT.md`, `eggy/AI_AUTOPILOT.md`) enforcing Eggy's **5 Strict Mandatory Task Rules** (zero untested code across automated unit/integration/component/E2E tests, `README.md` sync, 100% task-end test execution, mandatory ESLint `--max-warnings=0`, and `pnpm check:security` zero-risk security checks).
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |

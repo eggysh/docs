@@ -24,13 +24,21 @@ Supported conventions: `feat`, `fix` (default `dev`, or `--hotfix` / `--release`
 1. Fails closed if unresolved local Git conflicts exist.
 2. Auto-stashes any uncommitted local changes (`git stash push --include-untracked`).
 3. Checks out the target base branch (`dev`, `hotfix`, or active `release/v*`).
-4. Creates GitHub Issue `<type>[(<scope>)]: <task-title>` using `--desc` (inline or external file).
+4. Creates GitHub Issue `<type>[(<scope>)]: <task-title>` using `--desc` (inline or external file) and automatically embeds Eggy's **5 Strict Mandatory Task Rules** Definition-of-Done checklist (`<!-- eggy-task-dod: v1 -->`) — identical across `eggy task`, `eggy hotfix`, and Eggy Studio.
 5. Assigns the newly created Issue to its creator.
 6. Creates 1:1 linked remote branch `<type>/[<scope>/]<task-slug>` (or `<type>-breaking/...`) on GitHub.
 7. Runs `git fetch --all --prune` and `git pull --all --prune --ff-only`.
 8. Verifies local base branch matches `origin/<base>` and the new branch is fetched.
 9. Prunes stale local branches whose remote tracking branches were deleted.
-10. Checks out the new branch and re-applies stashed edits by default (unless `--no-carry`).
+10. Checks out the new branch, marks `branch.<name>.eggyTaskStrictRules=v1`, re-applies stashed edits by default (unless `--no-carry`), and prints the 5 mandatory task rules.
+
+### Mandatory 5 Strict Eggy Task Rules (Every Task Started via `eggy task` or Eggy Studio)
+
+1. **Always Add Automated Tests (Zero Untested Code):** Add or update **unit tests**, **component tests** (covering every UI component and view), **integration tests**, and **E2E tests** so 100% of source files remain tested for every new task created by Eggy (`eggy task`, `eggy hotfix`, or Eggy Studio).
+2. **Always Update `README.md` When Relevant:** Update `README.md` whenever the task relates to anything already written in `README.md` or affects repository users/readers.
+3. **Always Run All Test Suites at Task Completion:** Execute **unit tests**, **integration tests**, **component tests**, and **E2E tests** (`pnpm test`) at the end of every task with **100% pass**.
+4. **Always Run Code Lint Check (`eslint` by Default):** Execute mandatory code lint verification (**ESLint** `--max-warnings=0` by default via `pnpm lint`, zero errors and zero warnings).
+5. **Always Run Security Check:** Execute zero-risk security checks (`pnpm check:security`, staged secret/credential & Trojan-Source `CVE-2021-42574` scan, `scripts/verify-security.mjs`, and `scripts/verify-production-readiness.mjs`) with zero findings.
 
 ### All `eggy task` Flags
 
@@ -78,7 +86,7 @@ Executes governed local staging, remote-first `origin/<base>` sync (falling back
 | `--staged` | `false` | Commit only pre-staged Git index files instead of running `git add -A`. |
 | `-u, --tracked` | `false` | Stage & commit only modified/deleted tracked files (`git add -u`), leaving untracked files untouched. |
 | `-f, --file <path>` | *(repeatable)* | Stage & commit only the specified repository file/path. |
-| `--check` | `false` | Run incremental TypeScript, ESLint, & targeted unit tests on uncommitted files before committing. |
+| `--check` | `false` | Run full task-completion checks on uncommitted/affected workspaces before committing: TypeScript (`tsc --noEmit`), mandatory code lint (**ESLint** `--max-warnings=0` by default, flat & legacy configs, plus `lint`), 100% unit/integration/component/E2E test suites (zero untested code), zero-risk security checks (`check:security`, `verify-security.mjs`, `verify-production-readiness.mjs`, Trojan-Source/secret scan), and `README.md` / test-presence hygiene (`requireTaskTests`). |
 | `--skip-verify` | `false` | Skip fast local governance & syntax verifier checks before committing. |
 | `--no-sync` | `false` | Skip fetching/merging latest base branch before committing. |
 | `--allow-empty` | `false` | Allow creating an empty checkpoint commit when no files changed. |

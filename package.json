@@ -37,13 +37,19 @@
     "build": "node src/build-docs.mjs --public-only && next build",
     "build:static": "node src/build-docs.mjs",
     "start": "next start --port 3002",
+    "lint": "eslint --max-warnings=0 .",
     "typecheck": "next typegen && tsc --noEmit",
+    "check:security": "node scripts/verify-security.mjs && node scripts/verify-production-readiness.mjs",
     "check:ui": "node scripts/verify-design-system.mjs",
     "check:nextjs": "node scripts/verify-nextjs-best-practices.mjs",
     "check:production": "node scripts/verify-production-readiness.mjs",
-    "check": "node --check src/build-docs.mjs test/docs.test.mjs scripts/verify-production-readiness.mjs scripts/verify-design-system.mjs scripts/verify-nextjs-best-practices.mjs",
-    "test": "node --test test/docs.test.mjs",
-    "verify": "pnpm check:production && pnpm check:ui && pnpm check:nextjs && pnpm check && pnpm typecheck && pnpm build && pnpm test"
+    "check": "node --check eslint.config.mjs src/build-docs.mjs test/tsx-loader.mjs test/docs.test.mjs scripts/verify-security.mjs scripts/verify-production-readiness.mjs scripts/verify-design-system.mjs scripts/verify-nextjs-best-practices.mjs",
+    "test:unit": "node --import ./test/tsx-loader.mjs --test test/unit/docs-lib-and-build.unit.test.tsx",
+    "test:component": "node --import ./test/tsx-loader.mjs --test test/component/docs-components.component.test.tsx",
+    "test:integration": "node --import ./test/tsx-loader.mjs --test test/integration/docs-api-and-routes.integration.test.ts",
+    "test:e2e": "node --import ./test/tsx-loader.mjs --test test/e2e/docs-journeys.e2e.test.tsx",
+    "test": "pnpm test:unit && pnpm test:component && pnpm test:integration && pnpm test:e2e && node --import ./test/tsx-loader.mjs --test test/docs.test.mjs",
+    "verify": "pnpm check:security && pnpm check:ui && pnpm check:nextjs && pnpm check && pnpm lint && pnpm typecheck && pnpm build && pnpm test"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -60,10 +66,19 @@
     "tw-animate-css": "^1.5.0"
   },
   "devDependencies": {
+    "@babel/core": "^8.1.9",
+    "@babel/eslint-parser": "^8.1.8",
+    "@babel/preset-typescript": "^8.1.8",
+    "@eslint/js": "^10",
+    "@next/eslint-plugin-next": "^16.5.3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   },

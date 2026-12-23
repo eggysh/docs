@@ -60,6 +60,10 @@ if [ -n "$sensitive_files" ]; then
 fi
 
 if [ "${EGGY_VERIFIERS_ALREADY_RAN:-0}" != "1" ]; then
+  if [ -f "scripts/verify-security.mjs" ] && command -v node >/dev/null 2>&1; then
+    node scripts/verify-security.mjs
+  fi
+
   if [ -f "scripts/verify-design-system.mjs" ] && command -v node >/dev/null 2>&1; then
     node scripts/verify-design-system.mjs
   fi
