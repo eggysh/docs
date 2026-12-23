@@ -1,21 +1,30 @@
 import Link from "next/link"
 import { EggyBrandIcon } from "@/components/eggy-brand-mark"
 import { FeedbackActionLink } from "@/components/feedback-action-dialog"
-import { GitHubBrandIcon } from "@/components/third-party-brand-icons"
 import { cn } from "@/lib/utils"
-import { SITE_NAME } from "@/lib/site-config"
+import {
+  getStatusUrl,
+  getStudioUrl,
+  getSupportUrl,
+  resolveRuntimeStageLabel,
+  SITE_NAME,
+  type RuntimeStageLabel,
+} from "@/lib/site-config"
 
 export interface SiteLegalFooterProps {
   variant?: "standalone" | "dashboard"
+  stage?: RuntimeStageLabel
   className?: string
 }
 
 export function SiteLegalFooter({
   variant = "standalone",
+  stage,
   className,
 }: SiteLegalFooterProps) {
   const currentYear = new Date().getFullYear()
   const isDashboard = variant === "dashboard"
+  const resolvedStage = stage ?? resolveRuntimeStageLabel()
 
   return (
     <footer
@@ -36,11 +45,11 @@ export function SiteLegalFooter({
         </span>
 
         <nav
-          aria-label="Legal and policy links"
+          aria-label="Eggy surfaces and legal links"
           className="flex flex-wrap items-center gap-3"
         >
           <a
-            href="https://eggy.sh"
+            href={getStudioUrl("/", resolvedStage)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 underline-offset-4 transition-colors hover:text-foreground hover:underline"
@@ -49,13 +58,20 @@ export function SiteLegalFooter({
             <span>Eggy Studio</span>
           </a>
           <a
-            href="https://github.com/eggysh"
+            href={getSupportUrl("/", resolvedStage)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            className="underline-offset-4 transition-colors hover:text-foreground hover:underline"
           >
-            <GitHubBrandIcon className="size-3.5 bg-transparent" />
-            <span>GitHub</span>
+            Support
+          </a>
+          <a
+            href={getStatusUrl("/", resolvedStage)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline-offset-4 transition-colors hover:text-foreground hover:underline"
+          >
+            Status
           </a>
           <Link
             href="/terms"

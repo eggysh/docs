@@ -230,8 +230,8 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
   )
   assert.match(
     siteLegalFooterSrc,
-    /Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink/,
-    'SiteLegalFooter must group FeedbackActionLink alongside Terms of Service and Privacy Policy'
+    /Eggy Studio[\s\S]{0,400}Support[\s\S]{0,400}Status[\s\S]{0,400}Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink/,
+    'SiteLegalFooter must include Eggy Studio, Support, Status, Terms of Service, Privacy Policy, and FeedbackActionLink'
   )
 
   for (const relPath of [
@@ -254,9 +254,18 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
   )
   assert.match(
     globalErrorSrc,
-    /Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink/,
-    'global-error.tsx footer must group FeedbackActionLink alongside Terms of Service and Privacy Policy'
+    /Eggy Studio[\s\S]{0,400}Support[\s\S]{0,400}Status[\s\S]{0,400}Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink/,
+    'global-error.tsx footer must include Eggy Studio, Support, Status, Terms of Service, Privacy Policy, and FeedbackActionLink'
   )
+  assert.ok(globalErrorSrc.includes('Reload Docs'))
+
+  const termsSrc = readFileSync(new URL('../src/app/terms/page.tsx', import.meta.url), 'utf8')
+  assert.ok(termsSrc.includes('GitHub, Inc.'))
+  assert.ok(termsSrc.includes('MIT License'))
+
+  const privacySrc = readFileSync(new URL('../src/app/privacy/page.tsx', import.meta.url), 'utf8')
+  assert.ok(privacySrc.includes('privacy@eggy.sh'))
+  assert.ok(privacySrc.includes('Vercel Inc.'))
 
   const feedbackDialogSrc = readFileSync(
     new URL('../src/components/feedback-action-dialog.tsx', import.meta.url),
@@ -285,7 +294,7 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
     const indexHtml = readFileSync(join(outDir, 'index.html'), 'utf8')
     assert.match(
       indexHtml,
-      /<footer>[\s\S]*Terms of Service[\s\S]*Privacy Policy[\s\S]*Feedback[\s\S]*<\/footer>/
+      /<footer>[\s\S]*Eggy Studio[\s\S]*Support[\s\S]*Status[\s\S]*Terms of Service[\s\S]*Privacy Policy[\s\S]*Feedback[\s\S]*<\/footer>/
     )
   } finally {
     rmSync(outDir, { recursive: true, force: true })
@@ -294,9 +303,26 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
 
 test('@eggysh/docs directs the top-left sidebar Eggy brand and static header brand to the Eggy landing page', async () => {
   const {
+    getStatusUrl,
+    getStudioUrl,
+    getSupportUrl,
     isSameSiteStudioHost,
     resolveStudioLandingNavigationUrl,
   } = await import('../src/lib/site-config.ts')
+
+  assert.equal(getStudioUrl('/', 'PROD'), 'https://eggy.sh')
+  assert.equal(getStudioUrl('/terms', 'STG'), 'https://stg.eggy.sh/terms')
+  assert.equal(getStudioUrl('/', 'LOCAL'), 'http://localhost:3000')
+  assert.equal(getSupportUrl('/', 'PROD'), 'https://support.eggy.sh')
+  assert.equal(getSupportUrl('/', 'HOT'), 'https://support-hot.eggy.sh')
+  assert.equal(getSupportUrl('/', 'STG'), 'https://support-stg.eggy.sh')
+  assert.equal(getSupportUrl('/', 'DEV'), 'https://support-dev.eggy.sh')
+  assert.equal(getSupportUrl('/', 'LOCAL'), 'http://localhost:3003')
+  assert.equal(getStatusUrl('/', 'PROD'), 'https://status.eggy.sh')
+  assert.equal(getStatusUrl('/', 'HOT'), 'https://status-hot.eggy.sh')
+  assert.equal(getStatusUrl('/', 'STG'), 'https://status-stg.eggy.sh')
+  assert.equal(getStatusUrl('/', 'DEV'), 'https://status-dev.eggy.sh')
+  assert.equal(getStatusUrl('/', 'LOCAL'), 'http://localhost:3004')
 
   assert.equal(isSameSiteStudioHost('localhost', 'http://localhost:3000'), true)
   assert.equal(isSameSiteStudioHost('docs.eggy.sh', 'https://eggy.sh'), true)

@@ -51,6 +51,8 @@ export const EGGY_DOCS_STAGE_URLS: Record<Exclude<RuntimeStageLabel, "LOCAL">, s
 }
 
 export const EGGY_LOCAL_DOCS_URL = "http://localhost:3002"
+export const EGGY_LOCAL_SUPPORT_URL = "http://localhost:3003"
+export const EGGY_LOCAL_STATUS_URL = "http://localhost:3004"
 
 export const EGGY_STUDIO_STAGE_URLS: Record<RuntimeStageLabel, string> = {
   PROD: "https://eggy.sh",
@@ -66,6 +68,51 @@ export const EGGY_API_STAGE_URLS: Record<RuntimeStageLabel, string> = {
   HOT: "https://api-hot.eggy.sh",
   DEV: "https://api-dev.eggy.sh",
   LOCAL: "http://localhost:3001",
+}
+
+export const EGGY_SUPPORT_STAGE_URLS: Record<RuntimeStageLabel, string> = {
+  PROD: "https://support.eggy.sh",
+  STG: "https://support-stg.eggy.sh",
+  HOT: "https://support-hot.eggy.sh",
+  DEV: "https://support-dev.eggy.sh",
+  LOCAL: EGGY_LOCAL_SUPPORT_URL,
+}
+
+export const EGGY_STATUS_STAGE_URLS: Record<RuntimeStageLabel, string> = {
+  PROD: "https://status.eggy.sh",
+  STG: "https://status-stg.eggy.sh",
+  HOT: "https://status-hot.eggy.sh",
+  DEV: "https://status-dev.eggy.sh",
+  LOCAL: EGGY_LOCAL_STATUS_URL,
+}
+
+function joinOriginAndPath(origin: string, pathAndHash = "/"): string {
+  const raw = pathAndHash.trim()
+  if (!raw || raw === "/") return origin
+  if (raw.startsWith("#")) return `${origin}/${raw}`
+  const normalized = raw.startsWith("/") ? raw : `/${raw}`
+  return `${origin}${normalized}`
+}
+
+export function getStudioUrl(
+  pathAndHash = "/",
+  stage: RuntimeStageLabel = resolveRuntimeStageLabel()
+): string {
+  return joinOriginAndPath(EGGY_STUDIO_STAGE_URLS[stage], pathAndHash)
+}
+
+export function getSupportUrl(
+  pathAndHash = "/",
+  stage: RuntimeStageLabel = resolveRuntimeStageLabel()
+): string {
+  return joinOriginAndPath(EGGY_SUPPORT_STAGE_URLS[stage], pathAndHash)
+}
+
+export function getStatusUrl(
+  pathAndHash = "/",
+  stage: RuntimeStageLabel = resolveRuntimeStageLabel()
+): string {
+  return joinOriginAndPath(EGGY_STATUS_STAGE_URLS[stage], pathAndHash)
 }
 
 export function resolveRuntimeStageLabel(hostname?: string): RuntimeStageLabel {

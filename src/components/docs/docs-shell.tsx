@@ -75,6 +75,8 @@ import {
   EGGY_DOCS_STAGE_URLS,
   EGGY_LOCAL_DOCS_URL,
   EGGY_STUDIO_STAGE_URLS,
+  getStatusUrl,
+  getSupportUrl,
   resolveRuntimeStageLabel,
   resolveStudioLandingNavigationUrl,
   type RuntimeStageLabel,
@@ -86,11 +88,13 @@ import type {
   DocSearchEntry,
 } from "@/lib/docs-server"
 import {
+  ActivityIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
   CheckIcon,
   ExternalLinkIcon,
   GlobeIcon,
+  LifeBuoyIcon,
   ListTreeIcon,
   MoonIcon,
   SearchIcon,
@@ -324,6 +328,42 @@ function DocsLeftSidebar({
               >
                 <NpmBrandIcon />
                 <span className="flex-1 truncate">NPM @eggysh</span>
+                <ExternalLinkIcon className="size-3.5 text-muted-foreground" />
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip={`Support (${getSupportUrl("/", stageLabel)})`}
+                nativeButton={false}
+                render={
+                  <a
+                    href={getSupportUrl("/", stageLabel)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={handleNavClick}
+                  />
+                }
+              >
+                <LifeBuoyIcon />
+                <span className="flex-1 truncate">Support</span>
+                <ExternalLinkIcon className="size-3.5 text-muted-foreground" />
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip={`Status (${getStatusUrl("/", stageLabel)})`}
+                nativeButton={false}
+                render={
+                  <a
+                    href={getStatusUrl("/", stageLabel)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={handleNavClick}
+                  />
+                }
+              >
+                <ActivityIcon />
+                <span className="flex-1 truncate">Status</span>
                 <ExternalLinkIcon className="size-3.5 text-muted-foreground" />
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -625,7 +665,7 @@ export function DocsShell({
           <DocsRightTocRail headings={headings} />
         </div>
 
-        <SiteLegalFooter variant="dashboard" />
+        <SiteLegalFooter variant="dashboard" stage={stageLabel} />
       </SidebarInset>
     </SidebarProvider>
   )
