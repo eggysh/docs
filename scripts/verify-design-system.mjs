@@ -122,11 +122,19 @@ const rtlBloatRe =
   /\b(?:rtl:|ltr:|DirectionProvider|useDirection)|(?:^|[\s"':])(?:-?(?:ps|pe|ms|me)-\d|text-(?:start|end)|slide-(?:in-from|out-to)-(?:start|end)-)/m;
 const physicalLtrRe = /\b(?:pl|pr|ml|mr)-\d|\btext-(?:left|right)\b/g;
 
+let usesInsetSidebar = false;
 for (const dirRel of appDirs) {
   for (const fullPath of collectFiles(join(ROOT_DIR, dirRel), ".tsx")) {
     const relPath = relative(ROOT_DIR, fullPath);
     if (relPath.includes("components/ui/")) continue;
     const content = readFileSync(fullPath, "utf8");
+    if (content.includes('variant="inset"')) {
+      usesInsetSidebar = true;
+    }
+    const insetTagMatch = content.match(/<SidebarInset\b[^>]*>/);
+    if (insetTagMatch && /\b(?:min-h-svh|min-h-screen|rounded-none|m-0)\b/.test(insetTagMatch[0])) {
+      fail(`${relPath}: <SidebarInset> must not set min-h-svh, min-h-screen, rounded-none, or m-0; preserve official shadcn inset margins and rounded-xl corners. See DESIGN_SYSTEM.md.`);
+    }
     const rawMatch = content.match(rawControlRe);
     if (rawMatch) {
       fail(`${relPath}: raw HTML control '${rawMatch[0]}>' is forbidden; use official shadcn components.`);
@@ -144,6 +152,14 @@ for (const dirRel of appDirs) {
         fail(`${relPath}:${line}: wrap mixed text + inline tags inside '<Label><span>...</span></Label>' to prevent flex-column splitting.`);
       }
     }
+    const headerBlockRe = /<header\b[\s\S]*?<\/header>/g;
+    let hm;
+    while ((hm = headerBlockRe.exec(content)) !== null) {
+      if (/<Badge\b[^>]*>\s*\{(?:stage|stageLabel|activeStage)\}\s*<\/Badge>/.test(hm[0])) {
+        const line = content.slice(0, hm.index).split("\n").length;
+        fail(`${relPath}:${line}: environment/stage <Badge> is forbidden inside <header>; show lowercase stage only in the left <SidebarFooter>. See DESIGN_SYSTEM.md.`);
+      }
+    }
     if (!LOCKED_PRESET.rtl) {
       const rtlMatch = content.match(rtlBloatRe);
       if (rtlMatch) {
@@ -154,6 +170,17 @@ for (const dirRel of appDirs) {
       if (ltrMatch) {
         fail(`${relPath}: physical LTR class '${ltrMatch[0]}' is forbidden when 'enable rtl support = true'.`);
       }
+    }
+  }
+}
+
+if (usesInsetSidebar) {
+  const layoutFull = join(ROOT_DIR, "src/app/layout.tsx");
+  if (existsSync(layoutFull)) {
+    const layoutSrc = readFileSync(layoutFull, "utf8");
+    const insetBgMatches = layoutSrc.match(/has-data-\[variant=inset\]:bg-sidebar/g) ?? [];
+    if (insetBgMatches.length < 2) {
+      fail("src/app/layout.tsx: root <html> and <body> must BOTH include 'has-data-[variant=inset]:bg-sidebar' so overscroll never exposes bg-background.");
     }
   }
 }
