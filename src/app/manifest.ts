@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import type { MetadataRoute } from "next"
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site-config"
 

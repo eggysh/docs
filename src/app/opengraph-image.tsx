@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import { ImageResponse } from "next/og"
 import { EggyOgBrandBadge } from "@/components/eggy-brand-mark"
 import { APP_VERSION, SITE_NAME, SITE_TAGLINE } from "@/lib/site-config"

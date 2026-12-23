@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -434,6 +439,10 @@ function renderStaticHtmlPage(page, allPages, releaseVersion) {
     <meta name="app-version" content="${escapeHtml(releaseVersion)}" />
     <title>${escapeHtml(page.title)} — Eggy Docs (${escapeHtml(releaseVersion)})</title>
     <meta name="description" content="${escapeHtml(page.description)}" />
+    <style>
+      pre { max-width: 100%; overflow-x: auto; }
+      table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+    </style>
   </head>
   <body>
     <header>
@@ -455,7 +464,7 @@ function renderStaticHtmlPage(page, allPages, releaseVersion) {
         <a href="https://status.eggy.sh">Status</a>
         <a href="/terms">Terms of Service</a>
         <a href="/privacy">Privacy Policy</a>
-        <a href="mailto:support@eggy.sh?subject=Eggy%20Docs%20Feedback">Feedback</a>
+        <a href="https://support.eggy.sh/?tab=ticket">Feedback</a>
       </nav>
     </footer>
   </body>

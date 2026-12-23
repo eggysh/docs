@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import { randomUUID } from "node:crypto"
 import {
   EGGY_DOCS_STAGE_URLS,
@@ -304,13 +309,17 @@ export async function POST(req: Request): Promise<Response> {
       ? stripDisallowedControlChars(parsed.surface).trim().slice(0, 40)
       : "docs-footer"
 
-  // 1. Direct Resend delivery when RESEND_API_KEY is configured on @eggysh/docs
+  // 1. Direct Resend delivery when RESEND_API_KEY and a configured recipient are set in secret `.env`
   const resendApiKey = process.env.RESEND_API_KEY?.trim()
-  if (resendApiKey) {
+  const recipient =
+    process.env.EGGY_FEEDBACK_TO?.trim() ||
+    process.env.RESEND_INBOUND_FORWARD_TO?.split(/[,;]+/)[0]?.trim() ||
+    process.env.RESEND_INBOUND_ADDRESS?.trim() ||
+    process.env.RESEND_REPLY_TO_EMAIL?.trim() ||
+    ""
+  if (resendApiKey && recipient) {
     const snippet = rawMessage.replace(/\s+/g, " ").slice(0, 48)
     const subject = `[Eggy Docs Feedback] ${categoryLabel} — ${snippet}`
-    const recipient =
-      process.env.EGGY_FEEDBACK_TO?.trim() || "support@eggy.sh"
     const fromAddress =
       process.env.RESEND_FROM_EMAIL?.trim() || "Eggy <onboarding@resend.dev>"
 
@@ -360,7 +369,7 @@ export async function POST(req: Request): Promise<Response> {
         return jsonNoStore(
           {
             error:
-              "We could not deliver your feedback right now. Please try again or email support@eggy.sh.",
+              "We could not deliver your feedback right now. Please try again or submit a request via Eggy Support (https://support.eggy.sh).",
             requestId,
           },
           502,
@@ -381,7 +390,7 @@ export async function POST(req: Request): Promise<Response> {
       return jsonNoStore(
         {
           error:
-            "We could not deliver your feedback right now. Please try again or email support@eggy.sh.",
+            "We could not deliver your feedback right now. Please try again or submit a request via Eggy Support (https://support.eggy.sh).",
           requestId,
         },
         502,
@@ -460,7 +469,7 @@ export async function POST(req: Request): Promise<Response> {
   return jsonNoStore(
     {
       error:
-        "We could not deliver your feedback right now. Please try again or email support@eggy.sh.",
+        "We could not deliver your feedback right now. Please try again or submit a request via Eggy Support (https://support.eggy.sh).",
       requestId,
     },
     503,

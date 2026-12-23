@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 export const SITE_NAME = "Eggy Docs"
 export const SITE_TAGLINE =
   "Zero-PAT GitHub Governance, 3-Tier GitFlow, OIDC Token Broker & Full-Stack Scaffolder"

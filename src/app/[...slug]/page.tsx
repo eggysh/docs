@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { DocsMarkdownArticle } from "@/components/docs/docs-markdown-article"

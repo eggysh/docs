@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import * as React from "react"
 import { EggyBrandIcon } from "@/components/eggy-brand-mark"
 import { cn } from "@/lib/utils"

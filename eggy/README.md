@@ -10,3 +10,5 @@ This `eggy/` directory centralizes the AI instructions, static documentation bui
 | **Release Staging (`stg`)** | `release/v*` | `https://docs-stg.eggy.sh` |
 | **Hotfix Staging (`hot`)** | `hotfix/v*` | `https://docs-hot.eggy.sh` |
 | **Development (`dev`)** | `dev` | `https://docs-dev.eggy.sh` |
+
+- [`COPYRIGHT_AND_AUTHOR.md`](./COPYRIGHT_AND_AUTHOR.md) — **Internal Eggy Copyright (`Eggy`), Author (`Muhammad Rendra`), & Zero-Exposed-Email Policy** (mandatory for every AI agent creating or editing Eggy repository files).

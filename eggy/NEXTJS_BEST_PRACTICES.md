@@ -15,7 +15,7 @@ This document defines the **immutable Next.js App Router architecture, React 19 
 
 1. **App Router Exclusively (Zero Pages Router):** Place all routes inside `src/app`. Legacy `pages/` directories and imports from `next/router`, `next/head`, or `next/document` are **strictly forbidden** (use `next/navigation`, `next/headers`, and the typed Metadata API).
 2. **Server Components by Default:** Every `layout.tsx` and `page.tsx` inside `src/app/**` **MUST** remain a React Server Component (never place `"use client"` at the top of `page.tsx` or `layout.tsx`).
-3. **Leaf-Level Client Islands & Code Splitting:** Push `"use client"` down to the smallest interactive leaf components in `components/*`, pass serializable props across the server-to-client boundary, and lazy-load heavy below-the-fold client visualizations/editors with `next/dynamic`.
+3. **Thin RSC Shell + Client-Side First Interactive UI:** Keep `layout.tsx` and `page.tsx` strictly as thin, fast React Server Components (SEO metadata, static/auth gating, lightweight bootstrap). Any interactive UI surface that does not require server rendering (live search dialogs, filters, tab state, theme toggles, scroll-spy) MUST be Client-Side First (`"use client"` leaf islands) using `React.useDeferredValue`, `React.startTransition`, and `next/dynamic` code splitting to deliver instant TTFB and zero blocking hydration waterfalls.
 
 ---
 

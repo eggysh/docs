@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -218,9 +223,16 @@ test('@eggysh/docs covers all 20 ecosystem guides & 37 CLI commands and enforces
 
   const docsShellSrc = readFileSync(new URL('../src/components/docs/docs-shell.tsx', import.meta.url), 'utf8')
   assert.match(docsShellSrc, /<EggyBrandMark size="sidebar" \/>/)
-  assert.match(docsShellSrc, /<EggyBrandIcon \/>\s*<span[^>]*>Studio<\/span>/)
-  assert.match(docsShellSrc, /<GitHubBrandIcon \/>\s*<span[^>]*>GitHub @eggysh<\/span>/)
-  assert.match(docsShellSrc, /<NpmBrandIcon \/>\s*<span[^>]*>NPM @eggysh<\/span>/)
+  assert.equal(
+    docsShellSrc.includes('<SidebarGroupLabel>Ecosystem</SidebarGroupLabel>'),
+    false,
+    'DocsShell left sidebar must not duplicate footer Surfaces/Ecosystem links'
+  )
+  assert.match(docsShellSrc, /aria-label="GitHub @eggysh"[\s\S]*?<GitHubBrandIcon \/>/)
+  assert.match(docsShellSrc, /aria-label="NPM @eggysh"[\s\S]*?<NpmBrandIcon \/>/)
+  const articleSrc = readFileSync(new URL('../src/components/docs/docs-markdown-article.tsx', import.meta.url), 'utf8')
+  assert.match(articleSrc, /<Table\b/)
+  assert.equal(/<table\b/.test(articleSrc), false, 'DocsMarkdownArticle must use official shadcn <Table> instead of raw <table>')
   assert.equal(
     docsShellSrc.includes('Switch documentation environment'),
     false,
@@ -298,7 +310,7 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
   assert.ok(termsSrc.includes('<LegalPageHeader kind="terms"'))
 
   const privacySrc = readFileSync(new URL('../src/app/privacy/page.tsx', import.meta.url), 'utf8')
-  assert.ok(privacySrc.includes('privacy@eggy.sh'))
+  assert.ok(privacySrc.includes('Eggy Support'))
   assert.ok(privacySrc.includes('Vercel Inc.'))
   assert.ok(privacySrc.includes('<LegalPageHeader kind="privacy"'))
 

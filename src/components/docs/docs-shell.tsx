@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 "use client"
 
 import * as React from "react"
@@ -48,7 +53,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { EggyBrandIcon, EggyBrandMark } from "@/components/eggy-brand-mark"
+import { EggyBrandMark } from "@/components/eggy-brand-mark"
 import {
   GitHubBrandIcon,
   NpmBrandIcon,
@@ -63,9 +68,6 @@ import { DocsSearchDialog } from "@/components/docs/docs-search-dialog"
 import {
   APP_VERSION,
   EGGY_STUDIO_STAGE_URLS,
-  getStatusUrl,
-  getStudioUrl,
-  getSupportUrl,
   resolveRuntimeStageLabel,
   resolveStudioLandingNavigationUrl,
   type RuntimeStageLabel,
@@ -77,11 +79,8 @@ import type {
   DocSearchEntry,
 } from "@/lib/docs-server"
 import {
-  ActivityIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
-  ExternalLinkIcon,
-  LifeBuoyIcon,
   ListTreeIcon,
   MoonIcon,
   SearchIcon,
@@ -228,102 +227,6 @@ function DocsLeftSidebar({
             </SidebarMenu>
           </SidebarGroup>
         ))}
-
-        <SidebarGroup>
-          <SidebarGroupLabel>Ecosystem</SidebarGroupLabel>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                tooltip={`Studio (${getStudioUrl("/surface?to=dashboard", stageLabel)})`}
-                nativeButton={false}
-                render={
-                  <a
-                    href={getStudioUrl("/surface?to=dashboard", stageLabel)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={handleNavClick}
-                  />
-                }
-              >
-                <EggyBrandIcon />
-                <span className="flex-1 truncate">Studio</span>
-                <ExternalLinkIcon className="size-3.5 text-muted-foreground" />
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                tooltip="GitHub @eggysh"
-                nativeButton={false}
-                render={
-                  <a
-                    href="https://github.com/eggysh"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={handleNavClick}
-                  />
-                }
-              >
-                <GitHubBrandIcon />
-                <span className="flex-1 truncate">GitHub @eggysh</span>
-                <ExternalLinkIcon className="size-3.5 text-muted-foreground" />
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                tooltip="NPM @eggysh"
-                nativeButton={false}
-                render={
-                  <a
-                    href="https://www.npmjs.com/org/eggysh"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={handleNavClick}
-                  />
-                }
-              >
-                <NpmBrandIcon />
-                <span className="flex-1 truncate">NPM @eggysh</span>
-                <ExternalLinkIcon className="size-3.5 text-muted-foreground" />
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                tooltip={`Support (${getSupportUrl("/", stageLabel)})`}
-                nativeButton={false}
-                render={
-                  <a
-                    href={getSupportUrl("/", stageLabel)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={handleNavClick}
-                  />
-                }
-              >
-                <LifeBuoyIcon />
-                <span className="flex-1 truncate">Support</span>
-                <ExternalLinkIcon className="size-3.5 text-muted-foreground" />
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                tooltip={`Status (${getStatusUrl("/", stageLabel)})`}
-                nativeButton={false}
-                render={
-                  <a
-                    href={getStatusUrl("/", stageLabel)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={handleNavClick}
-                  />
-                }
-              >
-                <ActivityIcon />
-                <span className="flex-1 truncate">Status</span>
-                <ExternalLinkIcon className="size-3.5 text-muted-foreground" />
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter>
@@ -412,6 +315,52 @@ export function DocsShell({
                   <Button
                     variant="outline"
                     size="icon-sm"
+                    nativeButton={false}
+                    aria-label="GitHub @eggysh"
+                    render={
+                      <a
+                        href="https://github.com/eggysh"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      />
+                    }
+                  >
+                    <GitHubBrandIcon />
+                  </Button>
+                }
+              />
+              <TooltipContent>GitHub @eggysh</TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    size="icon-sm"
+                    nativeButton={false}
+                    aria-label="NPM @eggysh"
+                    render={
+                      <a
+                        href="https://www.npmjs.com/org/eggysh"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      />
+                    }
+                  >
+                    <NpmBrandIcon />
+                  </Button>
+                }
+              />
+              <TooltipContent>NPM @eggysh</TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    size="icon-sm"
                     aria-label="Search documentation"
                     onClick={() => setSearchOpen(true)}
                   >
@@ -437,7 +386,7 @@ export function DocsShell({
               />
               <SheetContent
                 side="right"
-                className="flex w-72 flex-col p-0 sm:max-w-xs"
+                className="flex h-full max-h-dvh w-72 flex-col overflow-hidden p-0 data-[side=right]:sm:max-w-xs"
               >
                 <SheetHeader className="sr-only">
                   <SheetTitle>On this page</SheetTitle>

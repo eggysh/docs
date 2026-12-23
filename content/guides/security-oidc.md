@@ -62,7 +62,7 @@ Repositories govern which workflows, branches, and permissions may mint tokens v
 
 GitHub only renders the green `Verified` checkmark next to the **tag name** on `/releases` (as well as `/tags`) when `refs/tags/vX.Y.Z` points to a cryptographically signed **annotated Git tag object** (`object.type === "tag"`). Because GitHub's REST `POST /git/tags` endpoint leaves bot tags unsigned, Eggy performs tag signing 100% in the cloud:
 
-1. `https://api.eggy.sh` (`POST /api/webhook` and OIDC-authenticated `POST /api/tag-sign`) constructs the canonical Git annotated tag object in pure Node 24 (`node:crypto` + `node:zlib`), signs it with OpenSSH `SSHSIG` (Ed25519) under the dedicated `@eggyshbot` (`bot@eggy.sh`) GitHub Signing Key identity, and pushes the single-object Git packfile over HTTPS Smart-HTTP (`git-receive-pack`) using the repository's short-lived GitHub App installation token.
+1. `https://api.eggy.sh` (`POST /api/webhook` and OIDC-authenticated `POST /api/tag-sign`) constructs the canonical Git annotated tag object in pure Node 24 (`node:crypto` + `node:zlib`), signs it with OpenSSH `SSHSIG` (Ed25519) under the dedicated `@eggyshbot` GitHub Signing Key identity (configured via `EGGY_TAG_SIGNER_EMAIL` in secret environment variables), and pushes the single-object Git packfile over HTTPS Smart-HTTP (`git-receive-pack`) using the repository's short-lived GitHub App installation token.
 2. Both exact SemVer tags (`vX.Y.Z`) and floating tags (`vX.Y`, `vX`) display GitHub's green `Verified` badge on `/releases` and `/tags` with zero local GPG/SSH key setup required from any user.
 
 ## 3. Tokenless `npmjs.com` OIDC, SLSA v1.0 & Keyless Sigstore Cosign

@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import * as React from "react"
 import Link from "next/link"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -7,6 +12,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { CodeBlockCard } from "@/components/docs/code-block-card"
 import { resolveDocIcon } from "@/components/docs/doc-nav-icons"
 import {
@@ -40,7 +53,7 @@ function renderInlineTokens(tokens: InlineToken[], keyPrefix: string): React.Rea
       return (
         <code
           key={key}
-          className="rounded-md border bg-muted/70 px-1.5 py-0.5 font-mono text-[0.85em] text-foreground"
+          className="wrap-anywhere rounded-md border bg-muted/70 px-1.5 py-0.5 font-mono text-[0.85em] text-foreground"
         >
           {token.value}
         </code>
@@ -63,7 +76,7 @@ function renderInlineTokens(tokens: InlineToken[], keyPrefix: string): React.Rea
     const isExternal =
       token.href.startsWith("https://") || token.href.startsWith("http://")
     const content = token.isCode ? (
-      <code className="rounded-md border bg-muted/70 px-1.5 py-0.5 font-mono text-[0.85em] text-primary">
+      <code className="wrap-anywhere rounded-md border bg-muted/70 px-1.5 py-0.5 font-mono text-[0.85em] text-primary">
         {token.label}
       </code>
     ) : (
@@ -197,27 +210,24 @@ export function DocsMarkdownArticle({
           return (
             <div
               key={key}
-              className="my-6 overflow-x-auto rounded-2xl border bg-card"
+              className="my-6 w-full min-w-0 max-w-full overflow-hidden rounded-2xl border bg-card"
             >
-              <table className="w-full min-w-[540px] border-collapse text-left text-xs sm:text-sm">
-                <thead className="border-b bg-muted/50 text-foreground">
-                  <tr>
+              <Table className="min-w-[540px] text-xs sm:text-sm">
+                <TableHeader className="bg-muted/50">
+                  <TableRow>
                     {block.headers.map((headerTokens, hIdx) => (
-                      <th
+                      <TableHead
                         key={`${key}-th-${hIdx}`}
                         className="px-4 py-3 font-medium whitespace-nowrap"
                       >
                         {renderInlineTokens(headerTokens, `${key}-th-${hIdx}`)}
-                      </th>
+                      </TableHead>
                     ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {block.rows.map((row, rIdx) => (
-                    <tr
-                      key={`${key}-tr-${rIdx}`}
-                      className="transition-colors hover:bg-muted/30"
-                    >
+                    <TableRow key={`${key}-tr-${rIdx}`}>
                       {row.map((cellTokens, cIdx) => {
                         const RowBrandIcon =
                           cIdx === 0 && showProviderColumnIcons
@@ -226,27 +236,27 @@ export function DocsMarkdownArticle({
                               )
                             : null
                         return (
-                          <td
+                          <TableCell
                             key={`${key}-td-${rIdx}-${cIdx}`}
-                            className="px-4 py-3 align-top text-muted-foreground"
+                            className="px-4 py-3 align-top whitespace-normal text-muted-foreground"
                           >
                             {RowBrandIcon ? (
                               <span className="inline-flex items-start gap-2">
                                 <RowBrandIcon className="mt-0.5 size-4 shrink-0 bg-transparent text-foreground" />
-                                <span>
+                                <span className="min-w-0 wrap-anywhere">
                                   {renderInlineTokens(cellTokens, `${key}-td-${rIdx}-${cIdx}`)}
                                 </span>
                               </span>
                             ) : (
                               renderInlineTokens(cellTokens, `${key}-td-${rIdx}-${cIdx}`)
                             )}
-                          </td>
+                          </TableCell>
                         )
                       })}
-                    </tr>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )
         }

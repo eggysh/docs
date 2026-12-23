@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -89,6 +94,12 @@ for (const cssRel of cssCandidates) {
   if (LOCKED_PRESET.pointer && !css.includes("cursor: pointer;")) {
     fail(`${cssRel}: missing pointer cursor rule ('use pointer on buttons = true').`);
   }
+  if (!css.includes('[data-slot="table-container"]')) {
+    fail(`${cssRel}: missing universal '[data-slot="table-container"]' horizontal scrollability guard. See DESIGN_SYSTEM.md.`);
+  }
+  if (!css.includes('[data-slot="popover-content"]')) {
+    fail(`${cssRel}: missing '[data-slot="popover-content"]' overflow guard. See DESIGN_SYSTEM.md.`);
+  }
   if (LOCKED_PRESET.monorepo && cssRel === "packages/ui/src/styles/globals.css") {
     if (!css.includes("@source") || !css.includes("apps/")) {
       fail(`${cssRel}: must declare Tailwind v4 '@source' scanning workspace 'apps/' templates.`);
@@ -115,7 +126,7 @@ for (const pkgRel of pkgCandidates) {
 const appDirs = LOCKED_PRESET.monorepo
   ? ["apps/web/app", "apps/web/components"]
   : ["src/app", "src/components", "app", "components"];
-const rawControlRe = /<(button|input|select|textarea|label)(?=[\s/>])/g;
+const rawControlRe = /<(button|input|select|textarea|label|table)(?=[\s/>])/g;
 const hardcodedPaletteRe =
   /\b(?:bg|text|border|ring|fill|stroke)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:\d{2,3}|950)\b/g;
 const rtlBloatRe =
@@ -134,6 +145,15 @@ for (const dirRel of appDirs) {
     const insetTagMatch = content.match(/<SidebarInset\b[^>]*>/);
     if (insetTagMatch && /\b(?:min-h-svh|min-h-screen|rounded-none|m-0)\b/.test(insetTagMatch[0])) {
       fail(`${relPath}: <SidebarInset> must not set min-h-svh, min-h-screen, rounded-none, or m-0; preserve official shadcn inset margins and rounded-xl corners. See DESIGN_SYSTEM.md.`);
+    }
+    if (insetTagMatch && !/\bmin-w-0\b/.test(insetTagMatch[0])) {
+      fail(`${relPath}: <SidebarInset> must declare 'min-w-0' so wide tables/code blocks scroll cleanly without expanding past the viewport. See DESIGN_SYSTEM.md.`);
+    }
+    if (/<SidebarGroupLabel\b[^>]*>\s*(?:Surfaces|Ecosystem)\s*<\/SidebarGroupLabel>/i.test(content)) {
+      fail(`${relPath}: redundant left-sidebar 'Surfaces'/'Ecosystem' group is forbidden because <SiteLegalFooter /> already renders sibling surfaces. See DESIGN_SYSTEM.md.`);
+    }
+    if (/<TabsList\b[^>]*\bflex-wrap\b/.test(content)) {
+      fail(`${relPath}: <TabsList> must scroll horizontally ('overflow-x-auto') instead of wrapping with 'flex-wrap'. See DESIGN_SYSTEM.md.`);
     }
     const rawMatch = content.match(rawControlRe);
     if (rawMatch) {

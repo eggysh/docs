@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import type { Metadata } from "next"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -59,8 +64,16 @@ export default function TermsPage() {
               <p>
                 All public documentation, guides, and reference pages published under{" "}
                 <strong className="font-medium text-foreground">@eggysh/docs</strong> are provided
-                under the MIT License (Copyright (c) Muhammad Nur Rendra and Eggy contributors) for
-                informational and developer reference purposes.
+                under the MIT License (Copyright (c) 2026 Eggy; author{" "}
+                <a
+                  href="https://github.com/mnrendra"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-foreground underline underline-offset-4"
+                >
+                  Muhammad Rendra
+                </a>
+                ) for informational and developer reference purposes.
               </p>
             </div>
 
@@ -132,10 +145,25 @@ export default function TermsPage() {
                 >
                   Eggy Status
                 </a>
-                . Legal notices may be sent to{" "}
-                <strong className="font-mono text-foreground">legal@eggy.sh</strong> and security
-                disclosures to{" "}
-                <strong className="font-mono text-foreground">security@eggy.sh</strong>.
+                . Legal notices may be submitted via{" "}
+                <a
+                  href={supportUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-foreground underline underline-offset-4"
+                >
+                  Eggy Support
+                </a>{" "}
+                and security disclosures privately via{" "}
+                <a
+                  href="https://github.com/eggysh/docs/security/advisories/new"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-foreground underline underline-offset-4"
+                >
+                  GitHub Private Vulnerability Reporting
+                </a>
+                .
               </p>
             </div>
           </CardContent>

@@ -16,3 +16,4 @@
 /scripts/verify-production-readiness.mjs @mnrendra
 /scripts/verify-design-system.mjs @mnrendra
 /scripts/verify-nextjs-best-practices.mjs @mnrendra
+/eggy/COPYRIGHT_AND_AUTHOR.md @mnrendra

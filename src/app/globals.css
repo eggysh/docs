@@ -1,3 +1,8 @@
+/*!
+ * Copyright (c) 2026 Eggy
+ * Author: Muhammad Rendra (https://github.com/mnrendra)
+ * License: MIT
+ */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -217,6 +222,20 @@
     min-width: 0;
     flex-wrap: wrap;
   }
+  [data-slot="table-container"] {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  [data-slot="card-header"],
+  [data-slot="card-title"],
+  [data-slot="card-description"],
+  [data-slot="sidebar-inset"],
+  [data-slot="tabs"],
+  [data-slot="tabs-content"] {
+    min-width: 0;
+  }
   [data-slot="sheet-content"] {
     max-width: 100vw;
     overflow-x: hidden;
@@ -225,7 +244,14 @@
   }
   [data-slot="popover-content"] {
     max-width: calc(100vw - 1.5rem);
+    max-height: min(85svh, calc(100vh - 2rem));
     overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  [data-slot="dropdown-menu-content"],
+  [data-slot="select-content"] {
+    max-width: calc(100vw - 1.5rem);
   }
 }
 

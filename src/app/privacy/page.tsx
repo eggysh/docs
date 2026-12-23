@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import type { Metadata } from "next"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -88,8 +93,16 @@ export default function PrivacyPage() {
                 Eggy Docs hosting and optional feedback email delivery operate via vetted
                 subprocessors (Vercel Inc. and Resend Inc.) in the United States and European Union
                 over TLS 1.3. You may request access to or deletion of any feedback correspondence
-                within 30 days by emailing{" "}
-                <strong className="font-mono text-foreground">privacy@eggy.sh</strong>. For the
+                within 30 days via{" "}
+                <a
+                  href={supportUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-foreground underline underline-offset-4"
+                >
+                  Eggy Support
+                </a>
+                . For the
                 complete Eggy Studio, GitHub App, and GitHub Marketplace Privacy Policy (including
                 GDPR, UK GDPR, CCPA/CPRA, and Indonesia UU PDP rights), visit{" "}
                 <a
