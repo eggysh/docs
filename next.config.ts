@@ -121,6 +121,9 @@ const isNonProdStage = (() => {
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    "/api/health": ["./content/**/*"],
+  },
   turbopack: {
     root: rootDir,
   },

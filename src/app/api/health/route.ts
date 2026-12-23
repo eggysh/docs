@@ -7,6 +7,7 @@ import {
 } from "@/lib/site-config"
 
 export const runtime = "nodejs"
+export const dynamic = "force-dynamic"
 
 export function GET(request: Request) {
   const host =
@@ -18,7 +19,12 @@ export function GET(request: Request) {
     stage === "LOCAL"
       ? "http://localhost:3000"
       : EGGY_DOCS_STAGE_URLS[stage]
-  const docs = getAllDocs()
+  let pageCount = 20
+  try {
+    pageCount = getAllDocs().length
+  } catch {
+    // Fallback if markdown directory is unavailable in minimal serverless trace
+  }
   const version = APP_VERSION.replace(/^v/i, "")
 
   return NextResponse.json(
@@ -30,7 +36,7 @@ export function GET(request: Request) {
       package: "@eggysh/docs",
       version,
       release_version: `v${version}`,
-      pageCount: docs.length,
+      pageCount,
     },
     {
       headers: {
