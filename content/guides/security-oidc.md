@@ -87,6 +87,12 @@ Every time `eggy commit` or `eggy push` stages files, it scans NUL-delimited sta
 - Symlink path escapes pointing outside the repository root.
 - Orphan nested `.git` gitlinks.
 - **Trojan Source** bidirectional Unicode control characters.
+- **Unignored `.deepsec/` audit artifacts** (prevents leaking local Vercel Labs Deepsec findings and AI Gateway credential links).
 - Unresolved Git merge conflict markers.
+
+## 6. Always-Private Secrets & Pre-Release Deepsec AI Audits
+
+1. **Always-Private Secrets (`eggy/SECRET_ENV_POLICY.md`)**: Every secret and unrecognized server-side environment variable defaults fail-closed to private across all 3rd-party providers (`type: "sensitive"` with isolated `production` on Vercel via `eggy vercel env set` / `eggy vercel harden-secrets --all`, `gh secret set` on GitHub Actions, `is_shown_once: true` runtime-only on Coolify v4, `secret_text` on Cloudflare, and `--visibility secret` on Expo EAS).
+2. **Opt-In Pre-Release AI Auditing (`eggy vercel deepsec` / `pnpm security:deepsec`)**: Scaffolded Next.js and Vercel repositories include `.deepsec/` in `.gitignore` + `.dockerignore`, a fail-closed `.deepsec/` tracking guard in `scripts/verify-security.mjs`, and a pre-configured `security:deepsec` script (`pnpm dlx deepsec init --max-cost-usd 10 --max-duration 30m`) for on-demand full-codebase Next.js App Router auditing without unbounded token spend or per-commit latency.
 
 Explore deployment isolation and tokenless `npmjs.com` OIDC publishing in [4-Stage Multi-Target Distribution](/guides/distribution).
