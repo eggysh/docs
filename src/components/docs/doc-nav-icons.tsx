@@ -10,6 +10,7 @@ import {
   DependabotBrandIcon,
   GitHubBrandIcon,
   NpmBrandIcon,
+  SlackBrandIcon,
   VercelBrandIcon,
 } from "@/components/third-party-brand-icons"
 import {
@@ -76,6 +77,8 @@ export function resolveDocIcon(slug: string): DocNavIconComponent {
       return VercelBrandIcon
     case "/cli/coolify":
       return CoolifyBrandIcon
+    case "/cli/slack":
+      return SlackBrandIcon
     case "/cli/npm":
       return NpmBrandIcon
     case "/cli/studio":

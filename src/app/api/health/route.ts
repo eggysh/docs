@@ -27,7 +27,7 @@ export function GET(request: Request) {
     stage === "LOCAL"
       ? EGGY_LOCAL_DOCS_URL
       : EGGY_DOCS_STAGE_URLS[stage]
-  let pageCount = 20
+  let pageCount = 21
   try {
     pageCount = getAllDocs().length
   } catch {

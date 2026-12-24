@@ -186,7 +186,11 @@ eggy create [name|owner/name] [options]
 | `--thinking-level <level>` | `high` | Initial AI prompt thinking level: `low`, `medium`, `high`, `max`. |
 | `--ai-prompt <text\|@file>` | — | Initial AI product prompt written to `eggy/INITIAL_AI_PROMPT.md`. |
 | `--execute-ai-prompt` | `false` | Request autonomous AI agent build execution (available in Eggy Desktop App). |
-| `--messaging-provider <prov>` | `none` | Team ChatOps preset: `slack`, `discord`, `telegram`, or `none`. |
+| `--messaging-provider <prov>` | `none` | Team ChatOps preset: `slack` ([`eggy slack`](/cli/slack)), `discord`, `telegram`, or `none`. |
+| `--[no-]slack` | `false` | Opt-in turnkey Slack Operations Hub provisioning (`eggy slack`) during `eggy create` (disabled by default). |
+| `--slack-preset <full\|compact>` | `full` | Channel topology when `--slack` is enabled: `full` (24 channels) or `compact` (8 channels). |
+| `--slack-prefix <slug>` | Clean unprefixed | Optional channel prefix when `--slack` is enabled. |
+| `--slack-on-conflict <policy>` | `prefix-conflict` | Smart Collision Guard policy when `--slack` is enabled: `prefix-conflict`, `reuse`, or `prefix-all`. |
 | `--pm-provider <provider>` | `none` | Project management preset: `linear`, `notion`, `clickup`, `jira`, or `none`. |
 | `--container-registry <prov>` | `none` | Container registry preset: `docker` or `none`. |
 | `--phone <e164>` | — | Optional phone number for WhatsApp & SMS Gateway setup (`+62` -> Zenziva, Global -> Twilio). |

@@ -11,6 +11,9 @@ order: 15
 
 ```sh
 eggy vercel [options]
+eggy vercel env set <KEY> [--project <name>] [--team <slug>] [--target <csv>] [--plain] [--dry-run] [--json]
+eggy vercel harden-secrets [--project <name> | --all] [--team <slug>] [--dry-run] [--json]
+eggy vercel deepsec [--max-cost-usd <n>] [--max-duration <dur>] [--agent <claude|codex>] [--model-auth <gateway|direct|local>] [--diff <working|staged|branch>] [--package-manager <pnpm|npm>] [--headless] [--dry-run] [--json]
 ```
 
 Turnkey Non-Self-Hosted Vercel + Full 3rd-Party Cloud Provisioner. Automatically runs during `eggy create --deployment vercel` (default) or can be invoked anytime to wire or refresh cloud deployments.
@@ -20,7 +23,7 @@ Turnkey Non-Self-Hosted Vercel + Full 3rd-Party Cloud Provisioner. Automatically
 1. **Scaffold Deployment Artifacts**: Emits `apps/api/vercel.json`, `.github/workflows/vercel-deploy.yml`, `eggy/VERCEL_INTEGRATIONS.md`, and optional Official NestJS Mau configuration files.
 2. **Verify & Link Vercel Project**: Authenticates `VERCEL_TOKEN` against `https://api.vercel.com/v2/user`, creates or links your Vercel Project (personal or `--team`), and binds the GitHub repository.
 3. **Wire Serverless Databases, 3rd-Party Stack & `$0` Backoffice Tailscale**: Connects **Supabase** Management API + Supavisor transaction pooler, **Neon** Serverless Postgres API v2 SSL pooler, or **MongoDB Atlas**, Official **NestJS Devtools**, **NestJS Observe**, **NestJS Mau**, **Upstash Redis/QStash**, **Inngest/Trigger.dev**, **Resend + Svix**, **Sentry + OpenTelemetry**, **Better Stack**, **Cloudflare Turnstile**, **Cloudflare R2 & DNS**, **PostHog/Plausible/Vercel Analytics**, **Polar.sh/Stripe/Lemon Squeezy**, and turnkey **`$0` Serverless Backoffice Tailscale OAuth (`devices:core:read`)** + First-Time Owner bootstrap & Resend access email (zero Exit Node VPS required; 2-Tier CGNAT/NAT64 + Per-OS `4s` disconnect revocation).
-4. **Encrypt & Sync Environments**: Upserts all runtime environment variables into Vercel **Production** and **Preview** (storing Backoffice secrets as **Sensitive**), attaches `backoffice.<domain>` when a custom domain is set, syncs CI secrets to GitHub Actions via `gh secret set`, and automatically opens your live HTTPS URL in your browser.
+4. **Encrypt & Sync Always-Private Environments**: Upserts all secret, sensitive, and unrecognized server environment variables (including Backoffice secrets) as Always-Private `type: "sensitive"` with isolated `production` target groups (`[["production"], ["preview", "development"]]` per `eggy/SECRET_ENV_POLICY.md`), forbids secrets in `NEXT_PUBLIC_*`, attaches `backoffice.<domain>` when a custom domain is set, syncs CI secrets to GitHub Actions via `gh secret set`, and automatically opens your live HTTPS URL in your browser.
 
 ## All `eggy vercel` Flags
 
@@ -52,6 +55,17 @@ eggy vercel
 eggy vercel --user-domain acme.io --db-provider supabase
 eggy vercel --db-provider neon --dedupe-builds --no-browser --yes
 eggy vercel --dry-run
+eggy vercel env set SLACK_BOT_TOKEN --project acme-api
+eggy vercel harden-secrets --all
+eggy vercel deepsec --max-cost-usd 10 --max-duration 30m
 ```
 
-See also [Automated Provisioning](/guides/provisioning#3-turnkey-vercel-serverless-3rd-party-cloud-provisioning-eggy-vercel) and [`eggy coolify`](/cli/coolify).
+## Subcommands & Pre-Release AI Security Auditing (`deepsec`)
+
+- **`eggy vercel env set <KEY>`**: Upserts a Vercel environment variable over `stdin`/prompt/env (never `--value`/`--secret` CLI flags), blocks `--plain` or `NEXT_PUBLIC_*` on secret keys, and enforces `type: "sensitive"` with isolated `production` target groups.
+- **`eggy vercel harden-secrets [--project <name> | --all]`**: Scans linked Vercel projects for `readable-secret` or non-`sensitive` secrets and converts them in memory to `type: "sensitive"` without triggering deployments.
+- **`eggy vercel deepsec` (Vercel Labs Deepsec)**: Ensures `.deepsec/` is present in `.gitignore`, then runs `pnpm dlx deepsec init --max-cost-usd 10 --max-duration 30m` (using `pnpm dlx` on `pnpm` repos to avoid `npx` `EBADDEVENGINES` and capping spend). Also available via `pnpm security:deepsec` in scaffolded Next.js/Vercel repositories.
+  - **Recommended Phased Workflow:** Run free local `pnpm deepsec scan` ($0) -> budgeted `eggy vercel deepsec` (`process`, auto-resumes from checkpoints) -> `pnpm deepsec revalidate` (false-positive check) -> optional Vercel Sandboxes fanout (`pnpm deepsec sandbox process --sandboxes 10 --concurrency 4`) -> export reports locally with `pnpm deepsec export --format md-dir --out .deepsec/findings`.
+  - **Strict Hygiene:** `.deepsec/` is strictly gitignored and fail-closed blocked by `scripts/verify-security.mjs` and `eggy commit`. Never run paid AI scans inside per-commit hooks or unbudgeted CI.
+
+See also [Automated Provisioning](/guides/provisioning#3-turnkey-vercel-serverless-3rd-party-cloud-provisioning-eggy-vercel), [Zero-PAT OIDC Security](/guides/security-oidc), [`eggy coolify`](/cli/coolify), and [`eggy slack`](/cli/slack).

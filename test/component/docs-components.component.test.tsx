@@ -330,6 +330,10 @@ describe("All 14 custom UI components under docs/src/components/**", () => {
       null
     )
 
+    assert.equal(
+      resolveDocIcon("/cli/slack"),
+      ThirdPartyBrandIcons.SlackBrandIcon
+    )
     for (const doc of getAllDocs()) {
       const NavIcon = resolveDocIcon(doc.slug)
       const navSvg = renderToStaticMarkup(<NavIcon />)
@@ -775,7 +779,7 @@ describe("All 9 Next.js App Router views & boundaries under docs/src/app/**", ()
     assert.match(homeHtml, /Explore Eggy Documentation/)
 
     const staticParams = generateStaticParams()
-    assert.equal(staticParams.length, 19)
+    assert.equal(staticParams.length, 20)
 
     const foundMeta = await generateSlugMetadata({
       params: Promise.resolve({ slug: ["guides", "gitflow"] }),

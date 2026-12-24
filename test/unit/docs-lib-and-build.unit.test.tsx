@@ -289,7 +289,7 @@ describe("build-docs.mjs deterministic Markdown, SemVer, stage, and manifest eng
       })
       assert.equal(built.version, "0.5.0")
       assert.equal(built.release_version, "v0.5.0")
-      assert.equal(built.pageCount, 20)
+      assert.equal(built.pageCount, 21)
       assert.equal(existsSync(join(outDir, "search-manifest.json")), true)
       assert.equal(existsSync(join(outDir, "health.json")), true)
       assert.equal(existsSync(join(outDir, "version.json")), true)
@@ -300,9 +300,9 @@ describe("build-docs.mjs deterministic Markdown, SemVer, stage, and manifest eng
 })
 
 describe("src/lib/{docs-server,site-config,toast,utils}.ts and src/hooks/use-mobile.ts", () => {
-  test("parses all 20 docs into typed AST blocks, navigation groups, and search entries", () => {
+  test("parses all 21 docs into typed AST blocks, navigation groups, and search entries", () => {
     const allDocs = getAllDocs()
-    assert.equal(allDocs.length, 20)
+    assert.equal(allDocs.length, 21)
     assert.equal(allDocs[0]?.slug, "/")
     assert.equal(allDocs[0]?.previous, null)
     assert.equal(allDocs[0]?.next?.slug, "/guides/quickstart")
@@ -320,11 +320,11 @@ describe("src/lib/{docs-server,site-config,toast,utils}.ts and src/hooks/use-mob
     )
     assert.equal(
       groups.reduce((sum, g) => sum + g.items.length, 0),
-      20
+      21
     )
 
     const searchEntries = getDocSearchEntries()
-    assert.equal(searchEntries.length, 20)
+    assert.equal(searchEntries.length, 21)
     assert.ok(searchEntries.every((entry) => entry.keywords.length > 20))
   })
 

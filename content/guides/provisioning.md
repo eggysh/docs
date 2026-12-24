@@ -7,7 +7,7 @@ order: 4
 
 # Automated Cloud & Self-Hosted Provisioning
 
-Eggy eliminates brittle manual clicking across GitHub settings, cloud consoles, SSH terminals, and environment variable panels. Across `eggy create`, `eggy init`, `eggy clone`, `eggy vercel`, `eggy coolify`, `eggy integrations`, and `api.eggy.sh`, Eggy runs **seven end-to-end automated provisioning pipelines**.
+Eggy eliminates brittle manual clicking across GitHub settings, cloud consoles, SSH terminals, and environment variable panels. Across `eggy create`, `eggy init`, `eggy clone`, `eggy vercel`, `eggy coolify`, `eggy slack`, `eggy integrations`, and `api.eggy.sh`, Eggy runs **eight end-to-end automated provisioning pipelines**.
 
 ## 1. GitHub Repository, Ruleset & App Provisioning (`eggy create` & `eggy init`)
 
@@ -92,6 +92,14 @@ Inside [Eggy Studio `/integrations`](https://eggy.sh/integrations) or via `eggy 
 
 - All 3rd-party API keys and webhook secrets are encrypted at rest in Eggy Studio's Vault (CLI commands strictly read secrets from environment variables via `--env-var <NAME>` and **never** accept raw API keys on CLI `argv`).
 - Run `eggy integrations sync-vercel --project <id-or-name>` (or click **Sync to Vercel** in Studio) to push all verified Vault environment variables into your linked Vercel project in a single encrypted operation.
+
+## 8. Turnkey Slack Operations Hub Provisioning (`eggy slack`)
+
+Whenever you run [`eggy slack`](/cli/slack) (or pass the opt-in `--slack` flag to `eggy create`), Eggy provisions a 100% self-custody, Zero-PII, Zero-OTP operational alerting hub inside your own Slack workspace (recommending clean `<brand>.slack.com` URLs without `-org`):
+
+1. **Manifest, Runtime, & Route Auto-Mount**: Emits `slack/<repo>-ops-app-manifest.json` (`incoming-webhook` enabled, zero `(local)` suffix), `eggy/scaffolding/slack-ops-runtime.ts`, `.github/workflows/slack-ops-notify.yml`, `eggy/SLACK_OPS_SETUP.md`, and auto-mounts `/api/webhooks/slack-bridge/[provider]`, `/api/slack/status`, and `/api/cron/integrations-watchdog` honoring your project SPDX license.
+2. **24 Unprefixed Channels & Smart Collision Guard**: Auto-creates 24 clean unprefixed channels (`#executive` [private], `#github`, `#ci`, `#releases`, `#vercel`, `#sentry`, `#betterstack`, `#observability`, ...) or 8 with `--preset compact` while automatically isolating pre-existing human channels and installed Slack App bot handles (`@vercel`, `@coderabbit`, `@betterstack` `name_taken`) via `--on-conflict prefix-conflict|reuse|prefix-all`.
+3. **Always-Private Secret & Webhook Sync**: Syncs `SLACK_BOT_TOKEN` and `SLACK_CHANNEL_MAP_JSON` to GitHub Actions via `gh secret set` over `stdin`, upserts Vercel secrets as Always-Private `type: "sensitive"` with isolated `["production"]` per `eggy/SECRET_ENV_POLICY.md`, and auto-registers GitHub, Resend, and Vercel webhooks when `--app-domain` and tokens are present.
 
 See every provider supported by Eggy's provisioning and Vault engines in the [3rd-Party Integrations Catalog](/guides/integrations).
 
