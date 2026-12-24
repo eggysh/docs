@@ -111,7 +111,7 @@ eggy create [name|owner/name] [options]
 | `--[no-]surface-dashboard` | `true` | Enable or disable Dashboard Shell surface. |
 | `--[no-]surface-profile` | `true` | Enable or disable User Profile & Security surface. |
 | `--[no-]surface-cookie-dialog` | `true` | Enable or disable non-blocking Cookie Consent surface. |
-| `--[no-]surface-backoffice` | `true` *(on fullstack `web + backend`)* | Enable or disable dedicated VPN-only Backoffice app (`apps/backoffice`, alias: `--[no-]backoffice`) with 100% isolated staff auth/2FA (`{BrandName} Backoffice` QR), `pnpm backoffice:bootstrap-owner` generated first-time owner password + HTML email + 4-step security onboarding, Passkey-primary + Google + Email/Password default login, and 8 operational tabs. |
+| `--[no-]surface-backoffice` | `true` *(on fullstack `web + backend`)* | Enable or disable dedicated VPN-only Backoffice app (`apps/backoffice`, alias: `--[no-]backoffice`) with 100% isolated staff auth/2FA (`{BrandName} Backoffice` QR), `$0` Serverless Tailscale Control-Plane OAuth (2-Tier CGNAT/NAT64 + Per-OS `4s` disconnect gate), turnkey `pnpm backoffice:provision` & `pnpm backoffice:bootstrap-owner` onboarding email, Passkey-primary + Google + Email/Password default login, and operational tabs. |
 | `--[no-]backoffice` | `true` *(on fullstack `web + backend`)* | Ergonomic alias for `--[no-]surface-backoffice` (auto-checked by default for fullstack `web + backend`; auto-enables `backoffice.<domain>` unless `--no-backoffice-subdomain` is passed). |
 
 ### Backend, Multi-Database & NestJS Suite Flags

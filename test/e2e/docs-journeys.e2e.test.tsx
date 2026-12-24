@@ -185,6 +185,14 @@ describe("End-to-end documentation build -> search manifest -> all 21 pages -> l
       assert.equal(healthBody.stage, "PROD")
       assert.equal(healthBody.pageCount, 21)
 
+      // 5b. Turnkey Backoffice + $0 Serverless Tailscale guide renders cleanly end-to-end
+      const scaffoldingHtml = renderToStaticMarkup(
+        await DocsSlugPage({ params: Promise.resolve({ slug: ["guides", "scaffolding"] }) })
+      )
+      assert.match(scaffoldingHtml, /pnpm backoffice:provision/)
+      assert.match(scaffoldingHtml, /devices:core:read/)
+      assertTablesAndProseClean(scaffoldingHtml, "SSR /guides/scaffolding")
+
       // 6. Reader Feedback submission journey
       const originalFetch = globalThis.fetch
       try {

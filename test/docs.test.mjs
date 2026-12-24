@@ -199,11 +199,29 @@ test('@eggysh/docs covers all 21 ecosystem guides & 38 CLI commands and enforces
   assert.match(setupPage.body, /--eggy-preset/)
   assert.match(setupPage.body, /--coolify-generate-ssh-key/)
   assert.match(setupPage.body, /--\[no-\]slack/)
+  assert.match(setupPage.body, /pnpm backoffice:provision/)
 
   const slackPage = pages.find((p) => p.slug === '/cli/slack')
   assert.ok(slackPage)
   assert.match(slackPage.body, /Smart Collision Guard/)
   assert.match(slackPage.body, /--on-conflict/)
+
+  const scaffoldingPage = pages.find((p) => p.slug === '/guides/scaffolding')
+  assert.ok(scaffoldingPage)
+  assert.match(scaffoldingPage.body, /devices:core:read/)
+  assert.match(scaffoldingPage.body, /anonymized `\/24` IPv4 and `\/48` IPv6/)
+  assert.match(scaffoldingPage.body, /Per-OS Family Isolation/)
+  assert.match(scaffoldingPage.body, /pnpm backoffice:provision --vercel --verify-live/)
+
+  const provisioningPage = pages.find((p) => p.slug === '/guides/provisioning')
+  assert.ok(provisioningPage)
+  assert.match(provisioningPage.body, /TAILSCALE_OAUTH_CLIENT_SECRET/)
+  assert.match(provisioningPage.body, /BACKOFFICE_OWNER_PASSWORD_HASH/)
+
+  const vercelPage = pages.find((p) => p.slug === '/cli/vercel')
+  assert.ok(vercelPage)
+  assert.match(vercelPage.body, /--\[no-\]backoffice/)
+  assert.match(vercelPage.body, /devices:core:read/)
 
   const brandMarkSrc = readFileSync(new URL('../src/components/eggy-brand-mark.tsx', import.meta.url), 'utf8')
   assert.match(brandMarkSrc, /export function EggyBrandMark/)

@@ -31,6 +31,7 @@ Both `eggy clone` and generated `scripts/provision-*.mjs` blueprints provision l
   - Derives **`TOTP_ISSUER`** and **`WEBAUTHN_RP_NAME`** from your repository/app brand.
   - Derives **`WEBAUTHN_RP_ID`** and **`WEBAUTHN_RELATED_ORIGINS`** (`GET /.well-known/webauthn`) automatically when `APP_URL` / `NEXT_PUBLIC_APP_URL` uses a custom HTTPS domain — accurately handling multi-label Public Suffix List TLDs (`co.id`, `co.uk`, `com.au`, `com.sg`, etc.).
 - **Zero-Token W3C Web Push**: Auto-generates ES256 **VAPID** public/private key pairs for Browser & OS Web Push notifications without any paid push broker.
+- **Turnkey Backoffice & `$0` Tailscale Control-Plane Provisioning (`pnpm backoffice:provision` & `pnpm backoffice:bootstrap-owner`)**: Automatically validates read-only Tailscale OAuth (`devices:core:read`, auto-deriving client ID from `TAILSCALE_OAUTH_CLIENT_SECRET`), generates `BACKOFFICE_VPN_HEADER_SECRET`, bootstraps your isolated Superadmin Owner (`BACKOFFICE_OWNER_PASSWORD_HASH` + Resend First-Time Owner email), and syncs secrets as **Sensitive** Vercel environment variables with 2-Tier CGNAT/NAT64 and Per-OS `4s` disconnect enforcement.
 
 ## 3. Turnkey Vercel Serverless + 3rd-Party Cloud Provisioning (`eggy vercel`)
 
@@ -42,8 +43,8 @@ When `--deployment vercel` is selected (default for web/fullstack projects) or w
    - **Supabase**: Connects via Supabase Management API and wires Supavisor transaction pooler (`:6543`) + direct migration URLs.
    - **Neon**: Connects via Neon Serverless PostgreSQL API v2 and wires `-pooler` SSL endpoints.
    - **MongoDB Atlas** & **NestJS Suite**: Wires MongoDB connection strings, Official **NestJS Devtools**, **NestJS Observe**, and optional **NestJS Mau** hybrid/cloud API deployment.
-   - **Full 3rd-Party Wiring**: Wires Upstash Redis/QStash, Inngest/Trigger.dev, Resend + Svix, Sentry + OpenTelemetry, Better Stack, Cloudflare Turnstile, Cloudflare R2 & DNS, PostHog/Plausible/Vercel Analytics, and Polar.sh/Stripe/Lemon Squeezy.
-4. **Encrypted Env & CI Secret Sync**: Upserts all runtime environment variables encrypted into Vercel **Production** and **Preview**, syncs CI secrets to GitHub Actions via `gh secret set` stdin, and automatically opens your live HTTPS deployment URL in the browser (disable via `--no-browser`).
+   - **Full 3rd-Party Wiring**: Wires Upstash Redis/QStash, Inngest/Trigger.dev, Resend + Svix, Sentry + OpenTelemetry, Better Stack, Cloudflare Turnstile, Cloudflare R2 & DNS, PostHog/Plausible/Vercel Analytics, Polar.sh/Stripe/Lemon Squeezy, and **Backoffice `$0` Serverless Tailscale Control-Plane OAuth (`devices:core:read`) + First-Time Owner Bootstrap** (auto-attaching `backoffice.<domain>` when a custom domain is configured).
+4. **Encrypted & Sensitive Env + CI Secret Sync**: Upserts all runtime environment variables into Vercel **Production** and **Preview** (storing Backoffice Tailscale, VPN, and owner hash secrets as **Sensitive**), syncs CI secrets to GitHub Actions via `gh secret set` stdin, and automatically opens your live HTTPS deployment URL in the browser (disable via `--no-browser`).
 
 ## 4. Self-Hosted Coolify v4 Zero-Trust VPS Provisioning (`eggy coolify`)
 
