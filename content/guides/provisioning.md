@@ -93,3 +93,15 @@ Inside [Eggy Studio `/integrations`](https://eggy.sh/integrations) or via `eggy 
 - Run `eggy integrations sync-vercel --project <id-or-name>` (or click **Sync to Vercel** in Studio) to push all verified Vault environment variables into your linked Vercel project in a single encrypted operation.
 
 See every provider supported by Eggy's provisioning and Vault engines in the [3rd-Party Integrations Catalog](/guides/integrations).
+
+---
+
+## Private Repositories on GitHub Free (Zero Payment Method Required to Start)
+
+When creating or adopting a **Private repository on GitHub Free** (via `eggy create --private`, `eggy init`, `/eggy setup`, or Eggy Studio `/create`), GitHub blocks server-side Branch & Tag Rulesets until you upgrade to **GitHub Pro** (personal) or **GitHub Team/Enterprise** (organization).
+
+Eggy **never blocks** your creation, push, release, or Vercel/Coolify/Mau deployment on GitHub Free private repositories:
+
+- Eggy safely disables `delete_branch_on_merge` (`false`) so your `dev` branch is protected from accidental deletion.
+- Local `.githooks/*` and software CI/review/base-drift merge gates remain 100% active.
+- Deploy workflows (`vercel-deploy.yml`, `coolify-deploy.yml`, `nestjs-mau-deploy.yml`) emit a non-blocking `::warning::` annotation and Step Summary banner on every deployment, and Eggy Studio & CLI show a persistent reminder to upgrade GitHub and re-run `eggy init` (or `/eggy setup`) once Rulesets are available.

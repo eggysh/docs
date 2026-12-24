@@ -302,3 +302,5 @@ Adopts any existing brownfield or polyglot GitHub repository (Node.js, Go, Rust,
 | `--timeout-ms <ms>` | `15000` | Per-request HTTP timeout in milliseconds. |
 | `--json` | `false` | Output structured JSON result. |
 | `-h, --help` | `false` | Show command help. |
+
+> **GitHub Free Private Repositories:** Both `eggy create --private` and `eggy init` complete end-to-end even when GitHub Free returns HTTP `403` for Branch/Tag Rulesets — Eggy automatically sets `delete_branch_on_merge: false`, activates local `.githooks/*` and software GitFlow guards, and prints a persistent upgrade reminder (re-run `eggy init` anytime after upgrading to GitHub Pro/Team to activate server-side Rulesets).

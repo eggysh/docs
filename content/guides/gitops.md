@@ -114,3 +114,13 @@ jobs:
 Stage-scoped routing across `issues`, `push`, `pull_request`, `pull_request_review`, `check_suite`, `check_run`, `issue_comment`, and `release` events is enforced via `EGGY_WEBHOOK_STAGE_SCOPE=auto` with multi-app `bypass_actors` only on `dev`, `release`, and `chore/dependabot` rulesets (keeping `main` and tags strictly at 0 bypasses).
 
 Read [Zero-PAT OIDC Security & Cloud Tag Signing](/guides/security-oidc) for token-broker and cloud tag signing details.
+
+---
+
+## Unprotected Private Repository Warnings & Plan-Scoped Fallbacks
+
+In `pr-validate`, `pr-merge`, and `release` modes, `@eggysh/gitops` inspects the target branch's protection status on GitHub:
+
+- **Non-Blocking Persistent Warnings**: When `main`, `dev`, or a PR base branch is unprotected (including GitHub Free private repositories returning HTTP `403` on `/rulesets`), the action emits a GitHub Actions `::warning::` annotation, appends a warning callout to `$GITHUB_STEP_SUMMARY`, and appends the upgrade/protection reminder to merge comments without failing the workflow.
+- **OIDC Token Fallback**: When `use-oidc: "true"` cannot exchange an Eggy installation token in non-`token` modes, `@eggysh/gitops` automatically falls back to `github-token` (`${{ github.token }}`) so private Free repositories stay operational.
+- **Plan-Scoped Draft PR Fallback**: If GitHub rejects `convertPullRequestToDraft` or `draft: true` specifically due to GitHub Free private organization plan restrictions, `@eggysh/gitops` degrades cleanly without failing while keeping generic `403` permission errors fail-closed.

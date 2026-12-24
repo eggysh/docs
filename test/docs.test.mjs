@@ -586,4 +586,13 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
       assert.equal(ref, expectedGitopsPin, `.github/workflows/${wf} must match latest ${expectedGitopsPin}`)
     }
   }
+
+  // 9. Unprotected & GitHub Free Private Repository warn-and-allow policy & 5 compensating software guards
+  const provisioningPage = pages.find((p) => p.slug === '/guides/provisioning')
+  assert.ok(provisioningPage)
+  assert.match(gitflowPage.body, /Unprotected & GitHub Free Private Repository Compatibility/i)
+  assert.match(gitflowPage.body, /delete_branch_on_merge: false/i)
+  assert.match(gitflowPage.body, /5 compensating software guards/i)
+  assert.match(provisioningPage.body, /GitHub Free/i)
+  assert.match(gitopsPage.body, /Unprotected Private Repository Warnings/i)
 })
