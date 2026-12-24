@@ -158,3 +158,17 @@ To keep `dev` completely clean of dependency noise while retaining GitHub-signed
 - **Bot-Only Isolation & Auto-Retarget**: Only verified dependency bots (`dependabot[bot]`, `renovate[bot]`, `step-security-bot[bot]`) may merge into `chore/dependabot`. Dependabot Security Updates targeting `main` are automatically retargeted onto `chore/dependabot` and rebased.
 - **CI-Gated Minor/Patch Pooling vs. Major Draft Parking**: Minor and patch bumps passing 100% of CI checks and 0 unresolved review threads auto-squash-merge into `chore/dependabot`. Major bumps and `0.x` breaking bumps park as Draft PRs for explicit human review.
 - **3-Layer Smart Promotion & 7-Day Cooldown**: Scaffolded `.github/dependabot.yml` enforces a 7-day supply-chain cooldown. By default, Eggy opens or refreshes one idempotent Wednesday Rolling PR from `chore/dependabot` to `dev` with immediate Security Advisory fast-track; opt-in `auto-merge` mode enforces 6 hard security guardrails. See [`eggy deps`](/cli/deps#promote) and [Eggy GitOps Marketplace Action](/guides/gitops).
+
+---
+
+## Unprotected & GitHub Free Private Repository Compatibility
+
+Private repositories on GitHub Free (personal accounts without GitHub Pro, or organizations without GitHub Team/Enterprise) return HTTP `403` when configuring GitHub Branch & Tag Rulesets and may block Draft Pull Requests on Free organizations. Eggy allows **push, PR validation, release staging, production promotion, and deployment** to proceed smoothly on unprotected private and public repositories while surfacing a **persistent warning on every push & deploy** reminding you to upgrade GitHub (Pro/Team) or run `eggy init` / `/eggy setup` on public repos (`$0` free Rulesets).
+
+To preserve strict Eggy GitFlow & security principles even without server-side GitHub Rulesets, Eggy enforces **5 compensating software guards**:
+
+1. **Automatic `delete_branch_on_merge: false` Rollback**: Whenever `Eggy dev Protection` or Repository Rulesets cannot be activated, Eggy automatically keeps `delete_branch_on_merge: false` so GitHub never deletes `dev` upon Release PR merge.
+2. **Software-Enforced CI, Codecov, CodeRabbit, & Peer-Review Gates**: `eggy push`, `eggy production`, `@eggysh/gitops`, and Eggy Studio verify head-commit CI checks, base-branch drift, and non-author human `APPROVED` reviews (for organizations) before merging into unprotected branches.
+3. **Client-Side Local `.githooks` Guards**: `.githooks/pre-commit` and `.githooks/pre-push` block direct commits and direct pushes to `main`, `dev`, `release/*`, `hotfix/*`, and `refs/tags/v*`.
+4. **Plan-Scoped Draft PR Auto-Fallback**: On GitHub Free private organization repos that reject Draft PRs, Eggy falls back to a non-Draft PR under full CI/review gates while keeping generic permission `403` errors fail-closed.
+5. **Cloud Tag Signer & Attestation Integrity**: `api.eggy.sh` `/api/tag-sign` remains locked to `refs/heads/main`, `release.yml`, ancestry, and monotonic SemVer; private repositories guard `actions/attest` and public-Rekor `cosign` via `github.event.repository.private == false || vars.ENABLE_ATTESTATIONS == 'true'`.

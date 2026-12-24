@@ -86,6 +86,8 @@ Promotes an active Staging release or an urgent hotfix delivery into Production 
 | `--json` | `false` | Output structured JSON result. |
 | `-h, --help` | `false` | Show command help. |
 
+> **Unprotected Repository Warnings (`eggy release` & `eggy production`):** Staging and production promotion proceed smoothly on unprotected repositories (including Private repos on GitHub Free) while emitting a persistent upgrade/protection warning on every run and enforcing software CI & Organization peer-review checks before merging into unprotected `main`.
+
 ---
 
 ## `eggy hotfix`
