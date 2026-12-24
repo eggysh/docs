@@ -35,6 +35,7 @@ Calculates the next monotonic SemVer 2.0 tag from commits ahead of `main`, displ
 | `--sync-dev` | `false` | **[NOT RECOMMENDED]** Sync newer non-breaking `fix` commits from `<dev-branch>` into an active staged `release/v*` branch (breaks release freeze; strictly forbidden on `--hotfix`; re-runs CI & CodeRabbit). |
 | `--sync-main` | `false` | Merge `<main-branch>` server-side into candidate branch when behind `main`. |
 | `--allow-failing-source` | `false` | Allow cutting a release branch even if `dev` HEAD has a failing CI check. |
+| `--allow-dirty-remote` | `false` | Override the mandatory Pre-Release Clean Remote Gate (`main`, `dev`, and `chore/dependabot` only on `origin` before creating `release/v*`). |
 | `--ignore-stashes` | `false` | Proceed even if unapplied `[conflict]` Eggy auto-stashes remain in `git stash list` (`[no-carry]`, manual stashes, and emergency `--hotfix` never block). |
 | `--merge` | `false` | Immediately Merge Commit into `<main-branch>` after checks & review pass. |
 | `--stage` | `false` | Pause right after Draft CI/Codecov pass before CodeRabbit review. |
