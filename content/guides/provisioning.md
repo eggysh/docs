@@ -102,6 +102,6 @@ When creating or adopting a **Private repository on GitHub Free** (via `eggy cre
 
 Eggy **never blocks** your creation, push, release, or Vercel/Coolify/Mau deployment on GitHub Free private repositories:
 
-- Eggy safely disables `delete_branch_on_merge` (`false`) so your `dev` branch is protected from accidental deletion.
+- Eggy safely disables `delete_branch_on_merge` (`false`) so GitHub never automatically deletes your `dev` branch after a pull request merge (while `.githooks/pre-push` blocks local direct pushes and deletion pushes to standing protected branches).
 - Local `.githooks/*` and software CI/review/base-drift merge gates remain 100% active.
 - Deploy workflows (`vercel-deploy.yml`, `coolify-deploy.yml`, `nestjs-mau-deploy.yml`) emit a non-blocking `::warning::` annotation and Step Summary banner on every deployment, and Eggy Studio & CLI show a persistent reminder to upgrade GitHub and re-run `eggy init` (or `/eggy setup`) once Rulesets are available.
