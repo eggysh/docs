@@ -4,10 +4,12 @@
  * @license MIT
  */
 import { existsSync, readFileSync, statSync } from "node:fs"
-import { registerHooks } from "node:module"
+import { createRequire, registerHooks } from "node:module"
 import { dirname, extname, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
-import ts from "typescript"
+
+const require = createRequire(import.meta.url)
+const nextSwc = require("next/dist/build/swc")
 
 const TEST_DIR = dirname(fileURLToPath(import.meta.url))
 const DOCS_ROOT = resolve(TEST_DIR, "..")
@@ -265,18 +267,27 @@ registerHooks({
       }
       if (ext === ".ts" || ext === ".tsx") {
         const source = readFileSync(filePath, "utf8")
-        const transpiled = ts.transpileModule(source, {
-          fileName: filePath,
-          compilerOptions: {
-            module: ts.ModuleKind.ESNext,
-            target: ts.ScriptTarget.ES2023,
-            jsx: ts.JsxEmit.ReactJSX,
-            esModuleInterop: true,
+        const transpiled = nextSwc.transformSync(source, {
+          filename: filePath,
+          jsc: {
+            parser: {
+              syntax: "typescript",
+              tsx: ext === ".tsx",
+            },
+            target: "es2022",
+            transform: {
+              react: {
+                runtime: "automatic",
+              },
+            },
+          },
+          module: {
+            type: "es6",
           },
         })
         return {
           format: "module",
-          source: transpiled.outputText,
+          source: transpiled.code,
           shortCircuit: true,
         }
       }
