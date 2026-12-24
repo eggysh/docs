@@ -149,7 +149,7 @@ Every provider below is defined in `@eggysh/core` and can be wired during `eggy 
 
 | Provider | Catalog ID | Free Tier / Pricing | Scaffolding | CLI Flag / Usage |
 | :--- | :--- | :--- | :--- | :--- |
-| **Tailscale Mesh VPN** | `tailscale` | Personal Free (100 Devices) | Yes | `eggy coolify --network-security tailscale` |
+| **Tailscale Mesh VPN** | `tailscale` | Personal Free (100 Devices) | Yes | `eggy vercel` / `pnpm backoffice:provision` (`devices:core:read`) & `eggy coolify --network-security tailscale` |
 | **Cloudflare Turnstile** | `turnstile` | Free Unlimited Assessments | Yes | `--bot-protection turnstile` |
 | **Cloudflare R2 Storage** | `cloudflare-r2` | Free Tier (10 GB/mo + Zero Egress) | Yes | `--storage-provider cloudflare-r2` / `eggy coolify --backup-provider cloudflare-r2` |
 | **Cloudflare Zone DNS** | `cloudflare-dns` | Free Anycast DNS | Studio DNS Only | `eggy integrations connect --provider cloudflare-dns` |

@@ -1,6 +1,6 @@
 ---
 title: "eggy vercel — Serverless Provisioner"
-description: "Complete CLI reference and all 17 flags for eggy vercel — turnkey Vercel Serverless, Supabase Supavisor / Neon, NestJS suite, and encrypted 3rd-party environment provisioning."
+description: "Complete CLI reference and all 18 flags for eggy vercel — turnkey Vercel Serverless, Supabase Supavisor / Neon, NestJS suite, $0 Serverless Backoffice Tailscale OAuth, and encrypted/sensitive 3rd-party environment provisioning."
 slug: "/cli/vercel"
 order: 15
 ---
@@ -19,8 +19,8 @@ Turnkey Non-Self-Hosted Vercel + Full 3rd-Party Cloud Provisioner. Automatically
 
 1. **Scaffold Deployment Artifacts**: Emits `apps/api/vercel.json`, `.github/workflows/vercel-deploy.yml`, `eggy/VERCEL_INTEGRATIONS.md`, and optional Official NestJS Mau configuration files.
 2. **Verify & Link Vercel Project**: Authenticates `VERCEL_TOKEN` against `https://api.vercel.com/v2/user`, creates or links your Vercel Project (personal or `--team`), and binds the GitHub repository.
-3. **Wire Serverless Databases & 3rd-Party Stack**: Connects **Supabase** Management API + Supavisor transaction pooler, **Neon** Serverless Postgres API v2 SSL pooler, or **MongoDB Atlas**, Official **NestJS Devtools**, **NestJS Observe**, **NestJS Mau**, **Upstash Redis/QStash**, **Inngest/Trigger.dev**, **Resend + Svix**, **Sentry + OpenTelemetry**, **Better Stack**, **Cloudflare Turnstile**, **Cloudflare R2 & DNS**, **PostHog/Plausible/Vercel Analytics**, and **Polar.sh/Stripe/Lemon Squeezy**.
-4. **Encrypt & Sync Environments**: Upserts all runtime environment variables encrypted into Vercel **Production** and **Preview**, syncs CI secrets to GitHub Actions via `gh secret set`, and automatically opens your live HTTPS URL in your browser.
+3. **Wire Serverless Databases, 3rd-Party Stack & `$0` Backoffice Tailscale**: Connects **Supabase** Management API + Supavisor transaction pooler, **Neon** Serverless Postgres API v2 SSL pooler, or **MongoDB Atlas**, Official **NestJS Devtools**, **NestJS Observe**, **NestJS Mau**, **Upstash Redis/QStash**, **Inngest/Trigger.dev**, **Resend + Svix**, **Sentry + OpenTelemetry**, **Better Stack**, **Cloudflare Turnstile**, **Cloudflare R2 & DNS**, **PostHog/Plausible/Vercel Analytics**, **Polar.sh/Stripe/Lemon Squeezy**, and turnkey **`$0` Serverless Backoffice Tailscale OAuth (`devices:core:read`)** + First-Time Owner bootstrap & Resend access email (zero Exit Node VPS required; 2-Tier CGNAT/NAT64 + Per-OS `4s` disconnect revocation).
+4. **Encrypt & Sync Environments**: Upserts all runtime environment variables into Vercel **Production** and **Preview** (storing Backoffice secrets as **Sensitive**), attaches `backoffice.<domain>` when a custom domain is set, syncs CI secrets to GitHub Actions via `gh secret set`, and automatically opens your live HTTPS URL in your browser.
 
 ## All `eggy vercel` Flags
 
@@ -35,6 +35,7 @@ Turnkey Non-Self-Hosted Vercel + Full 3rd-Party Cloud Provisioner. Automatically
 | `--[no-]nestjs-observe` | `true` | Toggle Official NestJS Observe runtime diagnostics. |
 | `--[no-]nestjs-mau` | `false` | Toggle Official NestJS Mau hybrid/cloud API deployment. |
 | `--[no-]dedupe-builds` | `false` | Disable duplicate native Vercel Git builds so `vercel-deploy.yml` orchestrates single builds. |
+| `--[no-]backoffice` | Auto-detected | Enable/disable turnkey Backoffice `$0` Serverless Tailscale OAuth verification (`TAILSCALE_OAUTH_CLIENT_SECRET`), sensitive secret sync, First-Time Owner bootstrap email, and `backoffice.<domain>` attachment. |
 | `--repo <owner/repo>` | Auto-detected from `origin` | GitHub repository slug override. |
 | `--main-branch <name>` | `main` | Production release branch name. |
 | `--scaffold-only` | `false` | Emit Vercel + NestJS files locally without calling external APIs. |
