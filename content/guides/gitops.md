@@ -24,9 +24,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - id: gitops
-        uses: eggysh/gitops@17fbd4f6d99a472ccc5f26bf06fbfeabb42abe0d # v0.4.0
+        uses: eggysh/gitops@ef3958556182c37dfe5d7a06fc38ba245d19e906 # v0.5.0
         with:
           use-oidc: "true"
+          github-token: ${{ github.token }}
           mode: "auto"
 ```
 
@@ -114,3 +115,13 @@ jobs:
 Stage-scoped routing across `issues`, `push`, `pull_request`, `pull_request_review`, `check_suite`, `check_run`, `issue_comment`, and `release` events is enforced via `EGGY_WEBHOOK_STAGE_SCOPE=auto` with multi-app `bypass_actors` only on `dev`, `release`, and `chore/dependabot` rulesets (keeping `main` and tags strictly at 0 bypasses).
 
 Read [Zero-PAT OIDC Security & Cloud Tag Signing](/guides/security-oidc) for token-broker and cloud tag signing details.
+
+---
+
+## Unprotected Private Repository Warnings & Plan-Scoped Fallbacks
+
+Starting with `@eggysh/gitops >= v0.5.0`, in `pr-validate`, `pr-merge`, and `release` modes, `@eggysh/gitops` inspects the protection status of your configured `mainBranch` and `devBranch` on GitHub (earlier `v0.4.0` pins do not emit the step-summary warning or plan-scoped Draft conversion fallback):
+
+- **Non-Blocking Persistent Warnings (`>= v0.5.0`)**: When `mainBranch` or `devBranch` is unprotected (including GitHub Free private repositories returning HTTP `403` on `/rulesets`), the action emits a GitHub Actions `::warning::` annotation, appends a warning callout to `$GITHUB_STEP_SUMMARY`, upserts a persistent PR protection warning comment, and appends the upgrade/protection reminder to merge comments without failing the workflow.
+- **OIDC Token Fallback (Non-`token` / Non-`pr-merge` Modes)**: When `use-oidc: "true"` cannot exchange an Eggy installation token in non-`token`, non-`pr-merge` modes (such as `pr-validate`, `issue`, `pr-close`, or `release`) **and** `github-token` (or runner `GITHUB_TOKEN`) is available, `@eggysh/gitops` falls back to that token so private Free repositories stay operational. `mode: pr-merge` intentionally stays fail-closed on OIDC because merges made with `GITHUB_TOKEN` suppress push-triggered `release.yml` workflows.
+- **Plan-Scoped Draft PR Fallback (`>= v0.5.0`)**: If GitHub rejects `convertPullRequestToDraft` or `draft: true` specifically due to GitHub Free private organization plan restrictions (or `GITHUB_TOKEN` GraphQL restriction on isolated `chore/dependabot` pool PRs), `@eggysh/gitops` degrades cleanly without failing while keeping generic `403` permission errors on integration branches fail-closed.

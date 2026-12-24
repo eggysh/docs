@@ -17,7 +17,7 @@ Covers every repository and capability across the `@eggysh` ecosystem:
 - [`@eggysh/platform`](https://eggy.sh) — Eggy Studio (`/create`, `/git-graph`, `/releases`, **73-provider 12-category Integrations Hub + 14 Social OAuth providers**), Zero-PAT OIDC Token Broker (`POST /api/token`), and `@eggyshbot` Ed25519 `SSHSIG` Cloud Tag Signer (`POST /api/tag-sign`).
 - [`@eggysh/cli`](https://github.com/eggysh/cli) — Complete flag-by-flag reference for all **37 commands** (`create`, `clone`, `init`, `task`, `commit`, `push`, `status`, `sync`, `release`, `production`, `hotfix`, `rollback`, `deps`, `dependabot`, `vercel`, `coolify`, `npm`, 11 Studio Cloud CLI commands, and 10 Account/Device/Daemon/Manual commands).
 - [`@eggysh/gitops`](https://github.com/eggysh/gitops) — Unified zero-dependency Node 24 GitHub Marketplace Action (`uses: eggysh/gitops@<40-char-sha>`), all 26 inputs, 13 outputs, 7 execution modes, and 5-environment GitHub Apps.
-- [`@eggysh/core`](https://github.com/eggysh/core) — Zero-dependency Single Source of Truth library (14 subpath exports) for SemVer 2.0, 3-Tier Zero-Sync-Commit GitFlow, 9-character preset tokens, WebAuthn MFA, Cloud `SSHSIG` tag signing, and scaffolding blueprints.
+- [`@eggysh/core`](https://github.com/eggysh/core) — Zero-dependency Single Source of Truth library (14 subpath exports) for SemVer 2.0, 3-Tier Zero-Sync-Commit GitFlow, unprotected GitHub Free Private repository warn-and-allow compatibility (with 5 compensating software guards), 9-character preset tokens, WebAuthn MFA, Cloud `SSHSIG` tag signing, and scaffolding blueprints.
 
 ## 5-Stage Documentation Environments
 
