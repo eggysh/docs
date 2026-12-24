@@ -14,9 +14,11 @@
       "branch": "main",
       "events": ["issue_comment"],
       "permissions": {
+        "checks": "write",
         "contents": "write",
         "issues": "write",
-        "pull_requests": "write"
+        "pull_requests": "write",
+        "statuses": "read"
       }
     },
     {
@@ -24,7 +26,9 @@
       "branch": "main",
       "events": ["push"],
       "permissions": {
-        "contents": "write"
+        "contents": "write",
+        "issues": "write",
+        "pull_requests": "write"
       }
     }
   ]

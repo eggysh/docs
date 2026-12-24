@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import "server-only"
 
 import { cache } from "react"
@@ -5,6 +10,7 @@ import {
   extractMarkdownHeadings,
   loadAndValidateDocs,
   slugifyHeading,
+  splitMarkdownTableRow,
 } from "@/build-docs.mjs"
 
 export interface DocHeadingItem {
@@ -16,9 +22,15 @@ export interface DocHeadingItem {
 export type InlineToken =
   | { type: "text"; value: string }
   | { type: "code"; value: string }
-  | { type: "strong"; value: string }
-  | { type: "em"; value: string }
-  | { type: "link"; label: string; href: string; isCode?: boolean }
+  | { type: "strong"; value: string; children?: InlineToken[] }
+  | { type: "em"; value: string; children?: InlineToken[] }
+  | {
+      type: "link"
+      label: string
+      href: string
+      isCode?: boolean
+      children?: InlineToken[]
+    }
 
 export type DocBlock =
   | { type: "heading"; level: 1 | 2 | 3 | 4; id: string; text: string; tokens: InlineToken[] }
@@ -27,6 +39,7 @@ export type DocBlock =
   | { type: "blockquote"; title?: string; paragraphs: InlineToken[][] }
   | { type: "list"; ordered: boolean; items: DocListItem[] }
   | { type: "table"; headers: InlineToken[][]; rows: InlineToken[][][] }
+  | { type: "hr" }
 
 export interface DocListItem {
   tokens: InlineToken[]
@@ -74,61 +87,243 @@ function classifyDocGroup(slug: string): "Overview" | "Core Guides" | "CLI Comma
 function isSafeHref(rawHref: string): boolean {
   const href = rawHref.trim()
   return (
-    href.startsWith("/") ||
+    (href.startsWith("/") && !href.startsWith("//")) ||
     href.startsWith("#") ||
     href.startsWith("https://") ||
     href.startsWith("http://")
   )
 }
 
-function tokenizeInline(raw: string): InlineToken[] {
-  const tokens: InlineToken[] = []
-  const pattern = /(\[[^\]]+\]\([^)]+\)|`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g
-  let lastIndex = 0
-  let match: RegExpExecArray | null
-
-  while ((match = pattern.exec(raw)) !== null) {
-    if (match.index > lastIndex) {
-      tokens.push({ type: "text", value: raw.slice(lastIndex, match.index) })
+function findClosingBackticks(raw: string, startIndex: number, tickCount: number): number {
+  for (let i = startIndex; i < raw.length; i += 1) {
+    if (raw[i] === "`") {
+      let count = 1
+      while (i + count < raw.length && raw[i + count] === "`") {
+        count += 1
+      }
+      if (count === tickCount) {
+        return i
+      }
+      i += count - 1
     }
-    const seg = match[0]
-    if (seg.startsWith("`") && seg.endsWith("`")) {
-      tokens.push({ type: "code", value: seg.slice(1, -1) })
-    } else if (seg.startsWith("**") && seg.endsWith("**")) {
-      tokens.push({ type: "strong", value: seg.slice(2, -2) })
-    } else if (seg.startsWith("*") && seg.endsWith("*")) {
-      tokens.push({ type: "em", value: seg.slice(1, -1) })
-    } else {
-      const linkMatch = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(seg)
-      if (linkMatch && isSafeHref(linkMatch[2])) {
-        const rawLabel = linkMatch[1]
-        const isCode = rawLabel.startsWith("`") && rawLabel.endsWith("`")
-        tokens.push({
-          type: "link",
-          label: isCode ? rawLabel.slice(1, -1) : rawLabel,
-          href: linkMatch[2].trim(),
-          isCode,
-        })
-      } else {
-        tokens.push({ type: "text", value: seg })
+  }
+  return -1
+}
+
+function matchMarkdownLinkAt(
+  raw: string,
+  startIndex: number
+): { rawLabel: string; href: string; endIndex: number } | null {
+  if (raw[startIndex] !== "[") return null
+  let bracketDepth = 0
+  let labelEnd = -1
+  for (let i = startIndex; i < raw.length; i += 1) {
+    const ch = raw[i]
+    if (ch === "\\" && i + 1 < raw.length) {
+      i += 1
+      continue
+    }
+    if (ch === "`") {
+      let ticks = 1
+      while (i + ticks < raw.length && raw[i + ticks] === "`") ticks += 1
+      const closeIdx = findClosingBackticks(raw, i + ticks, ticks)
+      if (closeIdx !== -1) {
+        i = closeIdx + ticks - 1
+        continue
+      }
+      i += ticks - 1
+      continue
+    }
+    if (ch === "[") {
+      bracketDepth += 1
+    } else if (ch === "]") {
+      bracketDepth -= 1
+      if (bracketDepth === 0) {
+        labelEnd = i
+        break
       }
     }
-    lastIndex = match.index + seg.length
+  }
+  if (labelEnd <= startIndex + 1 || raw[labelEnd + 1] !== "(") return null
+
+  let parenDepth = 0
+  let hrefEnd = -1
+  for (let i = labelEnd + 1; i < raw.length; i += 1) {
+    const ch = raw[i]
+    if (ch === "\\" && i + 1 < raw.length) {
+      i += 1
+      continue
+    }
+    if (ch === "(") {
+      parenDepth += 1
+    } else if (ch === ")") {
+      parenDepth -= 1
+      if (parenDepth === 0) {
+        hrefEnd = i
+        break
+      }
+    }
+  }
+  if (hrefEnd <= labelEnd + 2) return null
+
+  return {
+    rawLabel: raw.slice(startIndex + 1, labelEnd),
+    href: raw.slice(labelEnd + 2, hrefEnd).trim(),
+    endIndex: hrefEnd + 1,
+  }
+}
+
+function findClosingEmphasis(raw: string, startIndex: number, marker: "**" | "*"): number {
+  if (startIndex >= raw.length || /\s/.test(raw[startIndex] ?? "")) return -1
+
+  for (let i = startIndex; i < raw.length; i += 1) {
+    const ch = raw[i]
+    if (ch === "\\" && i + 1 < raw.length) {
+      i += 1
+      continue
+    }
+    if (ch === "`") {
+      let ticks = 1
+      while (i + ticks < raw.length && raw[i + ticks] === "`") ticks += 1
+      const closeIdx = findClosingBackticks(raw, i + ticks, ticks)
+      if (closeIdx !== -1) {
+        i = closeIdx + ticks - 1
+        continue
+      }
+      i += ticks - 1
+      continue
+    }
+    if (ch === "[") {
+      const linkMatch = matchMarkdownLinkAt(raw, i)
+      if (linkMatch) {
+        i = linkMatch.endIndex - 1
+        continue
+      }
+    }
+    if (marker === "**") {
+      if (ch === "*" && raw[i + 1] === "*" && i > startIndex && !/\s/.test(raw[i - 1] ?? "")) {
+        return i
+      }
+    } else if (
+      ch === "*" &&
+      raw[i - 1] !== "*" &&
+      raw[i + 1] !== "*" &&
+      i > startIndex &&
+      !/\s/.test(raw[i - 1] ?? "")
+    ) {
+      return i
+    }
+  }
+  return -1
+}
+
+function pushTextToken(tokens: InlineToken[], chunk: string): void {
+  if (!chunk) return
+  const prev = tokens[tokens.length - 1]
+  if (prev?.type === "text") {
+    prev.value += chunk
+  } else {
+    tokens.push({ type: "text", value: chunk })
+  }
+}
+
+function tokenizeInline(raw: string): InlineToken[] {
+  const tokens: InlineToken[] = []
+  let i = 0
+
+  while (i < raw.length) {
+    const ch = raw[i] ?? ""
+
+    if (ch === "`") {
+      let ticks = 1
+      while (i + ticks < raw.length && raw[i + ticks] === "`") ticks += 1
+      const closeIdx = findClosingBackticks(raw, i + ticks, ticks)
+      if (closeIdx !== -1) {
+        let codeValue = raw.slice(i + ticks, closeIdx)
+        if (
+          codeValue.length >= 2 &&
+          codeValue.startsWith(" ") &&
+          codeValue.endsWith(" ") &&
+          codeValue.trim().length > 0
+        ) {
+          codeValue = codeValue.slice(1, -1)
+        }
+        tokens.push({ type: "code", value: codeValue })
+        i = closeIdx + ticks
+        continue
+      }
+    }
+
+    if (ch === "[") {
+      const linkMatch = matchMarkdownLinkAt(raw, i)
+      if (linkMatch) {
+        if (isSafeHref(linkMatch.href)) {
+          const rawLabel = linkMatch.rawLabel
+          const labelChildren = tokenizeInline(rawLabel)
+          const singleCodeChild =
+            labelChildren.length === 1 && labelChildren[0]?.type === "code"
+              ? labelChildren[0]
+              : null
+          const isSingleCode = singleCodeChild !== null
+          const hasRichChildren =
+            !isSingleCode &&
+            labelChildren.some((child) => child.type !== "text")
+          tokens.push({
+            type: "link",
+            label: singleCodeChild
+              ? singleCodeChild.value
+              : stripFormatting(rawLabel),
+            href: linkMatch.href,
+            isCode: isSingleCode,
+            ...(hasRichChildren ? { children: labelChildren } : {}),
+          })
+        } else {
+          pushTextToken(tokens, raw.slice(i, linkMatch.endIndex))
+        }
+        i = linkMatch.endIndex
+        continue
+      }
+    }
+
+    if (ch === "*" && raw[i + 1] === "*") {
+      const closeIdx = findClosingEmphasis(raw, i + 2, "**")
+      if (closeIdx !== -1) {
+        const inner = raw.slice(i + 2, closeIdx)
+        const children = tokenizeInline(inner)
+        tokens.push({
+          type: "strong",
+          value: stripFormatting(inner),
+          children,
+        })
+        i = closeIdx + 2
+        continue
+      }
+    }
+
+    if (ch === "*" && raw[i + 1] !== "*") {
+      const closeIdx = findClosingEmphasis(raw, i + 1, "*")
+      if (closeIdx !== -1) {
+        const inner = raw.slice(i + 1, closeIdx)
+        const children = tokenizeInline(inner)
+        tokens.push({
+          type: "em",
+          value: stripFormatting(inner),
+          children,
+        })
+        i = closeIdx + 1
+        continue
+      }
+    }
+
+    pushTextToken(tokens, ch)
+    i += 1
   }
 
-  if (lastIndex < raw.length) {
-    tokens.push({ type: "text", value: raw.slice(lastIndex) })
-  }
   return tokens
 }
 
 function splitTableRow(line: string): string[] {
-  return line
-    .trim()
-    .replace(/^\|/, "")
-    .replace(/\|$/, "")
-    .split("|")
-    .map((c) => c.trim())
+  return splitMarkdownTableRow(line) as string[]
 }
 
 function isTableSeparator(line: string): boolean {
@@ -187,10 +382,21 @@ function parseMarkdownBlocks(markdown: string): DocBlock[] {
       while (i < lines.length) {
         const rowLine = (lines[i] ?? "").trim()
         if (!rowLine.startsWith("|") || !rowLine.includes("|")) break
-        rows.push(splitTableRow(rowLine).map((cell) => tokenizeInline(cell)))
+        const parsedCells = splitTableRow(rowLine)
+        const normalizedRow = headers.map((_, colIdx) =>
+          tokenizeInline(parsedCells[colIdx] ?? "")
+        )
+        rows.push(normalizedRow)
         i += 1
       }
       blocks.push({ type: "table", headers, rows })
+      continue
+    }
+
+    // Thematic break (---, ***, ___)
+    if (/^(?:-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+      blocks.push({ type: "hr" })
+      i += 1
       continue
     }
 
@@ -220,23 +426,34 @@ function parseMarkdownBlocks(markdown: string): DocBlock[] {
 
     // Blockquote
     if (trimmed.startsWith(">")) {
-      const quoteLines: string[] = []
+      const quoteGroups: string[][] = [[]]
       while (i < lines.length && (lines[i] ?? "").trim().startsWith(">")) {
-        quoteLines.push((lines[i] ?? "").trim().replace(/^>\s?/, ""))
+        const stripped = (lines[i] ?? "").trim().replace(/^>\s?/, "")
+        if (!stripped) {
+          if (quoteGroups[quoteGroups.length - 1]!.length > 0) {
+            quoteGroups.push([])
+          }
+        } else {
+          quoteGroups[quoteGroups.length - 1]!.push(stripped)
+        }
         i += 1
       }
-      const joined = quoteLines.join(" ").trim()
-      const titleMatch = /^\*\*([^*:]+):\*\*\s*(.*)$/.exec(joined)
+      const rawParagraphs = quoteGroups
+        .map((group) => group.join(" ").trim())
+        .filter(Boolean)
+      const firstPara = rawParagraphs[0] ?? ""
+      const titleMatch = /^\*\*([^*:]+):\*\*\s*(.*)$/.exec(firstPara)
       if (titleMatch) {
+        const remaining = [titleMatch[2]!.trim(), ...rawParagraphs.slice(1)].filter(Boolean)
         blocks.push({
           type: "blockquote",
-          title: titleMatch[1].trim(),
-          paragraphs: [tokenizeInline(titleMatch[2].trim())],
+          title: titleMatch[1]!.trim(),
+          paragraphs: remaining.map((p) => tokenizeInline(p)),
         })
       } else {
         blocks.push({
           type: "blockquote",
-          paragraphs: [tokenizeInline(joined)],
+          paragraphs: rawParagraphs.map((p) => tokenizeInline(p)),
         })
       }
       continue
@@ -310,7 +527,7 @@ function parseMarkdownBlocks(markdown: string): DocBlock[] {
       const nextTrimmed = (lines[i] ?? "").trim()
       if (
         !nextTrimmed ||
-        /^(#{1,6}\s|[-*]\s|\d+\.\s|>|```|\|)/.test(nextTrimmed)
+        /^(#{1,6}\s|[-*]\s|\d+\.\s|>|```|\||(?:-{3,}|\*{3,}|_{3,})$)/.test(nextTrimmed)
       ) {
         break
       }

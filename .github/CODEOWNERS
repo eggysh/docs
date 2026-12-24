@@ -14,5 +14,8 @@
 /eggy/DESIGN_SYSTEM.md @mnrendra
 /eggy/NEXTJS_BEST_PRACTICES.md @mnrendra
 /scripts/verify-production-readiness.mjs @mnrendra
+/scripts/verify-security.mjs @mnrendra
 /scripts/verify-design-system.mjs @mnrendra
 /scripts/verify-nextjs-best-practices.mjs @mnrendra
+/eslint.config.mjs @mnrendra
+/eggy/COPYRIGHT_AND_AUTHOR.md @mnrendra

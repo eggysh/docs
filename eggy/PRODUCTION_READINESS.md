@@ -15,7 +15,7 @@ This document defines the **immutable, zero-exception GitHub Supply-Chain, Repos
 4. **Automated SAST (`CodeQL`), Dependency Review, & Dependabot:**
    - Keep `.github/workflows/codeql.yml` (CodeQL static analysis), PR `dependency-review` in `.github/workflows/ci.yml`, and weekly `.github/dependabot.yml` updates active.
 5. **Repository Governance & Signed GitOps Discipline:**
-   - Protect critical paths (`/eggy/`, `/.github/`, `/.githooks/`, `/scripts/verify-production-readiness.mjs`) via `.github/CODEOWNERS`, maintain private vulnerability reporting instructions in `SECURITY.md`, enforce signed commits + branch/tag rulesets across `dev` and `main`, and run `.githooks/pre-commit` locally (`git config core.hooksPath .githooks`).
+   - Protect critical paths (`/eggy/`, `/.github/`, `/.githooks/`, `/scripts/verify-production-readiness.mjs`, `/scripts/verify-security.mjs`, `/eslint.config.mjs`) via `.github/CODEOWNERS`, maintain private vulnerability reporting instructions in `SECURITY.md`, enforce signed commits + branch/tag rulesets across `dev` and `main`, and run `.githooks/pre-commit` locally (`git config core.hooksPath .githooks`).
 
 ---
 
@@ -27,3 +27,6 @@ This document defines the **immutable, zero-exception GitHub Supply-Chain, Repos
    - Keep `src/build-docs.mjs` strictly on Node 24 built-ins for Markdown frontmatter validation (`title`, `description`, `slug`, numeric `order`), unique slug verification, zero broken internal links, safe link schemes (`/`, `#`, `https://`, `http://`), strict HTML escaping (`escapeHtml`), and public manifest generation (`search-manifest.json`, `version.json`, `health.json`); never include real private credentials or tokens in documentation examples.
 3. **Governed 4-Stage Vercel Hosting (`docs.eggy.sh`):**
    - Deploy exclusively via Eggy GitFlow (`main -> docs.eggy.sh`, `release/v* -> docs-stg.eggy.sh`, `hotfix/v* -> docs-hot.eggy.sh`, `dev -> docs-dev.eggy.sh`) using `vercel.json` (`framework: "nextjs"`, `installCommand: "pnpm install --frozen-lockfile"`, `buildCommand: "pnpm run build"`).
+4. **Zero-Risk Security Gate (`pnpm check:security`), Zero-Warning ESLint (`--max-warnings=0`), & Zero Untested Code:**
+   - Enforce `scripts/verify-security.mjs` (`pnpm check:security`) on every commit and CI run: zero hardcoded private keys/API tokens, zero Trojan Source BiDi control characters (`CVE-2021-42574`), zero tracked sensitive files (`git ls-files`), zero `eval(`/`new Function(`/`shell: true`, and zero unescaped `dangerouslySetInnerHTML`.
+   - Enforce ESLint v10 (`eslint --max-warnings=0 .` via `pnpm lint`) alongside `tsc --noEmit` (`pnpm typecheck`) and 100% filesystem test coverage across `test/unit`, `test/component` (rendering every UI component & App Router view), `test/integration`, and `test/e2e`.

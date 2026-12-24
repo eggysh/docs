@@ -12,4 +12,9 @@ MANDATORY PULL REQUEST RULES (enforced & auto-filled by eggysh/gitops):
    - Write a concise release note below (`issues:` and `commits:` will be placed below your release note automatically).
    - If `v<version>` increments the MAJOR version number, include `BREAKING CHANGE: <reason>` in both this PR description and the merge commit description.
    - Once checks pass, promote via `eggy production` (or comment `/production` / `/release`) so Eggy merges it as a Verified merge commit, mints cloud-signed annotated tags (`@eggyshbot`), and publishes the GitHub Release.
+4. Mandatory 5 Strict Eggy Task Rules (Zero Untested Code):
+   - 100% automated test coverage across unit (`pnpm test:unit`), UI component (`pnpm test:component`), integration (`pnpm test:integration`), and E2E (`pnpm test:e2e`) suites.
+   - `README.md` synchronized whenever user-facing behavior or documentation changes.
+   - Mandatory ESLint v10 passes cleanly (`pnpm lint` / `eslint --max-warnings=0 .`).
+   - Zero-risk security verification passes (`pnpm check:security` & `pnpm verify`).
 -->

@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 "use client"
 
 import * as React from "react"
@@ -51,7 +56,8 @@ export function DocsSearchDialog({
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [open, onOpenChange])
 
-  const normalizedQuery = query.trim().toLowerCase()
+  const deferredQuery = React.useDeferredValue(query)
+  const normalizedQuery = deferredQuery.trim().toLowerCase()
   const hits: SearchHit[] = React.useMemo(() => {
     const out: SearchHit[] = []
     for (const entry of entries) {
@@ -126,7 +132,7 @@ export function DocsSearchDialog({
             </div>
           </div>
 
-          <ScrollArea className="h-72 rounded-2xl border bg-muted/20 p-2">
+          <ScrollArea className="h-[min(18rem,45svh)] rounded-2xl border bg-muted/20 p-2">
             {hits.length === 0 ? (
               <div className="flex h-full min-h-40 items-center justify-center px-4 text-center text-sm text-muted-foreground">
                 No matching documentation pages or headings for &ldquo;{query}&rdquo;.

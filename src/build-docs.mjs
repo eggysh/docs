@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -58,7 +63,7 @@ export function resolveDocsStageFromHost(hostnameOrRef = '') {
   return 'PROD'
 }
 
-export function readDocsVersion({ env = process.env, version, useGitHistory = true } = {}) {
+export function readDocsVersion({ env = process.env, version = '', useGitHistory = true } = {}) {
   const explicit = String(version ?? '').trim().replace(/^v/i, '')
   if (explicit && SEMVER_EXACT_RE.test(explicit)) return explicit
 
@@ -188,20 +193,81 @@ export function loadAndValidateDocs(contentDir = CONTENT_DIR) {
     .sort((a, b) => a.order - b.order)
 
   const slugs = new Set()
+  const headingIdsBySlug = new Map()
   for (const page of pages) {
     if (slugs.has(page.slug)) {
       throw new Error(`Duplicate documentation slug '${page.slug}'.`)
     }
     slugs.add(page.slug)
+    headingIdsBySlug.set(
+      page.slug,
+      new Set(extractMarkdownHeadings(page.body).map((h) => h.id))
+    )
   }
 
-  const linkRe = /\[[^\]]+\]\((\/[^)#\s]*)(?:#[^)\s]*)?\)/g
+  const linkRe = /\[[^\]]+\]\((\/[^)#\s]*)?(?:#([^)\s]*))?\)/g
   for (const page of pages) {
     let m
     while ((m = linkRe.exec(page.body)) !== null) {
-      const targetSlug = m[1] || '/'
+      const rawPath = m[1]
+      const rawHash = m[2]
+      if (!rawPath && !rawHash) continue
+      const targetSlug = rawPath ? (rawPath || '/') : page.slug
       if (!slugs.has(targetSlug)) {
         throw new Error(`${page.sourcePath}: broken internal documentation link '${targetSlug}'.`)
+      }
+      if (rawHash) {
+        const targetHeadings = headingIdsBySlug.get(targetSlug)
+        if (!targetHeadings || !targetHeadings.has(rawHash)) {
+          throw new Error(
+            `${page.sourcePath}: broken internal anchor '#${rawHash}' on '${targetSlug}'.`
+          )
+        }
+      }
+    }
+
+    // Validate all non-fenced GFM tables for consistent column counts
+    const bodyLines = page.body.split(/\r?\n/)
+    let inFence = false
+    let fenceLen = 0
+    for (let i = 0; i < bodyLines.length; i += 1) {
+      const rawLine = bodyLines[i]
+      if (!inFence) {
+        const openFence = /^\s*(`{3,})([A-Za-z0-9_-]*)\s*$/.exec(rawLine)
+        if (openFence) {
+          inFence = true
+          fenceLen = openFence[1].length
+          continue
+        }
+      } else {
+        const closeFence = /^\s*(`{3,})\s*$/.exec(rawLine)
+        if (closeFence && closeFence[1].length >= fenceLen) {
+          inFence = false
+          fenceLen = 0
+        }
+        continue
+      }
+
+      const trimmed = rawLine.trim()
+      if (trimmed.includes('|') && i + 1 < bodyLines.length && isTableSeparatorLine(bodyLines[i + 1])) {
+        const headers = splitMarkdownTableRow(trimmed)
+        const sepCells = splitMarkdownTableRow(bodyLines[i + 1])
+        if (headers.length !== sepCells.length) {
+          throw new Error(
+            `${page.sourcePath}:${i + 1}: table header column count ${headers.length} does not match separator count ${sepCells.length}.`
+          )
+        }
+        let r = i + 2
+        while (r < bodyLines.length && bodyLines[r].trim().startsWith('|') && bodyLines[r].trim().includes('|')) {
+          const rowCells = splitMarkdownTableRow(bodyLines[r])
+          if (rowCells.length !== headers.length) {
+            throw new Error(
+              `${page.sourcePath}:${r + 1}: table row column count ${rowCells.length} does not match header count ${headers.length}.`
+            )
+          }
+          r += 1
+        }
+        i = r - 1
       }
     }
   }
@@ -268,51 +334,263 @@ export function extractMarkdownHeadings(markdown) {
 function isSafeLinkHref(rawHref) {
   const href = String(rawHref ?? '').trim()
   return (
-    href.startsWith('/') ||
+    (href.startsWith('/') && !href.startsWith('//')) ||
     href.startsWith('#') ||
     href.startsWith('https://') ||
     href.startsWith('http://')
   )
 }
 
-function renderInlineMarkdown(rawLine) {
-  const tokenRe = /(`[^`]+`|\[[^\]]+\]\([^)]+\))/g
-  let out = ''
-  let lastIndex = 0
-  let match
-  while ((match = tokenRe.exec(rawLine)) !== null) {
-    if (match.index > lastIndex) {
-      out += escapeHtml(rawLine.slice(lastIndex, match.index))
+function findClosingBackticks(raw, startIndex, tickCount) {
+  for (let i = startIndex; i < raw.length; i += 1) {
+    if (raw[i] === '`') {
+      let count = 1
+      while (i + count < raw.length && raw[i + count] === '`') {
+        count += 1
+      }
+      if (count === tickCount) {
+        return i
+      }
+      i += count - 1
     }
-    const token = match[0]
-    if (token.startsWith('`') && token.endsWith('`')) {
-      out += `<code>${escapeHtml(token.slice(1, -1))}</code>`
-    } else {
-      const linkMatch = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token)
-      if (linkMatch && isSafeLinkHref(linkMatch[2])) {
-        const labelHtml = linkMatch[1].startsWith('`') && linkMatch[1].endsWith('`')
-          ? `<code>${escapeHtml(linkMatch[1].slice(1, -1))}</code>`
-          : escapeHtml(linkMatch[1])
-        out += `<a href="${escapeHtml(linkMatch[2].trim())}">${labelHtml}</a>`
-      } else {
-        out += escapeHtml(token)
+  }
+  return -1
+}
+
+function matchMarkdownLinkAt(raw, startIndex) {
+  if (raw[startIndex] !== '[') return null
+  let bracketDepth = 0
+  let labelEnd = -1
+  for (let i = startIndex; i < raw.length; i += 1) {
+    const ch = raw[i]
+    if (ch === '\\' && i + 1 < raw.length) {
+      i += 1
+      continue
+    }
+    if (ch === '`') {
+      let ticks = 1
+      while (i + ticks < raw.length && raw[i + ticks] === '`') ticks += 1
+      const closeIdx = findClosingBackticks(raw, i + ticks, ticks)
+      if (closeIdx !== -1) {
+        i = closeIdx + ticks - 1
+        continue
+      }
+      i += ticks - 1
+      continue
+    }
+    if (ch === '[') {
+      bracketDepth += 1
+    } else if (ch === ']') {
+      bracketDepth -= 1
+      if (bracketDepth === 0) {
+        labelEnd = i
+        break
       }
     }
-    lastIndex = match.index + token.length
   }
-  if (lastIndex < rawLine.length) {
-    out += escapeHtml(rawLine.slice(lastIndex))
+  if (labelEnd <= startIndex + 1 || raw[labelEnd + 1] !== '(') return null
+
+  let parenDepth = 0
+  let hrefEnd = -1
+  for (let i = labelEnd + 1; i < raw.length; i += 1) {
+    const ch = raw[i]
+    if (ch === '\\' && i + 1 < raw.length) {
+      i += 1
+      continue
+    }
+    if (ch === '(') {
+      parenDepth += 1
+    } else if (ch === ')') {
+      parenDepth -= 1
+      if (parenDepth === 0) {
+        hrefEnd = i
+        break
+      }
+    }
   }
+  if (hrefEnd <= labelEnd + 2) return null
+
+  return {
+    rawLabel: raw.slice(startIndex + 1, labelEnd),
+    href: raw.slice(labelEnd + 2, hrefEnd).trim(),
+    endIndex: hrefEnd + 1,
+  }
+}
+
+function findClosingEmphasis(raw, startIndex, marker) {
+  const markerLen = marker.length
+  if (startIndex >= raw.length || /\s/.test(raw[startIndex])) return -1
+
+  for (let i = startIndex; i < raw.length; i += 1) {
+    const ch = raw[i]
+    if (ch === '\\' && i + 1 < raw.length) {
+      i += 1
+      continue
+    }
+    if (ch === '`') {
+      let ticks = 1
+      while (i + ticks < raw.length && raw[i + ticks] === '`') ticks += 1
+      const closeIdx = findClosingBackticks(raw, i + ticks, ticks)
+      if (closeIdx !== -1) {
+        i = closeIdx + ticks - 1
+        continue
+      }
+      i += ticks - 1
+      continue
+    }
+    if (ch === '[') {
+      const linkMatch = matchMarkdownLinkAt(raw, i)
+      if (linkMatch) {
+        i = linkMatch.endIndex - 1
+        continue
+      }
+    }
+    if (markerLen === 2) {
+      if (ch === '*' && raw[i + 1] === '*' && i > startIndex && !/\s/.test(raw[i - 1])) {
+        return i
+      }
+    } else if (
+      ch === '*' &&
+      raw[i - 1] !== '*' &&
+      raw[i + 1] !== '*' &&
+      i > startIndex &&
+      !/\s/.test(raw[i - 1])
+    ) {
+      return i
+    }
+  }
+  return -1
+}
+
+function renderInlineMarkdown(rawLine) {
+  const input = String(rawLine ?? '')
+  let out = ''
+  let i = 0
+
+  while (i < input.length) {
+    const ch = input[i]
+
+    if (ch === '`') {
+      let ticks = 1
+      while (i + ticks < input.length && input[i + ticks] === '`') ticks += 1
+      const closeIdx = findClosingBackticks(input, i + ticks, ticks)
+      if (closeIdx !== -1) {
+        let codeValue = input.slice(i + ticks, closeIdx)
+        if (codeValue.length >= 2 && codeValue.startsWith(' ') && codeValue.endsWith(' ') && codeValue.trim().length > 0) {
+          codeValue = codeValue.slice(1, -1)
+        }
+        out += `<code>${escapeHtml(codeValue)}</code>`
+        i = closeIdx + ticks
+        continue
+      }
+    }
+
+    if (ch === '[') {
+      const linkMatch = matchMarkdownLinkAt(input, i)
+      if (linkMatch) {
+        if (isSafeLinkHref(linkMatch.href)) {
+          out += `<a href="${escapeHtml(linkMatch.href)}">${renderInlineMarkdown(linkMatch.rawLabel)}</a>`
+        } else {
+          out += escapeHtml(input.slice(i, linkMatch.endIndex))
+        }
+        i = linkMatch.endIndex
+        continue
+      }
+    }
+
+    if (ch === '*' && input[i + 1] === '*') {
+      const closeIdx = findClosingEmphasis(input, i + 2, '**')
+      if (closeIdx !== -1) {
+        const inner = input.slice(i + 2, closeIdx)
+        out += `<strong>${renderInlineMarkdown(inner)}</strong>`
+        i = closeIdx + 2
+        continue
+      }
+    }
+
+    if (ch === '*' && input[i + 1] !== '*') {
+      const closeIdx = findClosingEmphasis(input, i + 1, '*')
+      if (closeIdx !== -1) {
+        const inner = input.slice(i + 1, closeIdx)
+        out += `<em>${renderInlineMarkdown(inner)}</em>`
+        i = closeIdx + 1
+        continue
+      }
+    }
+
+    out += escapeHtml(ch)
+    i += 1
+  }
+
   return out
 }
 
-function splitMarkdownTableRow(line) {
-  return line
-    .trim()
-    .replace(/^\|/, '')
-    .replace(/\|$/, '')
-    .split('|')
-    .map((cell) => cell.trim())
+export function splitMarkdownTableRow(line) {
+  let trimmed = String(line ?? '').trim()
+  if (trimmed.startsWith('|')) {
+    trimmed = trimmed.slice(1)
+  }
+  if (trimmed.endsWith('|')) {
+    let backslashes = 0
+    for (let k = trimmed.length - 2; k >= 0 && trimmed[k] === '\\'; k -= 1) {
+      backslashes += 1
+    }
+    if (backslashes % 2 === 0) {
+      trimmed = trimmed.slice(0, -1)
+    }
+  }
+
+  const cells = []
+  let current = ''
+  let inCode = false
+  let codeTicks = 0
+
+  for (let i = 0; i < trimmed.length; i += 1) {
+    const ch = trimmed[i]
+    if (ch === '\\' && i + 1 < trimmed.length) {
+      const next = trimmed[i + 1]
+      if (next === '|') {
+        current += '|'
+        i += 1
+        continue
+      }
+      if (next === '\\') {
+        current += '\\\\'
+        i += 1
+        continue
+      }
+    }
+
+    if (ch === '`') {
+      let ticks = 1
+      while (i + ticks < trimmed.length && trimmed[i + ticks] === '`') {
+        ticks += 1
+      }
+      if (!inCode) {
+        if (findClosingBackticks(trimmed, i + ticks, ticks) !== -1) {
+          inCode = true
+          codeTicks = ticks
+        }
+      } else if (ticks === codeTicks) {
+        inCode = false
+        codeTicks = 0
+      }
+      current += '`'.repeat(ticks)
+      i += ticks - 1
+      continue
+    }
+
+    if (!inCode && ch === '|') {
+      cells.push(current.trim())
+      current = ''
+      continue
+    }
+
+    current += ch
+  }
+
+  cells.push(current.trim())
+  return cells
 }
 
 function isTableSeparatorLine(line) {
@@ -375,7 +653,9 @@ export function renderSafeMarkdownHtml(markdown) {
       const rows = []
       i += 2
       while (i < lines.length && lines[i].trim().includes('|') && lines[i].trim().startsWith('|')) {
-        rows.push(splitMarkdownTableRow(lines[i]))
+        const parsedRow = splitMarkdownTableRow(lines[i])
+        const normalizedRow = headers.map((_, colIdx) => parsedRow[colIdx] ?? '')
+        rows.push(normalizedRow)
         i += 1
       }
       i -= 1
@@ -384,6 +664,12 @@ export function renderSafeMarkdownHtml(markdown) {
         .map((row) => `<tr>${row.map((cell) => `<td>${renderInlineMarkdown(cell)}</td>`).join('')}</tr>`)
         .join('')}</tbody>`
       html.push(`<table>${thead}${tbody}</table>`)
+      continue
+    }
+
+    if (/^(?:-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+      closeList()
+      html.push('<hr />')
       continue
     }
 
@@ -434,6 +720,10 @@ function renderStaticHtmlPage(page, allPages, releaseVersion) {
     <meta name="app-version" content="${escapeHtml(releaseVersion)}" />
     <title>${escapeHtml(page.title)} — Eggy Docs (${escapeHtml(releaseVersion)})</title>
     <meta name="description" content="${escapeHtml(page.description)}" />
+    <style>
+      pre { max-width: 100%; overflow-x: auto; }
+      table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+    </style>
   </head>
   <body>
     <header>
@@ -455,7 +745,8 @@ function renderStaticHtmlPage(page, allPages, releaseVersion) {
         <a href="https://status.eggy.sh">Status</a>
         <a href="/terms">Terms of Service</a>
         <a href="/privacy">Privacy Policy</a>
-        <a href="mailto:support@eggy.sh?subject=Eggy%20Docs%20Feedback">Feedback</a>
+        <a href="https://support.eggy.sh/?tab=ticket">Feedback</a>
+        <a href="/privacy">Cookie</a>
       </nav>
     </footer>
   </body>
@@ -469,7 +760,7 @@ export function buildDocumentationSite({
   publicDir = PUBLIC_DIR,
   publicOnly = false,
   env = process.env,
-  version: explicitVersion,
+  version: explicitVersion = '',
   useGitHistory = true,
 } = {}) {
   const version = readDocsVersion({ env, version: explicitVersion, useGitHistory })

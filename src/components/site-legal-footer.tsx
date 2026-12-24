@@ -1,7 +1,13 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 "use client"
 
 import * as React from "react"
 import Link from "next/link"
+import { CookiePreferencesActionLink } from "@/components/cookie-preferences-action-link"
 import { FeedbackActionLink } from "@/components/feedback-action-dialog"
 import { cn } from "@/lib/utils"
 import {
@@ -31,7 +37,7 @@ function useFooterStage(explicitStage?: RuntimeStageLabel): RuntimeStageLabel {
     () => {
       if (explicitStage) return explicitStage
       return typeof window !== "undefined"
-        ? resolveRuntimeStageLabel(window.location.hostname)
+        ? resolveRuntimeStageLabel(window.location.hostname, serverFallback)
         : serverFallback
     },
     () => serverFallback
@@ -109,6 +115,7 @@ export function SiteLegalFooter({
           <FeedbackActionLink
             surface={isDashboard ? "docs-shell" : "docs-footer"}
           />
+          <CookiePreferencesActionLink />
         </nav>
       </div>
     </footer>

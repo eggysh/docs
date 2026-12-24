@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { RocketIcon } from "lucide-react"
@@ -62,7 +67,7 @@ export interface EggyOgBrandBadgeProps {
 export function EggyOgBrandBadge({
   size = 52,
   radius = 9999,
-  iconSize = 36,
+  iconSize = 42,
 }: EggyOgBrandBadgeProps) {
   return (
     <div

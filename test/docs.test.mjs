@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Eggy
+ * @author Muhammad Rendra <https://github.com/mnrendra>
+ * @license MIT
+ */
 import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -60,7 +65,7 @@ test('@eggysh/docs validates frontmatter, internal cross-links, XSS escaping, an
     assert.match(depsHtml, /<h2 id="promote">Promote<\/h2>/)
     assert.match(dependabotHtml, /<h2 id="promote">Promote<\/h2>/)
     const quickstartHtml = readFileSync(join(outDir, 'guides/quickstart.html'), 'utf8')
-    assert.match(quickstartHtml, /npx @eggysh\/cli create/)
+    assert.match(quickstartHtml, /npx @eggysh\/cli@latest create/)
     assert.match(quickstartHtml, /v0\.0\.1/)
 
     const renderedFence = renderSafeMarkdownHtml('```text\n```sh\necho hi\n```')
@@ -218,9 +223,16 @@ test('@eggysh/docs covers all 20 ecosystem guides & 37 CLI commands and enforces
 
   const docsShellSrc = readFileSync(new URL('../src/components/docs/docs-shell.tsx', import.meta.url), 'utf8')
   assert.match(docsShellSrc, /<EggyBrandMark size="sidebar" \/>/)
-  assert.match(docsShellSrc, /<EggyBrandIcon \/>\s*<span[^>]*>Studio<\/span>/)
-  assert.match(docsShellSrc, /<GitHubBrandIcon \/>\s*<span[^>]*>GitHub @eggysh<\/span>/)
-  assert.match(docsShellSrc, /<NpmBrandIcon \/>\s*<span[^>]*>NPM @eggysh<\/span>/)
+  assert.equal(
+    docsShellSrc.includes('<SidebarGroupLabel>Ecosystem</SidebarGroupLabel>'),
+    false,
+    'DocsShell left sidebar must not duplicate footer Surfaces/Ecosystem links'
+  )
+  assert.match(docsShellSrc, /aria-label="GitHub @eggysh"[\s\S]*?<GitHubBrandIcon \/>/)
+  assert.match(docsShellSrc, /aria-label="NPM @eggysh"[\s\S]*?<NpmBrandIcon \/>/)
+  const articleSrc = readFileSync(new URL('../src/components/docs/docs-markdown-article.tsx', import.meta.url), 'utf8')
+  assert.match(articleSrc, /<Table\b/)
+  assert.equal(/<table\b/.test(articleSrc), false, 'DocsMarkdownArticle must use official shadcn <Table> instead of raw <table>')
   assert.equal(
     docsShellSrc.includes('Switch documentation environment'),
     false,
@@ -254,8 +266,8 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
   )
   assert.match(
     siteLegalFooterSrc,
-    />\s*Studio\s*<[\s\S]{0,400}Support[\s\S]{0,400}Status[\s\S]{0,400}Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink/,
-    'SiteLegalFooter must include Studio, Support, Status, Terms of Service, Privacy Policy, and FeedbackActionLink'
+    />\s*Studio\s*<[\s\S]{0,400}Support[\s\S]{0,400}Status[\s\S]{0,400}Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink[\s\S]{0,200}<CookiePreferencesActionLink/,
+    'SiteLegalFooter must include Studio, Support, Status, Terms of Service, Privacy Policy, FeedbackActionLink, and CookiePreferencesActionLink'
   )
 
   for (const relPath of [
@@ -287,8 +299,8 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
   )
   assert.match(
     globalErrorSrc,
-    />\s*Studio\s*<[\s\S]{0,400}Support[\s\S]{0,400}Status[\s\S]{0,400}Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink/,
-    'global-error.tsx footer must include Studio, Support, Status, Terms of Service, Privacy Policy, and FeedbackActionLink'
+    />\s*Studio\s*<[\s\S]{0,400}Support[\s\S]{0,400}Status[\s\S]{0,400}Terms of Service[\s\S]{0,400}Privacy Policy[\s\S]{0,400}<FeedbackActionLink[\s\S]{0,200}<CookiePreferencesActionLink/,
+    'global-error.tsx footer must include Studio, Support, Status, Terms of Service, Privacy Policy, FeedbackActionLink, and CookiePreferencesActionLink'
   )
   assert.ok(globalErrorSrc.includes('Reload Docs'))
 
@@ -296,11 +308,17 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
   assert.ok(termsSrc.includes('GitHub, Inc.'))
   assert.ok(termsSrc.includes('MIT License'))
   assert.ok(termsSrc.includes('<LegalPageHeader kind="terms"'))
+  assert.ok(termsSrc.includes('Eggy Docs Terms of Service'))
+  assert.ok(termsSrc.includes('Governed by the Eggy Terms of Service.'))
+  assert.equal(termsSrc.includes('Eggy Studio Terms of Service'), false)
 
   const privacySrc = readFileSync(new URL('../src/app/privacy/page.tsx', import.meta.url), 'utf8')
-  assert.ok(privacySrc.includes('privacy@eggy.sh'))
+  assert.ok(privacySrc.includes('Eggy Support'))
   assert.ok(privacySrc.includes('Vercel Inc.'))
   assert.ok(privacySrc.includes('<LegalPageHeader kind="privacy"'))
+  assert.ok(privacySrc.includes('Eggy Docs Privacy Policy'))
+  assert.ok(privacySrc.includes('Governed by the Eggy Privacy Policy.'))
+  assert.equal(privacySrc.includes('Eggy Studio Privacy Policy'), false)
 
   const legalHeaderSrc = readFileSync(
     new URL('../src/components/legal-page-header.tsx', import.meta.url),
@@ -344,7 +362,7 @@ test('@eggysh/docs wires FeedbackActionLink and hardened /api/feedback across ev
     const indexHtml = readFileSync(join(outDir, 'index.html'), 'utf8')
     assert.match(
       indexHtml,
-      /<footer>[\s\S]*&mdash;\s*v\d+\.\d+\.\d+[\s\S]*>Studio<[\s\S]*Support[\s\S]*Status[\s\S]*Terms of Service[\s\S]*Privacy Policy[\s\S]*Feedback[\s\S]*<\/footer>/
+      /<footer>[\s\S]*&mdash;\s*v\d+\.\d+\.\d+[\s\S]*>Studio<[\s\S]*Support[\s\S]*Status[\s\S]*Terms of Service[\s\S]*Privacy Policy[\s\S]*Feedback[\s\S]*Cookie[\s\S]*<\/footer>/
     )
   } finally {
     rmSync(outDir, { recursive: true, force: true })
@@ -465,5 +483,107 @@ test('@eggysh/docs directs the top-left sidebar Eggy brand and static header bra
     )
   } finally {
     rmSync(outDir, { recursive: true, force: true })
+  }
+})
+
+test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy schema, 26 gitops inputs + 13 outputs, and @eggysh/core SDK docs', () => {
+  // 1. Protocol-relative //evil.example links must NOT be rendered as anchor tags
+  const renderedProtoRel = renderSafeMarkdownHtml('Avoid [phish](//evil.example/xss) links.')
+  assert.doesNotMatch(renderedProtoRel, /<a\s+href="\/\/evil\.example/)
+
+  // 2. Canonical OIDC policy schema in /guides/security-oidc
+  const pages = loadAndValidateDocs()
+  const oidcPage = pages.find((p) => p.slug === '/guides/security-oidc')
+  assert.ok(oidcPage)
+  assert.match(oidcPage.body, /"policies":\s*\[/)
+  assert.doesNotMatch(oidcPage.body, /"requireMainOrProtectedRef"/)
+
+  // 3. All 26 inputs, 13 outputs, and v0.4.0 SHA pin in /guides/gitops
+  const gitopsPage = pages.find((p) => p.slug === '/guides/gitops')
+  assert.ok(gitopsPage)
+  assert.match(gitopsPage.body, /eggysh\/gitops@17fbd4f6d99a472ccc5f26bf06fbfeabb42abe0d # v0\.4\.0/)
+  assert.match(gitopsPage.body, /All 26 Inputs/)
+  assert.match(gitopsPage.body, /All 13 Outputs/)
+  for (const token of ['ssh-signing-key', 'tagger-name', 'tagger-email', 'skipped', 'dev-sync-status']) {
+    assert.ok(gitopsPage.body.includes(token), `gitops.md must document ${token}`)
+  }
+
+  // 4. @eggysh/core 14 subpath exports & SHA-256 SSoT sync documented in /guides/scaffolding
+  const scaffoldingPage = pages.find((p) => p.slug === '/guides/scaffolding')
+  assert.ok(scaffoldingPage)
+  assert.match(scaffoldingPage.body, /@eggysh\/core\/mfa-webauthn/)
+  assert.match(scaffoldingPage.body, /sync-consumers\.mjs/)
+
+  // 5. CLI command count reconciled to 37 on index.md
+  const indexPage = pages.find((p) => p.slug === '/')
+  assert.ok(indexPage)
+  assert.match(indexPage.body, /all 37 commands/)
+  assert.doesNotMatch(indexPage.body, /36-Command|all 36/)
+
+  // 6. Eggy 5 Strict Mandatory Task Rules documented in /cli/delivery and /guides/gitflow
+  const deliveryPage = pages.find((p) => p.slug === '/cli/delivery')
+  const gitflowPage = pages.find((p) => p.slug === '/guides/gitflow')
+  assert.ok(deliveryPage && gitflowPage)
+  for (const [label, body] of [
+    ['/cli/delivery', deliveryPage.body],
+    ['/guides/gitflow', gitflowPage.body],
+  ]) {
+    assert.match(body, /5 Strict Mandatory.*Task Rules/i, `${label} must document 5 Strict Mandatory Task Rules`)
+    assert.match(body, /unit tests/i, `${label} must document unit tests`)
+    assert.match(body, /integration/i, `${label} must document integration tests`)
+    assert.match(body, /component/i, `${label} must document component tests`)
+    assert.match(body, /E2E/i, `${label} must document E2E tests`)
+    assert.match(body, /README\.md/, `${label} must document README.md updates`)
+    assert.match(body, /ESLint/i, `${label} must document ESLint default lint`)
+    assert.match(body, /security checks/i, `${label} must document security checks`)
+  }
+
+  // 7. Natural language-badge casing & global double-submit + disabled-anchor guards
+  const codeBlockSrc = readFileSync(
+    new URL('../src/components/docs/code-block-card.tsx', import.meta.url),
+    'utf8'
+  )
+  assert.ok(codeBlockSrc.includes('formatCodeLanguageLabel'))
+  assert.equal(codeBlockSrc.includes('uppercase'), false)
+
+  const appProvidersSrc = readFileSync(
+    new URL('../src/components/app-providers.tsx', import.meta.url),
+    'utf8'
+  )
+  assert.ok(appProvidersSrc.includes('GlobalDoubleSubmitGuard'))
+
+  const docsGlobalsCss = readFileSync(
+    new URL('../src/app/globals.css', import.meta.url),
+    'utf8'
+  )
+  assert.ok(docsGlobalsCss.includes('[data-slot="button"][aria-disabled="true"]'))
+
+  // 8. Eggy first-party latest-version policy enforcement (@eggysh/cli@latest & workflow pin parity)
+  const dependabotDoc = pages.find((p) => p.slug === '/cli/dependabot')
+  const depsDoc = pages.find((p) => p.slug === '/cli/deps')
+  assert.ok(dependabotDoc && depsDoc)
+  for (const [slug, body] of [
+    ['/cli/dependabot', dependabotDoc.body],
+    ['/cli/deps', depsDoc.body],
+  ]) {
+    assert.match(body, /@eggysh\/cli@latest/, `${slug} must invoke @eggysh/cli@latest`)
+    assert.doesNotMatch(body, /@eggysh\/cli@\^0\.1\./, `${slug} must not reference stale @eggysh/cli@^0.1.x`)
+  }
+  for (const page of pages) {
+    assert.doesNotMatch(
+      page.body,
+      /npx\s+(?:--yes\s+)?@eggysh\/cli\s+[a-z]/,
+      `${page.slug} must invoke @eggysh/cli@latest instead of bare cached npx @eggysh/cli`
+    )
+  }
+  const expectedGitopsPin = gitopsPage.body.match(/uses:\s*(eggysh\/gitops@[0-9a-f]{40}\s*#\s*v[^\r\n]+)/)?.[1]?.trim()
+  assert.ok(expectedGitopsPin, 'content/guides/gitops.md must declare a 40-char SHA eggysh/gitops pin')
+  for (const wf of ['issue.yml', 'pr.yml', 'release.yml']) {
+    const wfTxt = readFileSync(new URL(`../.github/workflows/${wf}`, import.meta.url), 'utf8')
+    const matches = [...wfTxt.matchAll(/uses:\s*(eggysh\/gitops@[^\r\n]+)/g)].map((m) => m[1].trim())
+    assert.ok(matches.length > 0, `.github/workflows/${wf} must reference eggysh/gitops`)
+    for (const ref of matches) {
+      assert.equal(ref, expectedGitopsPin, `.github/workflows/${wf} must match latest ${expectedGitopsPin}`)
+    }
   }
 })

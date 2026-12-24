@@ -25,4 +25,8 @@ MANDATORY ISSUE RULES:
 
 ## Acceptance Criteria
 
-- [ ]
+- [ ] Zero untested code: 100% automated unit, UI component, integration, and E2E test coverage added/updated (`test/{unit,component,integration,e2e}`).
+- [ ] `README.md` updated if the change affects documented behavior or repository readers/users.
+- [ ] All unit, UI component, integration, and E2E test suites pass 100% (`pnpm test`).
+- [ ] Mandatory ESLint passes with zero errors and zero warnings (`pnpm lint` / `eslint --max-warnings=0 .`).
+- [ ] Zero-risk security & governance checks pass (`pnpm check:security` & `pnpm verify`).

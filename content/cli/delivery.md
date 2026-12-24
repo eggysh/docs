@@ -7,7 +7,7 @@ order: 11
 
 # Daily Governed Delivery Commands
 
-Complete flag-by-flag reference for day-to-day Eggy development: creating linked task branches (`eggy task`), running local remote-first synced & verified commits (`eggy commit`), shipping gated Draft PRs (`eggy push`), inspecting governance state (`eggy status`), and synchronizing clones (`eggy sync`).
+Complete flag-by-flag reference for day-to-day Eggy development: creating linked task branches, running local remote-first synced & verified commits, shipping gated Draft PRs, inspecting governance state, and synchronizing clones.
 
 ## `eggy task`
 
@@ -22,15 +22,23 @@ Supported conventions: `feat`, `fix` (default `dev`, or `--hotfix` / `--release`
 ### Automated 10-Step Task Bootstrap
 
 1. Fails closed if unresolved local Git conflicts exist.
-2. Auto-stashes any uncommitted local changes (`git stash push --include-untracked`).
+2. Auto-stashes any uncommitted local changes via `git stash push --include-untracked`.
 3. Checks out the target base branch (`dev`, `hotfix`, or active `release/v*`).
-4. Creates GitHub Issue `<type>[(<scope>)]: <task-title>` using `--desc` (inline or external file).
+4. Creates GitHub Issue `<type>[(<scope>)]: <task-title>` using `--desc` (inline or external file) and automatically embeds Eggy's **5 Strict Mandatory Task Rules** Definition-of-Done checklist (`<!-- eggy-task-dod: v1 -->`) — identical across `eggy task`, `eggy hotfix`, and Eggy Studio.
 5. Assigns the newly created Issue to its creator.
 6. Creates 1:1 linked remote branch `<type>/[<scope>/]<task-slug>` (or `<type>-breaking/...`) on GitHub.
 7. Runs `git fetch --all --prune` and `git pull --all --prune --ff-only`.
 8. Verifies local base branch matches `origin/<base>` and the new branch is fetched.
 9. Prunes stale local branches whose remote tracking branches were deleted.
-10. Checks out the new branch and re-applies stashed edits by default (unless `--no-carry`).
+10. Checks out the new branch, marks `branch.<name>.eggyTaskStrictRules=v1`, re-applies stashed edits by default (unless `--no-carry`), and prints the 5 mandatory task rules.
+
+### Mandatory 5 Strict Eggy Task Rules
+
+1. **Always Add Automated Tests:** Add or update **unit tests**, **component tests** covering every UI component and view, **integration tests**, and **E2E tests** so 100% of source files remain tested for every new task created by Eggy.
+2. **Always Update `README.md` When Relevant:** Update `README.md` whenever the task relates to anything already written in `README.md` or affects repository users or readers.
+3. **Always Run All Test Suites at Task Completion:** Execute **unit tests**, **integration tests**, **component tests**, and **E2E tests** via `pnpm test` at the end of every task with **100% pass**.
+4. **Always Run Code Lint Check:** Execute mandatory code lint verification using **ESLint** `--max-warnings=0` by default via `pnpm lint` with zero errors and zero warnings.
+5. **Always Run Security Check:** Execute zero-risk security checks via `pnpm check:security` — scanning staged secrets, Trojan-Source CVE-2021-42574 BiDi characters, `scripts/verify-security.mjs`, and `scripts/verify-production-readiness.mjs` with zero findings.
 
 ### All `eggy task` Flags
 
@@ -62,7 +70,7 @@ Supported conventions: `feat`, `fix` (default `dev`, or `--hotfix` / `--release`
 eggy commit [options] ["<summary>" | <file>...]
 ```
 
-Executes governed local staging, remote-first `origin/<base>` sync (falling back to local `<base>` offline), fast incremental verification (`--check`), NUL-delimited staged supply-chain scanning (secrets, `50 MiB` limit, symlink escapes, orphan nested `.git` gitlinks, Trojan Source BiDi characters, conflict markers), and Conventional Commit + diff-summary generation strictly **without pushing**.
+Executes governed local staging, remote-first `origin/<base>` sync with offline fallback, fast incremental verification via `--check`, NUL-delimited staged supply-chain scanning for secrets, 50 MiB size limits, symlink escapes, orphan nested `.git` gitlinks, Trojan Source BiDi characters, and conflict markers, plus Conventional Commit & diff-summary generation strictly **without pushing**.
 
 ### All `eggy commit` Flags
 
@@ -78,7 +86,7 @@ Executes governed local staging, remote-first `origin/<base>` sync (falling back
 | `--staged` | `false` | Commit only pre-staged Git index files instead of running `git add -A`. |
 | `-u, --tracked` | `false` | Stage & commit only modified/deleted tracked files (`git add -u`), leaving untracked files untouched. |
 | `-f, --file <path>` | *(repeatable)* | Stage & commit only the specified repository file/path. |
-| `--check` | `false` | Run incremental TypeScript, ESLint, & targeted unit tests on uncommitted files before committing. |
+| `--check` | `false` | Run full task-completion checks on uncommitted/affected workspaces before committing: TypeScript (`tsc --noEmit`), mandatory code lint (**ESLint** `--max-warnings=0` by default, flat & legacy configs, plus `lint`), 100% unit/integration/component/E2E test suites (zero untested code), zero-risk security checks (`check:security`, `verify-security.mjs`, `verify-production-readiness.mjs`, Trojan-Source/secret scan), and `README.md` / test-presence hygiene (`requireTaskTests`). |
 | `--skip-verify` | `false` | Skip fast local governance & syntax verifier checks before committing. |
 | `--no-sync` | `false` | Skip fetching/merging latest base branch before committing. |
 | `--allow-empty` | `false` | Allow creating an empty checkpoint commit when no files changed. |
@@ -148,7 +156,7 @@ Runs `eggy commit` first, pushes the branch to `origin`, synchronizes `1 Issue =
 eggy status [options]
 ```
 
-Displays active local branch, working-tree cleanliness, linked GitHub Issue (`#N`), ahead/behind commit counts vs `dev`, active `dev` merge-queue lock state, latest published release tag, and next calculated monotonic SemVer tag.
+Displays active local branch, working-tree cleanliness, linked GitHub Issue, ahead/behind commit counts vs `dev`, active `dev` merge-queue lock state, latest published release tag, and next calculated monotonic SemVer tag.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
@@ -169,15 +177,15 @@ Displays active local branch, working-tree cleanliness, linked GitHub Issue (`#N
 eggy sync [options]
 ```
 
-Fetches and prunes remote-tracking refs & tags across `origin`, prunes stale worktrees & unlocks clean secondary worktrees holding standing branches, fast-forwards local `main` and `dev`, prunes squash-merged (`git merge-tree`) and remote-deleted local branches plus stale remote merged/orphan branches (with `0` open PRs and `0` open linked Issues), self-heals disabled Eggy Rulesets, and safely carries uncommitted working-tree changes by default.
+Fetches and prunes remote-tracking refs & tags across `origin`, prunes stale worktrees & unlocks clean secondary worktrees holding standing branches, fast-forwards local `main` and `dev`, prunes squash-merged and remote-deleted local branches plus stale remote merged/orphan branches with 0 open PRs and 0 open linked Issues, self-heals disabled Eggy Rulesets, and safely carries uncommitted working-tree changes by default.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
 | `--dev-branch <name>` | `dev` | Integration branch to fast-forward & check out. |
 | `--carry` | `true` | Auto-stash and re-apply uncommitted changes. |
 | `--no-carry` | `false` | Keep uncommitted changes stashed without re-applying. |
-| `--clean` | `false` | Also prune never-pushed local branches with `0` unmerged changes and 100%-redundant manual stashes (strictly preserving any unique unmerged work). |
-| `--prune-remote` | `true` (online) | Prune stale merged/orphan/already-released remote branches on `origin` that have `0` open PRs and `0` open linked Issues. |
+| `--clean` | `false` | Also prune never-pushed local branches with 0 unmerged changes and 100%-redundant manual stashes while preserving any unique unmerged work. |
+| `--prune-remote` | `true` (online) | Prune stale merged/orphan/already-released remote branches on `origin` that have 0 open PRs and 0 open linked Issues. |
 | `--no-prune-remote` | `false` | Skip remote garbage-branch pruning on `origin`. |
 | `--dry-run` | `false` | Preview local branch & stash plan without fetching or mutating refs. |
 | `--json` | `false` | Output structured JSON result. |
@@ -195,7 +203,7 @@ eggy stash [list|show|clean|apply|pop|drop|branch] [options]
 
 Pure non-AI local Zero-Orphan-Stash manager powered by read-only 3-parent (`S` working tree, `S^2` staged index, `S^3` untracked/all tree) cryptographic equivalence against `origin/dev` and `origin/main`:
 
-- **`eggy stash list`**: Classifies every stash entry as `[REDUNDANT]`, `[EGGY-CONFLICT]`, `[EGGY-PARKED]` (`--no-carry`), or `[MANUAL]`, with changed file counts.
+- **`eggy stash list`**: Classifies every stash entry as `[REDUNDANT]`, `[EGGY-CONFLICT]`, `[EGGY-PARKED]`, or `[MANUAL]`, with changed file counts.
 - **`eggy stash show [index|stash@{i}]`**: Displays the tracked diff and any untracked `S^3` file list.
 - **`eggy stash clean`**: Drops **only** stashes mathematically proven 100% redundant in `origin/dev` or `origin/main` using TOCTOU-safe reverse-order OID verification (strictly protecting ignored files from `git stash -a`, staged-only `S^2` edits, and any non-redundant work).
 - **`eggy stash apply` / `eggy stash pop [index]`**: Applies (and OID-verified drops on `pop`) onto an active governed work branch (blocks applying directly onto `main`).
