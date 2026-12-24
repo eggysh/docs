@@ -408,9 +408,21 @@ describe("src/app/{manifest,robots,sitemap}.ts and src/app/{icon,apple-icon,open
     assert.equal(webManifest.display, "standalone")
     assert.equal(webManifest.theme_color, "#09090b")
 
-    const prevAppUrl = process.env.NEXT_PUBLIC_APP_URL
-    const prevNodeEnv = process.env.NODE_ENV
+    const savedEnv = {
+      NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+      NODE_ENV: process.env.NODE_ENV,
+      GITHUB_REF_NAME: process.env.GITHUB_REF_NAME,
+      VERCEL_GIT_COMMIT_REF: process.env.VERCEL_GIT_COMMIT_REF,
+      NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF:
+        process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF,
+      VERCEL_ENV: process.env.VERCEL_ENV,
+    }
     try {
+      delete process.env.GITHUB_REF_NAME
+      delete process.env.VERCEL_GIT_COMMIT_REF
+      delete process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF
+      delete process.env.VERCEL_ENV
+
       process.env.NEXT_PUBLIC_APP_URL = EGGY_LOCAL_DOCS_URL
       const localRobots = robots()
       assert.deepEqual(localRobots, {
@@ -427,9 +439,10 @@ describe("src/app/{manifest,robots,sitemap}.ts and src/app/{icon,apple-icon,open
       // While APP_VERSION is pre-v1.0.0, sitemap() returns empty list to honor launch indexing gate
       assert.deepEqual(sitemap(), [])
     } finally {
-      if (prevAppUrl === undefined) delete process.env.NEXT_PUBLIC_APP_URL
-      else process.env.NEXT_PUBLIC_APP_URL = prevAppUrl
-      ;(process.env as Record<string, string | undefined>).NODE_ENV = prevNodeEnv
+      for (const [k, v] of Object.entries(savedEnv)) {
+        if (v === undefined) delete (process.env as Record<string, string | undefined>)[k]
+        else (process.env as Record<string, string | undefined>)[k] = v
+      }
     }
 
     assert.deepEqual(iconSize, { width: 64, height: 64 })
