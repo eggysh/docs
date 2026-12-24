@@ -91,7 +91,7 @@ Every provider below is defined in `@eggysh/core` and can be wired during `eggy 
 
 | Provider | Catalog ID | Free Tier / Pricing | Scaffolding | CLI Flag |
 | :--- | :--- | :--- | :--- | :--- |
-| **Slack Bot & Webhooks** | `slack` | Free Slack Plan | Yes | `--messaging-provider slack` |
+| **Slack Bot & Webhooks** | `slack` | Free Slack Plan | Yes | `--messaging-provider slack` / [`eggy slack`](/cli/slack) |
 | **Discord Bot & Webhooks** | `discord` | Free Forever | Yes | `--messaging-provider discord` |
 | **Linear** | `linear` | Free Plan | Yes | `--pm-provider linear` |
 | **Notion** | `notion` | Free Plan | Yes | `--pm-provider notion` |

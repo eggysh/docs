@@ -53,4 +53,4 @@ eggy vercel --db-provider neon --dedupe-builds --no-browser --yes
 eggy vercel --dry-run
 ```
 
-See also [Automated Provisioning](/guides/provisioning#3-turnkey-vercel-serverless-3rd-party-cloud-provisioning-eggy-vercel) and [`eggy coolify`](/cli/coolify).
+See also [Automated Provisioning](/guides/provisioning#3-turnkey-vercel-serverless-3rd-party-cloud-provisioning-eggy-vercel), [`eggy coolify`](/cli/coolify), and [`eggy slack`](/cli/slack).

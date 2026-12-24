@@ -152,9 +152,9 @@ test('@eggysh/docs extracts Right-Nav ToC headings, renders GFM tables, resolves
   }
 })
 
-test('@eggysh/docs covers all 20 ecosystem guides & 37 CLI commands and enforces transparent Eggy Studio & official 3rd-party icons', () => {
+test('@eggysh/docs covers all 21 ecosystem guides & 38 CLI commands and enforces transparent Eggy Studio & official 3rd-party icons', () => {
   const pages = loadAndValidateDocs()
-  assert.equal(pages.length, 20)
+  assert.equal(pages.length, 21)
 
   const expectedSlugs = [
     '/',
@@ -174,6 +174,7 @@ test('@eggysh/docs covers all 20 ecosystem guides & 37 CLI commands and enforces
     '/cli/dependabot',
     '/cli/vercel',
     '/cli/coolify',
+    '/cli/slack',
     '/cli/npm',
     '/cli/studio',
     '/cli/account',
@@ -197,6 +198,12 @@ test('@eggysh/docs covers all 20 ecosystem guides & 37 CLI commands and enforces
   assert.ok(setupPage)
   assert.match(setupPage.body, /--eggy-preset/)
   assert.match(setupPage.body, /--coolify-generate-ssh-key/)
+  assert.match(setupPage.body, /--\[no-\]slack/)
+
+  const slackPage = pages.find((p) => p.slug === '/cli/slack')
+  assert.ok(slackPage)
+  assert.match(slackPage.body, /Smart Collision Guard/)
+  assert.match(slackPage.body, /--on-conflict/)
 
   const brandMarkSrc = readFileSync(new URL('../src/components/eggy-brand-mark.tsx', import.meta.url), 'utf8')
   assert.match(brandMarkSrc, /export function EggyBrandMark/)
@@ -211,6 +218,7 @@ test('@eggysh/docs covers all 20 ecosystem guides & 37 CLI commands and enforces
     'NpmBrandIcon',
     'VercelBrandIcon',
     'CoolifyBrandIcon',
+    'SlackBrandIcon',
     'SupabaseBrandIcon',
     'CloudflareBrandIcon',
     'CodeRabbitBrandIcon',
@@ -514,11 +522,11 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   assert.match(scaffoldingPage.body, /@eggysh\/core\/mfa-webauthn/)
   assert.match(scaffoldingPage.body, /sync-consumers\.mjs/)
 
-  // 5. CLI command count reconciled to 37 on index.md
+  // 5. CLI command count reconciled to 38 on index.md
   const indexPage = pages.find((p) => p.slug === '/')
   assert.ok(indexPage)
-  assert.match(indexPage.body, /all 37 commands/)
-  assert.doesNotMatch(indexPage.body, /36-Command|all 36/)
+  assert.match(indexPage.body, /all 38 commands/)
+  assert.doesNotMatch(indexPage.body, /37-Command|all 37|36-Command|all 36/)
 
   // 6. Eggy 5 Strict Mandatory Task Rules documented in /cli/delivery and /guides/gitflow
   const deliveryPage = pages.find((p) => p.slug === '/cli/delivery')

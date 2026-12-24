@@ -10,12 +10,12 @@ Official Eggy guides, tutorials, and product documentation.
 - **Center Pane (Interactive Article Surface)**: Deterministic GFM Markdown renderer with escape- and backtick-aware table cell parsing, build-time column-count validation, recursive inline formatting (`**\`code\`**`, links, emphasis), `<Separator />` thematic breaks, column-count-aware `<Table>` horizontal scroll guards (zero mid-word column crushing across all screen sizes), automatic transparent monochrome SVG brand icons for external links and provider tables, `⌘K` / `Ctrl+K` full-text Search `<Dialog>` (`24,000`-char normalized body index), header links (`GitHub @eggysh`, `NPM @eggysh`), Light/Dark theme toggle, and standardized `<SiteLegalFooter />` with inline Feedback dialog (`POST /api/feedback`).
 - **Right Pane (`On this page` Sub-Navigation)**: Sticky `<ScrollArea>` Table of Contents with live `useSyncExternalStore` scroll-spy, reading progress bar, quick `Top` / `Bottom` scroll buttons, and `Previous` / `Next` guide navigation.
 
-## Documentation Coverage (20 Guides · 37 CLI Commands)
+## Documentation Coverage (21 Guides · 38 CLI Commands)
 
 Covers every repository and capability across the `@eggysh` ecosystem:
 
 - [`@eggysh/platform`](https://eggy.sh) — Eggy Studio (`/create`, `/git-graph`, `/releases`, **73-provider 12-category Integrations Hub + 14 Social OAuth providers**), Zero-PAT OIDC Token Broker (`POST /api/token`), and `@eggyshbot` Ed25519 `SSHSIG` Cloud Tag Signer (`POST /api/tag-sign`).
-- [`@eggysh/cli`](https://github.com/eggysh/cli) — Complete flag-by-flag reference for all **37 commands** (`create`, `clone`, `init`, `task`, `commit`, `push`, `status`, `sync`, `release`, `production`, `hotfix`, `rollback`, `deps`, `dependabot`, `vercel`, `coolify`, `npm`, 11 Studio Cloud CLI commands, and 10 Account/Device/Daemon/Manual commands).
+- [`@eggysh/cli`](https://github.com/eggysh/cli) — Complete flag-by-flag reference for all **38 commands** (`create`, `clone`, `init`, `task`, `commit`, `push`, `status`, `sync`, `release`, `production`, `hotfix`, `rollback`, `deps`, `dependabot`, `vercel`, `coolify`, `slack`, `npm`, 11 Studio Cloud CLI commands, and 10 Account/Device/Daemon/Manual commands).
 - [`@eggysh/gitops`](https://github.com/eggysh/gitops) — Unified zero-dependency Node 24 GitHub Marketplace Action (`uses: eggysh/gitops@<40-char-sha>`), all 26 inputs, 13 outputs, 7 execution modes, and 5-environment GitHub Apps.
 - [`@eggysh/core`](https://github.com/eggysh/core) — Zero-dependency Single Source of Truth library (14 subpath exports) for SemVer 2.0, 3-Tier Zero-Sync-Commit GitFlow, unprotected GitHub Free Private repository warn-and-allow compatibility (with 5 compensating software guards), 9-character preset tokens, WebAuthn MFA, Cloud `SSHSIG` tag signing, and scaffolding blueprints.
 
@@ -50,4 +50,4 @@ Community pull requests for guides, CLI references, and typo fixes are welcome v
 
 Copyright (c) 2026 Eggy. Author: [Muhammad Rendra](https://github.com/mnrendra). Licensed under the [MIT License](./LICENSE). See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
 
-All third-party product names and brand marks displayed for technical documentation (including GitHub, Google, Apple, Microsoft, Meta, AWS, Vercel, Supabase, Neon, Cloudflare, Resend, Polar.sh, Stripe, Coolify, Docker, npm, and Tauri) are trademarks of their respective owners and are excluded from the MIT license grant. Eggy is an independent platform and is not affiliated with, sponsored by, or endorsed by any third-party provider.
+All third-party product names and brand marks displayed for technical documentation (including GitHub, Google, Apple, Microsoft, Meta, AWS, Vercel, Supabase, Neon, Cloudflare, Resend, Polar.sh, Stripe, Coolify, Slack, Docker, npm, and Tauri) are trademarks of their respective owners and are excluded from the MIT license grant. Eggy is an independent platform and is not affiliated with, sponsored by, or endorsed by any third-party provider.

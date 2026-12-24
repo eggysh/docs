@@ -2,7 +2,7 @@
 title: "Eggy Studio Cloud CLI"
 description: "Complete CLI reference and all flags for all 11 Eggy Studio Cloud parity commands: spaces, org, team, repo, graph, integrations, config, monitoring, audit, notifications, and chat."
 slug: "/cli/studio"
-order: 18
+order: 19
 ---
 
 # Eggy Studio Cloud CLI

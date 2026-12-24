@@ -2,7 +2,7 @@
 title: "eggy npm — OIDC Trusted Publishing"
 description: "Complete CLI reference and all flags for eggy npm trust, status, and approve — 1-time tokenless npmjs.com OIDC Trusted Publishing with Sigstore Provenance."
 slug: "/cli/npm"
-order: 17
+order: 18
 ---
 
 # `eggy npm` — Tokenless NPM OIDC Trusted Publishing
