@@ -27,6 +27,7 @@ jobs:
         uses: eggysh/gitops@17fbd4f6d99a472ccc5f26bf06fbfeabb42abe0d # v0.4.0
         with:
           use-oidc: "true"
+          github-token: ${{ github.token }}
           mode: "auto"
 ```
 
@@ -114,3 +115,13 @@ jobs:
 Stage-scoped routing across `issues`, `push`, `pull_request`, `pull_request_review`, `check_suite`, `check_run`, `issue_comment`, and `release` events is enforced via `EGGY_WEBHOOK_STAGE_SCOPE=auto` with multi-app `bypass_actors` only on `dev`, `release`, and `chore/dependabot` rulesets (keeping `main` and tags strictly at 0 bypasses).
 
 Read [Zero-PAT OIDC Security & Cloud Tag Signing](/guides/security-oidc) for token-broker and cloud tag signing details.
+
+---
+
+## Unprotected Private Repository Warnings & Plan-Scoped Fallbacks
+
+Starting with `@eggysh/gitops >= v0.5.0`, in `pr-validate`, `pr-merge`, and `release` modes, `@eggysh/gitops` inspects the target branch's protection status on GitHub (earlier `v0.4.0` pins do not emit the step-summary warning or plan-scoped Draft conversion fallback):
+
+- **Non-Blocking Persistent Warnings (`>= v0.5.0`)**: When `main`, `dev`, or a PR base branch is unprotected (including GitHub Free private repositories returning HTTP `403` on `/rulesets`), the action emits a GitHub Actions `::warning::` annotation, appends a warning callout to `$GITHUB_STEP_SUMMARY`, and appends the upgrade/protection reminder to merge comments without failing the workflow.
+- **OIDC Token Fallback (`github-token` Required)**: When `use-oidc: "true"` cannot exchange an Eggy installation token in non-`token` modes **and** `github-token: ${{ github.token }}` is explicitly provided as an action input, `@eggysh/gitops` falls back to that `github-token` so private Free repositories stay operational.
+- **Plan-Scoped Draft PR Fallback (`>= v0.5.0`)**: If GitHub rejects `convertPullRequestToDraft` or `draft: true` specifically due to GitHub Free private organization plan restrictions (or `GITHUB_TOKEN` GraphQL restriction on isolated `chore/dependabot` pool PRs), `@eggysh/gitops` degrades cleanly without failing while keeping generic `403` permission errors on integration branches fail-closed.

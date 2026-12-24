@@ -146,6 +146,8 @@ Runs `eggy commit` first, pushes the branch to `origin`, synchronizes `1 Issue =
 | `--json` | `false` | Output structured JSON result. |
 | `-h, --help` | `false` | Show command help. |
 
+> **Unprotected Repository Warnings (`eggy push`):** When pushing to an unprotected branch (such as a Private repository on GitHub Free), `eggy push` proceeds under Eggy's software CI, base-drift, and Organization peer-review guards (with automatic non-Draft PR fallback on Free org repos) while printing a persistent warning reminding you to upgrade GitHub (Pro/Team) or run `eggy init`.
+
 ---
 
 ## `eggy status`
