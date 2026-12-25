@@ -621,4 +621,18 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   assert.match(gitflowPage.body, /5 compensating software guards/i)
   assert.match(provisioningPage.body, /GitHub Free/i)
   assert.match(gitopsPage.body, /Unprotected Private Repository Warnings/i)
+
+  // 10. CodeRabbit v2 config hygiene & Backoffice Tier-2 CGNAT opt-in documentation parity
+  const crConfig = readFileSync(new URL('../.coderabbit.yaml', import.meta.url), 'utf8')
+  assert.match(crConfig, /profile:\s*"quiet"/)
+  assert.match(crConfig, /min_blocking_severity:\s*"major"/)
+  assert.match(crConfig, /approve_on_skipped_review:\s*false/)
+  assert.match(crConfig, /\^release\/v\.\+\$/)
+  assert.match(crConfig, /\^hotfix\/v\.\+\$/)
+  assert.doesNotMatch(crConfig, /request_changes_workflow/)
+  assert.doesNotMatch(crConfig, /eggysh\/platform/)
+  const scaffoldingGuidePage = pages.find((p) => p.slug === '/guides/scaffolding')
+  assert.ok(scaffoldingGuidePage)
+  assert.match(scaffoldingGuidePage.body, /BACKOFFICE_TAILSCALE_ALLOW_CGNAT_ASN=1/)
+  assert.match(scaffoldingGuidePage.body, /--allow-cgnat-asn/)
 })
