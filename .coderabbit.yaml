@@ -10,7 +10,7 @@ reviews:
   auto_approvals:
     enabled: true
     min_blocking_severity: "major"
-    approve_on_skipped_review: true
+    approve_on_skipped_review: false
   high_level_summary: true
   poem: false
   review_status: true

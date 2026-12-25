@@ -626,7 +626,7 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   const crConfig = readFileSync(new URL('../.coderabbit.yaml', import.meta.url), 'utf8')
   assert.match(crConfig, /profile:\s*"quiet"/)
   assert.match(crConfig, /min_blocking_severity:\s*"major"/)
-  assert.match(crConfig, /approve_on_skipped_review:\s*true/)
+  assert.match(crConfig, /approve_on_skipped_review:\s*false/)
   assert.match(crConfig, /\^release\/v\.\+\$/)
   assert.match(crConfig, /\^hotfix\/v\.\+\$/)
   assert.doesNotMatch(crConfig, /request_changes_workflow/)
