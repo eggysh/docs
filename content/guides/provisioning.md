@@ -7,7 +7,7 @@ order: 4
 
 # Automated Cloud & Self-Hosted Provisioning
 
-Eggy eliminates brittle manual clicking across GitHub settings, cloud consoles, SSH terminals, and environment variable panels. Across `eggy create`, `eggy init`, `eggy clone`, `eggy vercel`, `eggy coolify`, `eggy integrations`, and `api.eggy.sh`, Eggy runs **seven end-to-end automated provisioning pipelines**.
+Eggy eliminates brittle manual clicking across GitHub settings, cloud consoles, SSH terminals, and environment variable panels. Across `eggy create`, `eggy init`, `eggy clone`, `eggy vercel`, `eggy coolify`, `eggy slack`, `eggy integrations`, and `api.eggy.sh`, Eggy runs **eight end-to-end automated provisioning pipelines**.
 
 ## 1. GitHub Repository, Ruleset & App Provisioning (`eggy create` & `eggy init`)
 
@@ -31,6 +31,7 @@ Both `eggy clone` and generated `scripts/provision-*.mjs` blueprints provision l
   - Derives **`TOTP_ISSUER`** and **`WEBAUTHN_RP_NAME`** from your repository/app brand.
   - Derives **`WEBAUTHN_RP_ID`** and **`WEBAUTHN_RELATED_ORIGINS`** (`GET /.well-known/webauthn`) automatically when `APP_URL` / `NEXT_PUBLIC_APP_URL` uses a custom HTTPS domain — accurately handling multi-label Public Suffix List TLDs (`co.id`, `co.uk`, `com.au`, `com.sg`, etc.).
 - **Zero-Token W3C Web Push**: Auto-generates ES256 **VAPID** public/private key pairs for Browser & OS Web Push notifications without any paid push broker.
+- **Turnkey Backoffice & `$0` Tailscale Control-Plane Provisioning (`pnpm backoffice:provision` & `pnpm backoffice:bootstrap-owner`)**: Automatically validates read-only Tailscale OAuth (`devices:core:read`, auto-deriving client ID from `TAILSCALE_OAUTH_CLIENT_SECRET`), generates `BACKOFFICE_VPN_HEADER_SECRET`, bootstraps your isolated Superadmin Owner (`BACKOFFICE_OWNER_PASSWORD_HASH` + Resend First-Time Owner email), and syncs secrets as **Sensitive** Vercel environment variables with 2-Tier CGNAT/NAT64 and Per-OS `4s` disconnect enforcement.
 
 ## 3. Turnkey Vercel Serverless + 3rd-Party Cloud Provisioning (`eggy vercel`)
 
@@ -42,8 +43,8 @@ When `--deployment vercel` is selected (default for web/fullstack projects) or w
    - **Supabase**: Connects via Supabase Management API and wires Supavisor transaction pooler (`:6543`) + direct migration URLs.
    - **Neon**: Connects via Neon Serverless PostgreSQL API v2 and wires `-pooler` SSL endpoints.
    - **MongoDB Atlas** & **NestJS Suite**: Wires MongoDB connection strings, Official **NestJS Devtools**, **NestJS Observe**, and optional **NestJS Mau** hybrid/cloud API deployment.
-   - **Full 3rd-Party Wiring**: Wires Upstash Redis/QStash, Inngest/Trigger.dev, Resend + Svix, Sentry + OpenTelemetry, Better Stack, Cloudflare Turnstile, Cloudflare R2 & DNS, PostHog/Plausible/Vercel Analytics, and Polar.sh/Stripe/Lemon Squeezy.
-4. **Encrypted Env & CI Secret Sync**: Upserts all runtime environment variables encrypted into Vercel **Production** and **Preview**, syncs CI secrets to GitHub Actions via `gh secret set` stdin, and automatically opens your live HTTPS deployment URL in the browser (disable via `--no-browser`).
+   - **Full 3rd-Party Wiring**: Wires Upstash Redis/QStash, Inngest/Trigger.dev, Resend + Svix, Sentry + OpenTelemetry, Better Stack, Cloudflare Turnstile, Cloudflare R2 & DNS, PostHog/Plausible/Vercel Analytics, Polar.sh/Stripe/Lemon Squeezy, and **Backoffice `$0` Serverless Tailscale Control-Plane OAuth (`devices:core:read`) + First-Time Owner Bootstrap** (auto-attaching `backoffice.<domain>` when a custom domain is configured).
+4. **Encrypted & Sensitive Env + CI Secret Sync**: Upserts all runtime environment variables into Vercel **Production** and **Preview** (storing Backoffice Tailscale, VPN, and owner hash secrets as **Sensitive**), syncs CI secrets to GitHub Actions via `gh secret set` stdin, and automatically opens your live HTTPS deployment URL in the browser (disable via `--no-browser`).
 
 ## 4. Self-Hosted Coolify v4 Zero-Trust VPS Provisioning (`eggy coolify`)
 
@@ -91,6 +92,14 @@ Inside [Eggy Studio `/integrations`](https://eggy.sh/integrations) or via `eggy 
 
 - All 3rd-party API keys and webhook secrets are encrypted at rest in Eggy Studio's Vault (CLI commands strictly read secrets from environment variables via `--env-var <NAME>` and **never** accept raw API keys on CLI `argv`).
 - Run `eggy integrations sync-vercel --project <id-or-name>` (or click **Sync to Vercel** in Studio) to push all verified Vault environment variables into your linked Vercel project in a single encrypted operation.
+
+## 8. Turnkey Slack Operations Hub Provisioning (`eggy slack`)
+
+Whenever you run [`eggy slack`](/cli/slack) (or pass the opt-in `--slack` flag to `eggy create`), Eggy provisions a 100% self-custody, Zero-PII, Zero-OTP operational alerting hub inside your own Slack workspace (recommending clean `<brand>.slack.com` URLs without `-org`):
+
+1. **Manifest, Runtime, & Route Auto-Mount**: Emits `slack/<repo>-ops-app-manifest.json` (`incoming-webhook` enabled, zero `(local)` suffix), `eggy/scaffolding/slack-ops-runtime.ts`, `.github/workflows/slack-ops-notify.yml`, `eggy/SLACK_OPS_SETUP.md`, and auto-mounts `/api/webhooks/slack-bridge/[provider]`, `/api/slack/status`, and `/api/cron/integrations-watchdog` honoring your project SPDX license.
+2. **24 Unprefixed Channels & Smart Collision Guard**: Auto-creates 24 clean unprefixed channels (`#executive` [private], `#github`, `#ci`, `#releases`, `#vercel`, `#sentry`, `#betterstack`, `#observability`, ...) or 8 with `--preset compact` while automatically isolating pre-existing human channels and installed Slack App bot handles (`@vercel`, `@coderabbit`, `@betterstack` `name_taken`) via `--on-conflict prefix-conflict|reuse|prefix-all`.
+3. **Always-Private Secret & Webhook Sync**: Syncs `SLACK_BOT_TOKEN` and `SLACK_CHANNEL_MAP_JSON` to GitHub Actions via `gh secret set` over `stdin`, upserts Vercel secrets as Always-Private `type: "sensitive"` with isolated `["production"]` per `eggy/SECRET_ENV_POLICY.md`, and auto-registers GitHub, Resend, and Vercel webhooks when `--app-domain` and tokens are present.
 
 See every provider supported by Eggy's provisioning and Vault engines in the [3rd-Party Integrations Catalog](/guides/integrations).
 

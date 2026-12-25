@@ -152,9 +152,9 @@ test('@eggysh/docs extracts Right-Nav ToC headings, renders GFM tables, resolves
   }
 })
 
-test('@eggysh/docs covers all 20 ecosystem guides & 37 CLI commands and enforces transparent Eggy Studio & official 3rd-party icons', () => {
+test('@eggysh/docs covers all 21 ecosystem guides & 38 CLI commands and enforces transparent Eggy Studio & official 3rd-party icons', () => {
   const pages = loadAndValidateDocs()
-  assert.equal(pages.length, 20)
+  assert.equal(pages.length, 21)
 
   const expectedSlugs = [
     '/',
@@ -174,6 +174,7 @@ test('@eggysh/docs covers all 20 ecosystem guides & 37 CLI commands and enforces
     '/cli/dependabot',
     '/cli/vercel',
     '/cli/coolify',
+    '/cli/slack',
     '/cli/npm',
     '/cli/studio',
     '/cli/account',
@@ -197,6 +198,30 @@ test('@eggysh/docs covers all 20 ecosystem guides & 37 CLI commands and enforces
   assert.ok(setupPage)
   assert.match(setupPage.body, /--eggy-preset/)
   assert.match(setupPage.body, /--coolify-generate-ssh-key/)
+  assert.match(setupPage.body, /--\[no-\]slack/)
+  assert.match(setupPage.body, /pnpm backoffice:provision/)
+
+  const slackPage = pages.find((p) => p.slug === '/cli/slack')
+  assert.ok(slackPage)
+  assert.match(slackPage.body, /Smart Collision Guard/)
+  assert.match(slackPage.body, /--on-conflict/)
+
+  const scaffoldingPage = pages.find((p) => p.slug === '/guides/scaffolding')
+  assert.ok(scaffoldingPage)
+  assert.match(scaffoldingPage.body, /devices:core:read/)
+  assert.match(scaffoldingPage.body, /anonymized `\/24` IPv4 and `\/48` IPv6/)
+  assert.match(scaffoldingPage.body, /Per-OS Family Isolation/)
+  assert.match(scaffoldingPage.body, /pnpm backoffice:provision --vercel --verify-live/)
+
+  const provisioningPage = pages.find((p) => p.slug === '/guides/provisioning')
+  assert.ok(provisioningPage)
+  assert.match(provisioningPage.body, /TAILSCALE_OAUTH_CLIENT_SECRET/)
+  assert.match(provisioningPage.body, /BACKOFFICE_OWNER_PASSWORD_HASH/)
+
+  const vercelPage = pages.find((p) => p.slug === '/cli/vercel')
+  assert.ok(vercelPage)
+  assert.match(vercelPage.body, /--\[no-\]backoffice/)
+  assert.match(vercelPage.body, /devices:core:read/)
 
   const brandMarkSrc = readFileSync(new URL('../src/components/eggy-brand-mark.tsx', import.meta.url), 'utf8')
   assert.match(brandMarkSrc, /export function EggyBrandMark/)
@@ -211,6 +236,7 @@ test('@eggysh/docs covers all 20 ecosystem guides & 37 CLI commands and enforces
     'NpmBrandIcon',
     'VercelBrandIcon',
     'CoolifyBrandIcon',
+    'SlackBrandIcon',
     'SupabaseBrandIcon',
     'CloudflareBrandIcon',
     'CodeRabbitBrandIcon',
@@ -498,10 +524,10 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   assert.match(oidcPage.body, /"policies":\s*\[/)
   assert.doesNotMatch(oidcPage.body, /"requireMainOrProtectedRef"/)
 
-  // 3. All 26 inputs, 13 outputs, and v0.4.0 SHA pin in /guides/gitops
+  // 3. All 26 inputs, 13 outputs, and v0.5.1 SHA pin in /guides/gitops
   const gitopsPage = pages.find((p) => p.slug === '/guides/gitops')
   assert.ok(gitopsPage)
-  assert.match(gitopsPage.body, /eggysh\/gitops@ef3958556182c37dfe5d7a06fc38ba245d19e906 # v0\.5\.0/)
+  assert.match(gitopsPage.body, /eggysh\/gitops@0a504bc5e8cd0aa22ffb123ac166526c53a4fa72 # v0\.5\.1/)
   assert.match(gitopsPage.body, /All 26 Inputs/)
   assert.match(gitopsPage.body, /All 13 Outputs/)
   for (const token of ['ssh-signing-key', 'tagger-name', 'tagger-email', 'skipped', 'dev-sync-status']) {
@@ -514,11 +540,11 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   assert.match(scaffoldingPage.body, /@eggysh\/core\/mfa-webauthn/)
   assert.match(scaffoldingPage.body, /sync-consumers\.mjs/)
 
-  // 5. CLI command count reconciled to 37 on index.md
+  // 5. CLI command count reconciled to 38 on index.md
   const indexPage = pages.find((p) => p.slug === '/')
   assert.ok(indexPage)
-  assert.match(indexPage.body, /all 37 commands/)
-  assert.doesNotMatch(indexPage.body, /36-Command|all 36/)
+  assert.match(indexPage.body, /all 38 commands/)
+  assert.doesNotMatch(indexPage.body, /37-Command|all 37|36-Command|all 36/)
 
   // 6. Eggy 5 Strict Mandatory Task Rules documented in /cli/delivery and /guides/gitflow
   const deliveryPage = pages.find((p) => p.slug === '/cli/delivery')
@@ -595,4 +621,18 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   assert.match(gitflowPage.body, /5 compensating software guards/i)
   assert.match(provisioningPage.body, /GitHub Free/i)
   assert.match(gitopsPage.body, /Unprotected Private Repository Warnings/i)
+
+  // 10. CodeRabbit v2 config hygiene & Backoffice Tier-2 CGNAT opt-in documentation parity
+  const crConfig = readFileSync(new URL('../.coderabbit.yaml', import.meta.url), 'utf8')
+  assert.match(crConfig, /profile:\s*"quiet"/)
+  assert.match(crConfig, /min_blocking_severity:\s*"major"/)
+  assert.match(crConfig, /approve_on_skipped_review:\s*false/)
+  assert.match(crConfig, /\^release\/v\.\+\$/)
+  assert.match(crConfig, /\^hotfix\/v\.\+\$/)
+  assert.doesNotMatch(crConfig, /request_changes_workflow/)
+  assert.doesNotMatch(crConfig, /eggysh\/platform/)
+  const scaffoldingGuidePage = pages.find((p) => p.slug === '/guides/scaffolding')
+  assert.ok(scaffoldingGuidePage)
+  assert.match(scaffoldingGuidePage.body, /BACKOFFICE_TAILSCALE_ALLOW_CGNAT_ASN=1/)
+  assert.match(scaffoldingGuidePage.body, /--allow-cgnat-asn/)
 })

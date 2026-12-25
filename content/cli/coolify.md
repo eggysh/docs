@@ -84,4 +84,4 @@ eggy coolify --provider digitalocean --provision-vm --ingress cloudflare-tunnel 
 eggy coolify --provider google-cloud --provision-vm --dry-run
 ```
 
-See also [Automated Provisioning](/guides/provisioning#4-self-hosted-coolify-v4-zero-trust-vps-provisioning-eggy-coolify) and [`eggy vercel`](/cli/vercel).
+See also [Automated Provisioning](/guides/provisioning#4-self-hosted-coolify-v4-zero-trust-vps-provisioning-eggy-coolify), [`eggy vercel`](/cli/vercel), and [`eggy slack`](/cli/slack).

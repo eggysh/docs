@@ -40,6 +40,7 @@
     "lint": "eslint --max-warnings=0 .",
     "typecheck": "next typegen && tsc --noEmit",
     "check:security": "node scripts/verify-security.mjs && node scripts/verify-production-readiness.mjs",
+    "security:deepsec": "pnpm dlx deepsec init --max-cost-usd 10 --max-duration 30m",
     "check:ui": "node scripts/verify-design-system.mjs",
     "check:nextjs": "node scripts/verify-nextjs-best-practices.mjs",
     "check:production": "node scripts/verify-production-readiness.mjs",

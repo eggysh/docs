@@ -1,6 +1,6 @@
 ---
 title: "Eggy Documentation"
-description: "Complete developer handbook for Eggy — Zero-PAT GitHub Governance, 3-Tier Zero-Sync-Commit GitFlow, Automated Provisioning, Full-Stack Scaffolding, 73+ 3rd-Party Integrations, and all 37 CLI Commands."
+description: "Complete developer handbook for Eggy — Zero-PAT GitHub Governance, 3-Tier Zero-Sync-Commit GitFlow, Automated Provisioning, Full-Stack Scaffolding, 73+ 3rd-Party Integrations, and all 38 CLI Commands."
 slug: "/"
 order: 0
 ---
@@ -16,7 +16,7 @@ Eggy spans five tightly synchronized open-source and SaaS packages built around 
 | Service | Package / Origin | Role in the Eggy Ecosystem |
 | :--- | :--- | :--- |
 | **Eggy Core** | `@eggysh/core` | Zero-dependency Node 24 Single Source of Truth with [14 programmatic SDK subpath exports](/guides/scaffolding#programmatic-sdk-zero-dependency-ssot-sync-eggyshcore), Base62 Preset-Token codec, shadcn/ui preset, 73-provider Integration Catalog, and SHA-256 consumer synchronization. |
-| **Eggy CLI** | `@eggysh/cli` | Zero-dependency Node 24 terminal CLI covering all 37 commands: repository creation, brownfield adoption, daily governed commits/PRs, Dependabot pool promotion, SemVer releases, Vercel & Coolify provisioning, and Eggy Studio Cloud parity. |
+| **Eggy CLI** | `@eggysh/cli` | Zero-dependency Node 24 terminal CLI covering all 38 commands: repository creation, brownfield adoption, daily governed commits/PRs, Dependabot pool promotion, SemVer releases, Vercel, Coolify, & Slack Operations Hub provisioning, and Eggy Studio Cloud parity. |
 | **GitHub Marketplace Action** | `@eggysh/gitops` | Zero-dependency Node 24 GitHub Action supporting `auto`, `token`, `issue`, `pr-validate`, `pr-merge`, `pr-close`, and `release` modes with single-step OIDC token exchange and automatic post-job revocation. |
 | **Eggy Studio** | [`eggy.sh`](https://eggy.sh) & `api.eggy.sh` | Visual `/create` architecture builder, GitHub-style Spaces, SVG Git Graph, 12-category 3rd-Party Integrations Hub & encrypted Vault, PR/OIDC Policy Simulator, OIDC Token Broker, and Cloud Ed25519 SSHSIG tag signer. |
 | **Eggy Docs** | `docs.eggy.sh` | Strict 3-pane Next.js 16 + shadcn/ui documentation suite across Production, Staging, Hotfix, Development, and Local environments, enforced by 100% test coverage, zero-warning ESLint, and security verification. |
@@ -69,7 +69,7 @@ Eggy isolates every stage with dedicated subdomains, stage-scoped GitHub Apps, a
 - [Eggy GitOps Marketplace Action](/guides/gitops)
 - [Zero-PAT OIDC & Supply-Chain Security Architecture](/guides/security-oidc)
 - [4-Stage Multi-Target Distribution](/guides/distribution)
-- [Eggy CLI Overview & Master 37-Command Index](/guides/cli)
+- [Eggy CLI Overview & Master 38-Command Index](/guides/cli)
 
 ### Complete CLI Command & Flag Reference
 
@@ -79,5 +79,7 @@ Eggy isolates every stage with dedicated subdomains, stage-scoped GitHub Apps, a
 - [`eggy deps`](/cli/deps) & [`eggy dependabot`](/cli/dependabot)
 - [`eggy vercel`](/cli/vercel)
 - [`eggy coolify`](/cli/coolify)
+- [`eggy slack`](/cli/slack)
+- [`eggy npm`](/cli/npm)
 - [Eggy Studio Cloud CLI](/cli/studio)
 - [Account, Profile, Billing, Daemon & Manual](/cli/account)

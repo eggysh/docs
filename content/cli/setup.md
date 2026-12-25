@@ -111,7 +111,7 @@ eggy create [name|owner/name] [options]
 | `--[no-]surface-dashboard` | `true` | Enable or disable Dashboard Shell surface. |
 | `--[no-]surface-profile` | `true` | Enable or disable User Profile & Security surface. |
 | `--[no-]surface-cookie-dialog` | `true` | Enable or disable non-blocking Cookie Consent surface. |
-| `--[no-]surface-backoffice` | `true` *(on fullstack `web + backend`)* | Enable or disable dedicated VPN-only Backoffice app (`apps/backoffice`, alias: `--[no-]backoffice`) with 100% isolated staff auth/2FA (`{BrandName} Backoffice` QR), `pnpm backoffice:bootstrap-owner` generated first-time owner password + HTML email + 4-step security onboarding, Passkey-primary + Google + Email/Password default login, and 8 operational tabs. |
+| `--[no-]surface-backoffice` | `true` *(on fullstack `web + backend`)* | Enable or disable dedicated VPN-only Backoffice app (`apps/backoffice`, alias: `--[no-]backoffice`) with 100% isolated staff auth/2FA (`{BrandName} Backoffice` QR), `$0` Serverless Tailscale Control-Plane OAuth (2-Tier CGNAT/NAT64 + Per-OS `4s` disconnect gate), turnkey `pnpm backoffice:provision` & `pnpm backoffice:bootstrap-owner` onboarding email, Passkey-primary + Google + Email/Password default login, and operational tabs. |
 | `--[no-]backoffice` | `true` *(on fullstack `web + backend`)* | Ergonomic alias for `--[no-]surface-backoffice` (auto-checked by default for fullstack `web + backend`; auto-enables `backoffice.<domain>` unless `--no-backoffice-subdomain` is passed). |
 
 ### Backend, Multi-Database & NestJS Suite Flags
@@ -186,7 +186,11 @@ eggy create [name|owner/name] [options]
 | `--thinking-level <level>` | `high` | Initial AI prompt thinking level: `low`, `medium`, `high`, `max`. |
 | `--ai-prompt <text\|@file>` | — | Initial AI product prompt written to `eggy/INITIAL_AI_PROMPT.md`. |
 | `--execute-ai-prompt` | `false` | Request autonomous AI agent build execution (available in Eggy Desktop App). |
-| `--messaging-provider <prov>` | `none` | Team ChatOps preset: `slack`, `discord`, `telegram`, or `none`. |
+| `--messaging-provider <prov>` | `none` | Team ChatOps preset: `slack` ([`eggy slack`](/cli/slack)), `discord`, `telegram`, or `none`. |
+| `--[no-]slack` | `false` | Opt-in turnkey Slack Operations Hub provisioning (`eggy slack`) during `eggy create` (disabled by default). |
+| `--slack-preset <full\|compact>` | `full` | Channel topology when `--slack` is enabled: `full` (24 channels) or `compact` (8 channels). |
+| `--slack-prefix <slug>` | Clean unprefixed | Optional channel prefix when `--slack` is enabled. |
+| `--slack-on-conflict <policy>` | `prefix-conflict` | Smart Collision Guard policy when `--slack` is enabled: `prefix-conflict`, `reuse`, or `prefix-all`. |
 | `--pm-provider <provider>` | `none` | Project management preset: `linear`, `notion`, `clickup`, `jira`, or `none`. |
 | `--container-registry <prov>` | `none` | Container registry preset: `docker` or `none`. |
 | `--phone <e164>` | — | Optional phone number for WhatsApp & SMS Gateway setup (`+62` -> Zenziva, Global -> Twilio). |

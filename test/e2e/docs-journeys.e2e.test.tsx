@@ -21,7 +21,7 @@ import TermsPage from "@/app/terms/page"
 import { buildDocumentationSite } from "@/build-docs.mjs"
 import { getAllDocs, getDocSearchEntries } from "@/lib/docs-server"
 
-describe("End-to-end documentation build -> search manifest -> all 20 pages -> legal -> health & feedback journey", () => {
+describe("End-to-end documentation build -> search manifest -> all 21 pages -> legal -> health & feedback journey", () => {
   test("completes full reader, search, legal, health probe, and feedback submission journey", async () => {
     const distTemp = mkdtempSync(join(tmpdir(), "eggy-docs-e2e-dist-"))
     const pubTemp = mkdtempSync(join(tmpdir(), "eggy-docs-e2e-pub-"))
@@ -39,8 +39,8 @@ describe("End-to-end documentation build -> search manifest -> all 20 pages -> l
         version: "0.3.0",
         useGitHistory: false,
       })
-      assert.equal(distManifest.pageCount, 20)
-      assert.equal(pubManifest.pageCount, 20)
+      assert.equal(distManifest.pageCount, 21)
+      assert.equal(pubManifest.pageCount, 21)
       assert.equal(existsSync(join(pubTemp, "search-manifest.json")), true)
       assert.equal(existsSync(join(pubTemp, "health.json")), true)
       assert.equal(existsSync(join(pubTemp, "version.json")), true)
@@ -51,7 +51,7 @@ describe("End-to-end documentation build -> search manifest -> all 20 pages -> l
         pageCount: number
         pages: Array<{ slug: string; title: string; headings: unknown[] }>
       }
-      assert.equal(parsedSearchManifest.pageCount, 20)
+      assert.equal(parsedSearchManifest.pageCount, 21)
 
       // 2. Search index parity between public search-manifest.json and server getDocSearchEntries()
       const liveSearchEntries = getDocSearchEntries()
@@ -60,7 +60,7 @@ describe("End-to-end documentation build -> search manifest -> all 20 pages -> l
         parsedSearchManifest.pages.map((p) => p.slug)
       )
 
-      // 3. Render Home Page (/) and all 19 [...slug] guide/CLI routes end-to-end
+      // 3. Render Home Page (/) and all 20 [...slug] guide/CLI routes end-to-end
       const assertTablesAndProseClean = (html: string, label: string) => {
         assert.equal(
           html.includes("wrap-anywhere"),
@@ -121,7 +121,7 @@ describe("End-to-end documentation build -> search manifest -> all 20 pages -> l
       )
 
       const slugParamsList = generateStaticParams()
-      assert.equal(slugParamsList.length, 19)
+      assert.equal(slugParamsList.length, 20)
 
       const docsBySlug = new Map(getAllDocs().map((d) => [d.slug, d]))
       for (const { slug } of slugParamsList) {
@@ -183,7 +183,15 @@ describe("End-to-end documentation build -> search manifest -> all 20 pages -> l
       }
       assert.equal(healthBody.ok, true)
       assert.equal(healthBody.stage, "PROD")
-      assert.equal(healthBody.pageCount, 20)
+      assert.equal(healthBody.pageCount, 21)
+
+      // 5b. Turnkey Backoffice + $0 Serverless Tailscale guide renders cleanly end-to-end
+      const scaffoldingHtml = renderToStaticMarkup(
+        await DocsSlugPage({ params: Promise.resolve({ slug: ["guides", "scaffolding"] }) })
+      )
+      assert.match(scaffoldingHtml, /pnpm backoffice:provision/)
+      assert.match(scaffoldingHtml, /devices:core:read/)
+      assertTablesAndProseClean(scaffoldingHtml, "SSR /guides/scaffolding")
 
       // 6. Reader Feedback submission journey
       const originalFetch = globalThis.fetch

@@ -59,7 +59,7 @@ describe("GET /api/health Route Handler integration", () => {
       assert.equal(payload.stage, expectedStage)
       assert.equal(payload.site, expectedSite)
       assert.equal(payload.package, "@eggysh/docs")
-      assert.equal(payload.pageCount, 20)
+      assert.equal(payload.pageCount, 21)
       assert.equal(payload.release_version, `v${payload.version}`)
     }
   })
@@ -324,7 +324,7 @@ describe("POST /api/feedback Route Handler security, validation, rate-limit, and
 describe("docs-server.ts -> DocsMarkdownArticle full content integration", () => {
   test("parses and renders every real Markdown page in content/ through DocsMarkdownArticle with zero raw HTML leaks", () => {
     const docs = getAllDocs()
-    assert.equal(docs.length, 20)
+    assert.equal(docs.length, 21)
 
     const integrationsDoc = getDocBySlug("/guides/integrations")
     assert.ok(integrationsDoc)

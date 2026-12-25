@@ -76,19 +76,26 @@ Toggle which production UI surfaces are scaffolded via `--surfaces <csv>` (or `a
 | **Dashboard Shell** | Enabled | `--[no-]surface-dashboard` | Inset collapsible Sidebar, instant client-side switching, portrait auto-close, breadcrumb header, & clean version + stage footer. |
 | **User Profile & Security** | Enabled | `--[no-]surface-profile` | Circular canvas avatar crop/pan/zoom, linked Social OAuth accounts, WebAuthn Passkeys manager, Authenticator App TOTP 2FA + 10 HMAC recovery codes, and Multi-Channel Phone OTP. |
 | **Cookie Consent Dialog** | Enabled | `--[no-]surface-cookie-dialog` | Non-blocking GDPR-friendly consent banner with granular preference storage. |
-| **VPN-Only Backoffice App** | Enabled on Fullstack | `--[no-]backoffice` | Dedicated Next.js 16 operations console in `apps/backoffice` with Zero-Trust VPN gate, isolated staff auth/2FA/Passkey realm, `pnpm backoffice:bootstrap-owner` CSPRNG onboarding email, Passkey + Google + Email/Password login, Forgot/Reset Password, 8 operational tabs, and dedicated `backoffice.<domain>` subdomain. |
+| **VPN-Only Backoffice App** | Enabled on Fullstack | `--[no-]backoffice` | Dedicated Next.js 16 operations console in `apps/backoffice` with 2-Tier Zero-Trust VPN gate (`$0` Serverless Tailscale Control-Plane OAuth), isolated staff auth/2FA/Passkey realm, turnkey `pnpm backoffice:provision` & `pnpm backoffice:bootstrap-owner` onboarding email, Passkey + Google + Email/Password login, Forgot/Reset Password, operational tabs, and dedicated `backoffice.<domain>` subdomain. |
 
-### Backoffice Zero-Trust VPN Setup Guide
+### Backoffice Zero-Trust VPN & Automated Tailscale Setup Guide
 
-Backoffice fails closed with **HTTP 403** for public internet traffic so your admin console is never exposed on the open web:
+Backoffice fails closed with **HTTP 403** for public internet traffic so your admin console is never exposed on the open web. Eggy automates the full Tailscale + Owner bootstrap flow so you never hit first-connect `403` errors or first-disconnect shared-Wi-Fi leaks:
 
-1. **Tailscale (Recommended — Free, 2-Minute Zero-Config Setup):**
+1. **Option 1A — `$0` Serverless Tailscale Control-Plane OAuth (Recommended for Vercel & Serverless — Zero VPS / Zero Exit Node Required):**
    - Sign up free at `https://tailscale.com`, install the official **Tailscale** app (macOS, Windows, Linux, iOS, Android), and click **Connect** (or run `tailscale up`).
-   - **Local development:** Keep opening `http://localhost:3005/login` so browser WebAuthn Passkeys work natively; Backoffice detects your active local VPN tunnel interface automatically (`HTTP 200` when connected, `HTTP 403` when disconnected).
-   - **Production:** On a self-hosted VPS/Coolify, run `tailscale serve --bg 3005` with zero public ports open. On Vercel/serverless, route through a Tailscale Exit Node and add its static IP to `BACKOFFICE_VPN_ALLOWED_IPS`.
-2. **WireGuard (Self-Hosted Open-Source Alternative):**
+   - In the Tailscale Admin Console (`Settings -> OAuth clients`), create a least-privilege read-only OAuth client with **`devices:core:read`** scope and export `TAILSCALE_OAUTH_CLIENT_SECRET` (Eggy automatically derives the client ID from the secret prefix).
+   - Run **one turnkey command** — `eggy vercel` (or `pnpm backoffice:provision --vercel --verify-live`; append `--allow-cgnat-asn` or set `BACKOFFICE_TAILSCALE_ALLOW_CGNAT_ASN=1` when operators connect over mobile CGNAT / Dual-SIM / DNS64-NAT64 without an Exit Node). Eggy verifies your Tailscale tailnet & connected devices, generates `BACKOFFICE_VPN_HEADER_SECRET`, bootstraps your Superadmin Owner (`BACKOFFICE_OWNER_PASSWORD_HASH`) and sends the First-Time Owner Access email via Resend, and syncs all secrets to Vercel as **Sensitive** environment variables.
+   - **Why First-Time Connect & First-Time Disconnect Work Reliably:**
+     - **2-Tier CGNAT & IPv6 DNS64/NAT64 Engine:** Tier 1 matches exact public STUN endpoints + active device OS family in `0ms` with zero DNS calls by default; Tier 2 adds an explicit opt-in privacy-preserving anonymized `/24` IPv4 and `/48` IPv6 BGP ASN + ISO country continuity pre-filter (`BACKOFFICE_TAILSCALE_ALLOW_CGNAT_ASN=1` or `pnpm backoffice:provision --vercel --allow-cgnat-asn`, never sending full host IPs or `/64`/`/128` interface IDs over DNS) ahead of mandatory Passkey/2FA + Staff RBAC to eliminate `403` errors on mobile/fiber CGNAT, Dual-SIM phones, and IPv6 NAT64 carriers (and is hard-disabled whenever `BACKOFFICE_TAILSCALE_STRICT_EXACT_IP=1`).
+     - **Per-OS Family Isolation + `4s` Disconnect Revocation:** Backoffice verifies the requesting device OS (`macOS`, `iOS`, `Windows`, `Linux`, `Android`) against active connected tailnet devices with a `4s` snapshot TTL, so turning Tailscale OFF on your laptop re-locks Backoffice with HTTP 403 within 4 seconds even when your phone stays connected on the same Wi-Fi.
+     - **Local development:** Keep opening `http://localhost:3005/login` so browser WebAuthn Passkeys work natively; Backoffice detects your active local VPN tunnel interface automatically (`HTTP 200` when connected, `HTTP 403` immediately when disconnected).
+     - **Google SSO & Passkey Isolation:** Google OAuth routes enforce the same async VPN check (redirecting blocked browsers cleanly to `/vpn-required`), and Backoffice Passkeys stay 100% isolated from end-user Dashboard Passkeys.
+2. **Option 1B — Self-Hosted VPS / Coolify Tailscale:**
+   - Install Tailscale on your VPS (`eggy coolify --network-security tailscale`) and serve Backoffice privately via `tailscale serve --bg 3005` with zero public ports open.
+3. **Option 2 — WireGuard (Self-Hosted Open-Source Alternative):**
    - Deploy WireGuard (e.g., `wg-easy` Docker) on your private VPS, import the generated `.conf` file or scan the QR code in the official **WireGuard** client app, click **Activate**, and add the VPS public IP to `BACKOFFICE_VPN_ALLOWED_IPS` (or subnet to `BACKOFFICE_VPN_ALLOWED_CIDRS`).
-3. **Zero-Trust Cloud Tunnel Header (Serverless Alternative):**
+4. **Option 3 — Zero-Trust Cloud Tunnel Header (Serverless Alternative):**
    - Place Cloudflare Tunnel (`cloudflared`) or a private ingress proxy in front of Backoffice and forward the constant-time secret header (`BACKOFFICE_VPN_HEADER_NAME` + `BACKOFFICE_VPN_HEADER_SECRET`).
 
 ## Backend, ORM & Multi-Database Compatibility Matrix

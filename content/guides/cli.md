@@ -1,13 +1,13 @@
 ---
 title: "Eggy CLI Overview & Master Index"
-description: "Complete architecture and master 37-command index for @eggysh/cli with global options, automation flags, and direct links to every command and flag reference."
+description: "Complete architecture and master 38-command index for @eggysh/cli with global options, automation flags, and direct links to every command and flag reference."
 slug: "/guides/cli"
 order: 9
 ---
 
 # Eggy CLI Reference
 
-`@eggysh/cli` is a **zero-runtime-dependency Node 24+ CLI** providing end-to-end local and cloud automation for GitHub repository creation, brownfield adoption, strict GitFlow delivery, Dependabot pool management, SemVer releases, Vercel & Coolify v4 provisioning, and full Eggy Studio Cloud parity.
+`@eggysh/cli` is a **zero-runtime-dependency Node 24+ CLI** providing end-to-end local and cloud automation for GitHub repository creation, brownfield adoption, strict GitFlow delivery, Dependabot pool management, SemVer releases, Vercel, Coolify v4, & Slack Operations Hub provisioning, and full Eggy Studio Cloud parity.
 
 ## Installation & Quick Invocation
 
@@ -39,7 +39,7 @@ eggy version --doctor
 - **Idempotent Task Provisioning & Default Release Freeze**: Never create branches manually with `git checkout -b` or `git switch -c`. Running `eggy task` idempotently creates or reuses the 1:1 GitHub Issue and checks out `<type>/<slug>` from `origin/dev`. Ephemeral `release/*` and `hotfix/v*` lanes strictly accept non-breaking `fix/*` branches only, newer `dev` commits stay frozen out of active releases by default, and merged topic branches are automatically pruned so idle local clones keep only standing `main` and `dev` branches.
 - **Secure Local Credentials**: Eggy SaaS Cloud sessions live at `~/.config/eggy/credentials.json` with 0600 permissions inside a 0700 directory; secrets for integrations and passwords are read strictly from environment variables.
 
-## Master 37-Command Index
+## Master 38-Command Index
 
 ### Setup & Governance Adoption
 
@@ -70,12 +70,13 @@ eggy version --doctor
 | **`eggy hotfix`** | `hf` | Cut `hotfix/v<ver>` from `main`, open `fix:` Issue, & check out `fix/<slug>` | [`eggy hotfix`](/cli/release#eggy-hotfix) |
 | **`eggy rollback`** | `undo` | Prepare an auditable signed monotonic patch revert without deleting tags | [`eggy rollback`](/cli/release#eggy-rollback) |
 
-### Cloud, Self-Hosted, & NPM OIDC Provisioning
+### Cloud, Self-Hosted, ChatOps, & NPM OIDC Provisioning
 
 | Command | Aliases | Summary | Full Flags Reference |
 | :--- | :--- | :--- | :--- |
 | **`eggy vercel`** | `serverless` | Link Vercel Serverless project, wire Supabase/Neon + NestJS suite + 3rd-party APIs, & sync envs | [`eggy vercel`](/cli/vercel) |
 | **`eggy coolify`** | `self-host`, `selfhost`, `vps` | Provision & harden a self-hosted Coolify v4 VPS over Ed25519 SSH with Tailscale, Resend, & R2 | [`eggy coolify`](/cli/coolify) |
+| **`eggy slack`** | `chatops`, `slack-ops` | Provision Zero-PII 24-channel Slack Operations Hub, Smart Collision Guard, 9 webhook bridges, & private secret sync | [`eggy slack`](/cli/slack) |
 | **`eggy npm`** | `npmjs`, `trust-npm` | Configure 1-time tokenless `npmjs.com` OIDC Trusted Publishing | [`eggy npm`](/cli/npm) |
 
 ### Eggy Studio Workspaces, Graph, Config & Observability

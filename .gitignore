@@ -30,6 +30,8 @@ yarn-error.log*
 *.key
 .env*
 !.env.example
+# Vercel Labs Deepsec local audit workspace, AI Gateway links & vulnerability findings
+.deepsec/
 
 # Editor & IDE Directories
 .idea/
