@@ -50,4 +50,4 @@ Community pull requests for guides, CLI references, and typo fixes are welcome v
 
 Copyright (c) 2026 Eggy. Author: [Muhammad Rendra](https://github.com/mnrendra). Licensed under the [MIT License](./LICENSE). See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
 
-All third-party product names and brand marks displayed for technical documentation (including GitHub, Google, Apple, Microsoft, Meta, AWS, Vercel, Supabase, Neon, Cloudflare, Resend, Polar.sh, Stripe, Coolify, Slack, Docker, npm, and Tauri) are trademarks of their respective owners and are excluded from the MIT license grant. Eggy is an independent platform and is not affiliated with, sponsored by, or endorsed by any third-party provider.
+All third-party product names and brand marks displayed for technical documentation (including GitHub, Google, Apple, Microsoft, Meta, AWS, Vercel, Supabase, Neon, Cloudflare, Resend, Polar.sh, Stripe, Coolify, Slack, Docker, npm, CodeRabbit, Codecov, and Tauri) are trademarks of their respective owners and are excluded from the MIT license grant. Eggy is an independent platform and is not affiliated with, sponsored by, or endorsed by any third-party provider.

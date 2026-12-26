@@ -46,9 +46,10 @@ eggy create [name|owner/name] [options]
 | `--bot-assignee <login>` | — | Optional GitHub bot account login to assign automated init issues to. |
 | `--eggy <slug\|none>` | `eggysh` | Eggy GitHub App slug to auto-install (`none` switches to standalone Actions mode). |
 | `--gitops-mode <app\|actions>` | `app` *(with `--eggy`)* | Scaffolding engine mode: `app` or standalone `actions`. |
-| `--reviewer <coderabbit\|none>` | `coderabbit` | Automated AI PR reviewer app. |
+| `--reviewer <coderabbit\|none>` | `coderabbit` | Automated AI PR reviewer app (scaffolds `.coderabbit.yaml` with `profile: "quiet"` & `min_blocking_severity: "major"` plus `eggy/CODE_REVIEW_ZERO_PING_PONG.md`). |
 | `--reviewer-plan <free\|pro>` | `free` | CodeRabbit plan tier. |
 | `--[no-]reviewer-drafts` | `false` | Auto-review Draft PRs before Ready for Review. |
+| `--[no-]coderabbit-cli` | `true` *(when `--reviewer coderabbit`)* | Detect or install the optional local `coderabbit` CLI (`CR_CLI_SKIP_LOGIN=1`, PII-redacted `auth status --agent` check; non-blocking if skipped or offline). |
 | `--tester <codecov\|none>` | `codecov` | Automated test coverage app. |
 | `--tester-plan <free\|pro>` | `free` | Codecov plan tier. |
 | `--merger <builtin\|mergify\|none>` | `builtin` | Automated squash merger engine. |
@@ -292,7 +293,7 @@ Clones an Eggy-governed repository created on [Eggy Studio `/create`](https://eg
 eggy init [options]
 ```
 
-Adopts any existing brownfield or polyglot GitHub repository (Node.js, Go, Rust, Python, JVM, .NET, Ruby, or PHP) into Eggy governance non-destructively: detects the ecosystem, applies repository security hardening, immutable tag rulesets, signed branch rulesets, Eggy/CodeRabbit/Codecov GitHub Apps, Day-0 `chore: dependabot` pool, `.github/eggy.json`, `.githooks/*`, `.coderabbit.yaml`, `codecov.yml`, `scripts/verify-security.mjs`, and AI agent instructions (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `eggy/GITFLOW_STRICT.md`, `eggy/AI_AUTOPILOT.md`) enforcing Eggy's **5 Strict Mandatory Task Rules** (zero untested code across automated unit/integration/component/E2E tests, `README.md` sync, 100% task-end test execution, mandatory ESLint `--max-warnings=0`, and `pnpm check:security` zero-risk security checks).
+Adopts any existing brownfield or polyglot GitHub repository (Node.js, Go, Rust, Python, JVM, .NET, Ruby, or PHP) into Eggy governance non-destructively: detects the ecosystem, applies repository security hardening, immutable tag rulesets, signed branch rulesets, Eggy/CodeRabbit/Codecov GitHub Apps, optional turnkey local `coderabbit` CLI detection/setup (`--[no-]coderabbit-cli`), Day-0 `chore: dependabot` pool, `.github/eggy.json`, `.githooks/*`, `.coderabbit.yaml` (`profile: "quiet"`, `min_blocking_severity: "major"`), `codecov.yml`, `scripts/verify-security.mjs`, and AI agent instructions (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `eggy/GITFLOW_STRICT.md`, `eggy/AI_AUTOPILOT.md`, `eggy/CODE_REVIEW_ZERO_PING_PONG.md`) enforcing Eggy's **5 Strict Mandatory Task Rules** (zero untested code across automated unit/integration/component/E2E tests, `README.md` sync, 100% task-end test execution, mandatory ESLint `--max-warnings=0`, and `pnpm check:security` zero-risk security checks).
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
@@ -301,6 +302,7 @@ Adopts any existing brownfield or polyglot GitHub repository (Node.js, Go, Rust,
 | `--dev-branch <name>` | `dev` | Integration development branch name. |
 | `--account-type <personal\|organization>` | `personal` | Governance review preset. |
 | `--eggy <slug\|none>` | `eggysh` | Eggy GitHub App slug to verify/install. |
+| `--[no-]coderabbit-cli` | `true` | Detect or install the optional local `coderabbit` CLI (`CR_CLI_SKIP_LOGIN=1`, PII-redacted auth check; non-blocking if offline or skipped). |
 | `--overwrite` | `false` | Replace existing governance workflow files. |
 | `--dry-run` | `false` | Preview detected ecosystem and planned files without writing or calling APIs. |
 | `--timeout-ms <ms>` | `15000` | Per-request HTTP timeout in milliseconds. |
