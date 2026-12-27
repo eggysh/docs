@@ -148,7 +148,7 @@ Every scaffolded repository includes a standardized governance layer protected b
   pre-merge-commit            # Blocks unauthorized local merges onto protected branches
   pre-push                    # Protected ref & force-push guard
   reference-transaction       # Guards local ref history rewrites
-.coderabbit.yaml              # Automated AI code review config (Free/Pro)
+.coderabbit.yaml              # Automated AI code review config (profile: "quiet", min_blocking_severity: "major")
 codecov.yml                   # OIDC coverage thresholds (default 80% patch target)
 eslint.config.mjs             # Strict zero-warning ESLint v10 flat config (--max-warnings=0)
 AGENTS.md / CLAUDE.md / GEMINI.md  # Universal AI agent entrypoints referencing eggy/*.md
@@ -156,6 +156,7 @@ eggy/
   README.md                   # Governance overview
   GITFLOW_STRICT.md           # Non-negotiable GitFlow, 5 strict mandatory task rules (zero untested code), & per-prompt eggy commit rule
   AI_AUTOPILOT.md             # Autonomous agent execution, 5 strict task rules (100% tests, README, ESLint, check:security), & safety rules
+  CODE_REVIEW_ZERO_PING_PONG.md # Direct Minimal CodeRabbit review contract (Critical/Major-only fixes, non-blocking Minor/Trivial, zero over-engineering)
   DESIGN_SYSTEM.md            # Locked shadcn b44FiwNyC specification (for web projects)
   NEXTJS_BEST_PRACTICES.md    # App Router Server Component & CSP/HSTS rules (for Next.js)
   PRODUCTION_READINESS.md     # Production security, health probes, & audit checklist

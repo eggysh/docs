@@ -111,7 +111,7 @@ Executes governed local staging, remote-first `origin/<base>` sync with offline 
 eggy push [options]
 ```
 
-Runs `eggy commit` first, pushes the branch to `origin`, synchronizes `1 Issue = 1 Branch = 1 PR`, opens/updates a **Draft PR**, gates CI & Codecov with live progress heartbeats, promotes to **Ready for Review**, gates **CodeRabbit** AI review (or hands off to Eggy Cloud via `--async`), squash-merges into `<dev-branch>`, deletes the remote branch, checks out `<dev-branch>`, fetches & prunes, and cleans stale local branches.
+Runs `eggy commit` first, pushes the branch to `origin`, synchronizes `1 Issue = 1 Branch = 1 PR`, opens/updates a **Draft PR**, gates CI & Codecov with live progress heartbeats, promotes to **Ready for Review**, gates **CodeRabbit** AI review on the **exact current `headSha`** (ignoring stale `CHANGES_REQUESTED` reviews from superseded commit SHAs while a fresh review is in flight, blocking strictly on `Critical`/`Major` `CHANGES_REQUESTED` reviews under `min_blocking_severity: "major"`, and treating `Minor`/`Trivial`-only advisory comments as non-blocking; or hands off to Eggy Cloud via `--async`), squash-merges into `<dev-branch>`, deletes the remote branch, checks out `<dev-branch>`, fetches & prunes, and cleans stale local branches.
 
 ### All `eggy push` Flags
 

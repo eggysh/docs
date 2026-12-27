@@ -188,13 +188,13 @@ Manages the optional local loopback IPC daemon on `127.0.0.1`, bearer-authentica
 eggy version [options]
 ```
 
-Displays the installed `@eggysh/cli` SemVer version or runs offline toolchain & workspace governance diagnostics for Node 24+, Git, GitHub CLI, and `.github/eggy.json` with zero network requests and credential-scrubbed subprocess probes.
+Displays the installed `@eggysh/cli` SemVer version or runs offline toolchain & workspace governance diagnostics for Node 24+, Git, GitHub CLI, optional local `coderabbit` CLI readiness (with email/PII redacted from auth status output), and `.github/eggy.json` with zero network requests and credential-scrubbed subprocess probes.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
 | `-s, --short` | `true` *(default)* | Print only the bare SemVer version string. |
-| `-V, --verbose` | `false` | Show Node 24+ engine status, OS/arch, OpenSSL, Git & GitHub CLI versions, and workspace governance. |
-| `--doctor` | `false` | Verify local toolchain readiness for Node 24+, Git, and GitHub CLI, exiting non-zero if missing. |
+| `-V, --verbose` | `false` | Show Node 24+ engine status, OS/arch, OpenSSL, Git, GitHub CLI, & optional CodeRabbit CLI status, and workspace governance. |
+| `--doctor` | `false` | Verify local toolchain readiness for Node 24+, Git, and GitHub CLI (exiting non-zero if a required tool is missing) plus non-blocking optional `coderabbit` CLI & auth status. |
 | `--json` | `false` | Output structured JSON metadata. |
 | `-h, --help` | `false` | Show command help. |
 
