@@ -49,6 +49,7 @@ Supported conventions: `feat`, `fix` (default `dev`, or `--hotfix` / `--release`
 | `--hotfix` | `false` | (`eggy task fix` only) Cut `fix/*` branch from `<hotfix-branch>` instead of `<dev-branch>`. |
 | `--release [vX.Y.Z]` | `false` | (`eggy task fix` only) Cut `fix/*` branch from active `release/v*` branch instead of `<dev-branch>`. |
 | `--release-branch <name>` | — | (`eggy task fix` only) Explicit `release/v<semver>` branch target. |
+| `--cherry-pick <sha>` | — | (`eggy task fix --release\|--hotfix` only, `[NOT RECOMMENDED]`) Cherry-pick a non-breaking fix commit onto the newly created branch before full CI/CodeRabbit verification. |
 | `--carry`, `--pop-stash` | `true` *(default)* | Automatically re-apply stashed local changes onto the newly checked-out branch (`--no-carry` keeps stash). |
 | `-d, --desc <text\|file\|@file>` | — | Issue description text or path to a Markdown/text file (alias: `--description`). |
 | `--desc-file <path>` | — | Explicitly read Issue description from a file path. |
@@ -111,7 +112,7 @@ Executes governed local staging, remote-first `origin/<base>` sync with offline 
 eggy push [options]
 ```
 
-Runs `eggy commit` first, pushes the branch to `origin`, synchronizes `1 Issue = 1 Branch = 1 PR`, opens/updates a **Draft PR**, gates CI & Codecov with live progress heartbeats, promotes to **Ready for Review**, gates **CodeRabbit** AI review (or hands off to Eggy Cloud via `--async`), squash-merges into `<dev-branch>`, deletes the remote branch, checks out `<dev-branch>`, fetches & prunes, and cleans stale local branches.
+Runs `eggy commit` first, pushes the branch to `origin`, synchronizes `1 Issue = 1 Branch = 1 PR`, opens/updates a **Draft PR**, gates CI & Codecov with live progress heartbeats, promotes to **Ready for Review**, gates **CodeRabbit** AI review on the **exact current `headSha`** (ignoring stale `CHANGES_REQUESTED` reviews from superseded commit SHAs while a fresh review is in flight, blocking strictly on `Critical`/`Major` `CHANGES_REQUESTED` reviews under `min_blocking_severity: "major"`, and treating `Minor`/`Trivial`-only advisory comments as non-blocking; or hands off to Eggy Cloud via `--async`), squash-merges into `<dev-branch>`, deletes the remote branch, checks out `<dev-branch>`, fetches & prunes, and cleans stale local branches.
 
 ### All `eggy push` Flags
 
@@ -133,6 +134,7 @@ Runs `eggy commit` first, pushes the branch to `origin`, synchronizes `1 Issue =
 | `-f, --file <path>` | *(repeatable)* | Commit only the specified repository file/path. |
 | `--check` | `false` | Run incremental TypeScript, ESLint, & targeted unit tests before pushing. |
 | `--skip-verify` | `false` | Skip fast local governance verifier scripts before pushing. |
+| `--[no-]coderabbit-cli` | `false` | Opt-in pre-push local `coderabbit review` execution (disabled by default so normal Micro-PR pushes rely on fast Cloud auto-approvals). |
 | `--next <type/slug>` | — | Automatically check out a fresh local work branch after squash-merging. |
 | `--draft-only` | `false` | Commit, push, and open/update Draft PR without waiting for checks or merging. |
 | `--ready-only` | `false` | Gate CI/Codecov & CodeRabbit and mark Ready for Review without auto-merging (ideal for org human reviews). |
@@ -146,7 +148,7 @@ Runs `eggy commit` first, pushes the branch to `origin`, synchronizes `1 Issue =
 | `--json` | `false` | Output structured JSON result. |
 | `-h, --help` | `false` | Show command help. |
 
-> **Unprotected Repository Warnings (`eggy push`):** When pushing to an unprotected branch (such as a Private repository on GitHub Free), `eggy push` proceeds under Eggy's software CI, base-drift, and Organization peer-review guards (with automatic non-Draft PR fallback on Free org repos) while printing a persistent warning reminding you to upgrade GitHub (Pro/Team) or run `eggy init`.
+> **Unprotected Repository Warnings (`eggy push`):** When pushing to an unprotected branch (such as a Private repository on GitHub Free), `eggy push` proceeds under Eggy's software CI, base-drift, and Organization peer-review guards (with automatic non-Draft PR fallback on Free org repos) while printing a persistent warning reminding you to upgrade GitHub (Pro/Team) or run `eggy init`. You can also monitor active PR CI and CodeRabbit review completion from the terminal via the `eggy watch <pr-number> [--repo <owner/repo>] [--auto-trigger] [--interval-sec 5] [--timeout-sec 1800] [--json]` shorthand.
 
 ---
 
@@ -189,6 +191,7 @@ Fetches and prunes remote-tracking refs & tags across `origin`, prunes stale wor
 | `--clean` | `false` | Also prune never-pushed local branches with 0 unmerged changes and 100%-redundant manual stashes while preserving any unique unmerged work. |
 | `--prune-remote` | `true` (online) | Prune stale merged/orphan/already-released remote branches on `origin` that have 0 open PRs and 0 open linked Issues. |
 | `--no-prune-remote` | `false` | Skip remote garbage-branch pruning on `origin`. |
+| `--resolve <theirs\|ours>` | — | Deterministic conflict resolution strategy during base synchronization. |
 | `--dry-run` | `false` | Preview local branch & stash plan without fetching or mutating refs. |
 | `--json` | `false` | Output structured JSON result. |
 | `-h, --help` | `false` | Show command help. |

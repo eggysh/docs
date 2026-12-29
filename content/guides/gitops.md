@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - id: gitops
-        uses: eggysh/gitops@ef3958556182c37dfe5d7a06fc38ba245d19e906 # v0.5.0
+        uses: eggysh/gitops@2ba7447c5114cff9dc00f7e9686745cacfbbc713 # v0.5.2
         with:
           use-oidc: "true"
           github-token: ${{ github.token }}

@@ -85,9 +85,9 @@ Backoffice fails closed with **HTTP 403** for public internet traffic so your ad
 1. **Option 1A — `$0` Serverless Tailscale Control-Plane OAuth (Recommended for Vercel & Serverless — Zero VPS / Zero Exit Node Required):**
    - Sign up free at `https://tailscale.com`, install the official **Tailscale** app (macOS, Windows, Linux, iOS, Android), and click **Connect** (or run `tailscale up`).
    - In the Tailscale Admin Console (`Settings -> OAuth clients`), create a least-privilege read-only OAuth client with **`devices:core:read`** scope and export `TAILSCALE_OAUTH_CLIENT_SECRET` (Eggy automatically derives the client ID from the secret prefix).
-   - Run **one turnkey command** — `eggy vercel` (or `pnpm backoffice:provision --vercel --verify-live`). Eggy verifies your Tailscale tailnet & connected devices, generates `BACKOFFICE_VPN_HEADER_SECRET`, bootstraps your Superadmin Owner (`BACKOFFICE_OWNER_PASSWORD_HASH`) and sends the First-Time Owner Access email via Resend, and syncs all secrets to Vercel as **Sensitive** environment variables.
+   - Run **one turnkey command** — `eggy vercel` (or `pnpm backoffice:provision --vercel --verify-live`; append `--allow-cgnat-asn` or set `BACKOFFICE_TAILSCALE_ALLOW_CGNAT_ASN=1` when operators connect over mobile CGNAT / Dual-SIM / DNS64-NAT64 without an Exit Node). Eggy verifies your Tailscale tailnet & connected devices, generates `BACKOFFICE_VPN_HEADER_SECRET`, bootstraps your Superadmin Owner (`BACKOFFICE_OWNER_PASSWORD_HASH`) and sends the First-Time Owner Access email via Resend, and syncs all secrets to Vercel as **Sensitive** environment variables.
    - **Why First-Time Connect & First-Time Disconnect Work Reliably:**
-     - **2-Tier CGNAT & IPv6 DNS64/NAT64 Engine:** Tier 1 matches exact public STUN endpoints in `0ms` with zero DNS calls; Tier 2 falls back to privacy-preserving anonymized `/24` IPv4 and `/48` IPv6 BGP ASN + ISO country continuity (never sending full host IPs or `/64`/`/128` interface IDs over DNS), eliminating `403` errors on mobile/fiber CGNAT, Dual-SIM phones, and IPv6 NAT64 carriers (opt out with `BACKOFFICE_TAILSCALE_STRICT_EXACT_IP=1`).
+     - **2-Tier CGNAT & IPv6 DNS64/NAT64 Engine:** Tier 1 matches exact public STUN endpoints + active device OS family in `0ms` with zero DNS calls by default; Tier 2 adds an explicit opt-in privacy-preserving anonymized `/24` IPv4 and `/48` IPv6 BGP ASN + ISO country continuity pre-filter (`BACKOFFICE_TAILSCALE_ALLOW_CGNAT_ASN=1` or `pnpm backoffice:provision --vercel --allow-cgnat-asn`, never sending full host IPs or `/64`/`/128` interface IDs over DNS) ahead of mandatory Passkey/2FA + Staff RBAC to eliminate `403` errors on mobile/fiber CGNAT, Dual-SIM phones, and IPv6 NAT64 carriers (and is hard-disabled whenever `BACKOFFICE_TAILSCALE_STRICT_EXACT_IP=1`).
      - **Per-OS Family Isolation + `4s` Disconnect Revocation:** Backoffice verifies the requesting device OS (`macOS`, `iOS`, `Windows`, `Linux`, `Android`) against active connected tailnet devices with a `4s` snapshot TTL, so turning Tailscale OFF on your laptop re-locks Backoffice with HTTP 403 within 4 seconds even when your phone stays connected on the same Wi-Fi.
      - **Local development:** Keep opening `http://localhost:3005/login` so browser WebAuthn Passkeys work natively; Backoffice detects your active local VPN tunnel interface automatically (`HTTP 200` when connected, `HTTP 403` immediately when disconnected).
      - **Google SSO & Passkey Isolation:** Google OAuth routes enforce the same async VPN check (redirecting blocked browsers cleanly to `/vpn-required`), and Backoffice Passkeys stay 100% isolated from end-user Dashboard Passkeys.
@@ -148,7 +148,7 @@ Every scaffolded repository includes a standardized governance layer protected b
   pre-merge-commit            # Blocks unauthorized local merges onto protected branches
   pre-push                    # Protected ref & force-push guard
   reference-transaction       # Guards local ref history rewrites
-.coderabbit.yaml              # Automated AI code review config (Free/Pro)
+.coderabbit.yaml              # Automated AI code review config (profile: "quiet", min_blocking_severity: "major")
 codecov.yml                   # OIDC coverage thresholds (default 80% patch target)
 eslint.config.mjs             # Strict zero-warning ESLint v10 flat config (--max-warnings=0)
 AGENTS.md / CLAUDE.md / GEMINI.md  # Universal AI agent entrypoints referencing eggy/*.md
@@ -156,6 +156,7 @@ eggy/
   README.md                   # Governance overview
   GITFLOW_STRICT.md           # Non-negotiable GitFlow, 5 strict mandatory task rules (zero untested code), & per-prompt eggy commit rule
   AI_AUTOPILOT.md             # Autonomous agent execution, 5 strict task rules (100% tests, README, ESLint, check:security), & safety rules
+  CODE_REVIEW_ZERO_PING_PONG.md # Direct Minimal CodeRabbit review contract (Critical/Major-only fixes, non-blocking Minor/Trivial, zero over-engineering)
   DESIGN_SYSTEM.md            # Locked shadcn b44FiwNyC specification (for web projects)
   NEXTJS_BEST_PRACTICES.md    # App Router Server Component & CSP/HSTS rules (for Next.js)
   PRODUCTION_READINESS.md     # Production security, health probes, & audit checklist

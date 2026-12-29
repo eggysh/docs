@@ -30,7 +30,11 @@ import TermsPage, {
   metadata as termsMetadata,
 } from "@/app/terms/page"
 import { AppProviders } from "@/components/app-providers"
-import { CookiePreferencesActionLink } from "@/components/cookie-preferences-action-link"
+import {
+  CookiePreferencesActionLink,
+  isBrowserGlobalPrivacyControlEnabled,
+  readStoredPreferenceFlag,
+} from "@/components/cookie-preferences-action-link"
 import { CodeBlockCard } from "@/components/docs/code-block-card"
 import { resolveDocIcon } from "@/components/docs/doc-nav-icons"
 import { DocsMarkdownArticle } from "@/components/docs/docs-markdown-article"
@@ -259,6 +263,9 @@ describe("All 14 custom UI components under docs/src/components/**", () => {
     assert.match(cookieInlineHtml, /aria-label="Cookie preferences"/)
     assert.match(cookieInlineHtml, />Cookie<\/a>/)
     assert.match(cookieInlineHtml, /Cookie Confirmation/)
+    assert.match(cookieInlineHtml, /Sec-GPC Honored/)
+    assert.equal(readStoredPreferenceFlag(), false)
+    assert.equal(isBrowserGlobalPrivacyControlEnabled(), false)
 
     const standaloneFooterHtml = renderToStaticMarkup(
       <SiteLegalFooter variant="standalone" stage="PROD" />
@@ -762,6 +769,10 @@ describe("All 21 untouched shadcn/ui primitives under docs/src/components/ui/*.t
 describe("All 9 Next.js App Router views & boundaries under docs/src/app/**", () => {
   test("renders RootLayout, DocsHomePage, DocsSlugPage, TermsPage, PrivacyPage, DocsLoading, NotFound, DocsError, and GlobalError", async () => {
     assert.ok(rootMetadata.metadataBase instanceof URL)
+    assert.deepEqual(rootMetadata.authors, [
+      { name: "Muhammad Rendra", url: "https://github.com/mnrendra" },
+    ])
+    assert.equal(rootMetadata.creator, "Muhammad Rendra")
     assert.equal(rootViewport.width, "device-width")
     const layoutHtml = renderToStaticMarkup(
       <RootLayout>

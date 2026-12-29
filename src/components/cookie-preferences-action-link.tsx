@@ -21,10 +21,30 @@ import { Separator } from "@/components/ui/separator"
 import { toast } from "@/lib/toast"
 import { CheckIcon, CookieIcon, ShieldCheckIcon } from "lucide-react"
 
-const COOKIE_CONSENT_NAME = "eggy_cookie_consent"
+export const COOKIE_CONSENT_NAME = "eggy_cookie_consent"
+export const COOKIE_CONSENT_UPDATED_EVENT = "eggy:cookie-consent-updated"
 const COOKIE_CONSENT_MAX_AGE_SECONDS = 365 * 24 * 60 * 60
 
-function readStoredPreferenceFlag(): boolean {
+export function isBrowserGlobalPrivacyControlEnabled(): boolean {
+  if (typeof navigator === "undefined") return false
+  const nav = navigator as Navigator & { globalPrivacyControl?: boolean | string; doNotTrack?: string }
+  return nav.globalPrivacyControl === true || nav.globalPrivacyControl === "1"
+}
+
+export function clearNonEssentialPreferenceStorage(): void {
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.removeItem("theme")
+    } catch {
+      // Ignore restricted storage contexts
+    }
+  }
+  if (typeof document !== "undefined") {
+    document.cookie = "sidebar_state=; Path=/; Max-Age=0; SameSite=Lax"
+  }
+}
+
+export function readStoredPreferenceFlag(): boolean {
   if (typeof document === "undefined") return false
   const prefix = `${COOKIE_CONSENT_NAME}=`
   for (const part of document.cookie.split(";")) {
@@ -37,7 +57,7 @@ function readStoredPreferenceFlag(): boolean {
   return false
 }
 
-function writeStoredPreferenceFlag(preferences: boolean): void {
+export function writeStoredPreferenceFlag(preferences: boolean): void {
   if (typeof document === "undefined") return
   const unixSec = Math.floor(Date.now() / 1000)
   const secure =
@@ -45,6 +65,12 @@ function writeStoredPreferenceFlag(preferences: boolean): void {
       ? "; Secure"
       : ""
   document.cookie = `${COOKIE_CONSENT_NAME}=v1.p${preferences ? "1" : "0"}.a0.${unixSec}; Path=/; Max-Age=${COOKIE_CONSENT_MAX_AGE_SECONDS}; SameSite=Lax${secure}`
+  if (!preferences) {
+    clearNonEssentialPreferenceStorage()
+  }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_UPDATED_EVENT, { detail: { preferences } }))
+  }
 }
 
 export interface CookiePreferencesActionLinkProps {
@@ -121,9 +147,10 @@ export function CookiePreferencesActionLink({
               Advertising &amp; Cross-Site Tracking
             </span>
             <Badge variant="outline">Always Off</Badge>
+            <Badge variant="outline">Sec-GPC Honored</Badge>
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Eggy Docs is cookie-free for reading and never loads ad or tracking cookies.
+            Eggy Docs is cookie-free for reading, honors Global Privacy Control (Sec-GPC: 1), and never loads ad or tracking cookies.
           </p>
         </div>
         <Badge variant="outline">Off</Badge>
