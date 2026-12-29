@@ -12,7 +12,7 @@ order: 14
 > **Prerequisite:** Requires `@eggysh/cli` **v0.3.0+**; use `@eggysh/cli@latest` so `npx` always resolves the latest published release.
 
 ```sh
-eggy dependabot [status|init-pool|rebase|promote] [<pr-number>] [options]
+eggy dependabot [status|init-pool|pool|check|rebase|promote] [<pr-number>] [options]
 ```
 
 ## Status

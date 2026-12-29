@@ -527,7 +527,7 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   // 3. All 26 inputs, 13 outputs, and v0.5.1 SHA pin in /guides/gitops
   const gitopsPage = pages.find((p) => p.slug === '/guides/gitops')
   assert.ok(gitopsPage)
-  assert.match(gitopsPage.body, /eggysh\/gitops@0a504bc5e8cd0aa22ffb123ac166526c53a4fa72 # v0\.5\.1/)
+  assert.match(gitopsPage.body, /eggysh\/gitops@2ba7447c5114cff9dc00f7e9686745cacfbbc713 # v0\.5\.2/)
   assert.match(gitopsPage.body, /All 26 Inputs/)
   assert.match(gitopsPage.body, /All 13 Outputs/)
   for (const token of ['ssh-signing-key', 'tagger-name', 'tagger-email', 'skipped', 'dev-sync-status']) {
@@ -540,11 +540,18 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   assert.match(scaffoldingPage.body, /@eggysh\/core\/mfa-webauthn/)
   assert.match(scaffoldingPage.body, /sync-consumers\.mjs/)
 
-  // 5. CLI command count reconciled to 38 on index.md
+  // 5. CLI command count reconciled to 39 on index.md, cli.md, distribution.md, and opengraph-image.tsx
   const indexPage = pages.find((p) => p.slug === '/')
-  assert.ok(indexPage)
-  assert.match(indexPage.body, /all 38 commands/)
-  assert.doesNotMatch(indexPage.body, /37-Command|all 37|36-Command|all 36/)
+  const cliGuidePage = pages.find((p) => p.slug === '/guides/cli')
+  const distGuidePage = pages.find((p) => p.slug === '/guides/distribution')
+  assert.ok(indexPage && cliGuidePage && distGuidePage)
+  assert.match(indexPage.body, /all 39 commands/)
+  assert.match(cliGuidePage.body, /Master 39-Command Index/)
+  assert.match(distGuidePage.body, /39-Command Index/)
+  for (const p of [indexPage, cliGuidePage, distGuidePage]) {
+    assert.doesNotMatch(p.body, /38-[Cc]ommand|all 38|37-[Cc]ommand|all 37|36-[Cc]ommand|all 36/)
+    assert.doesNotMatch(p.body, /@\^0\.1\./)
+  }
 
   // 6. Eggy 5 Strict Mandatory Task Rules documented in /cli/delivery and /guides/gitflow
   const deliveryPage = pages.find((p) => p.slug === '/cli/delivery')
@@ -643,5 +650,20 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   assert.ok(setupGuidePage && accountGuidePage)
   assert.match(setupGuidePage.body, /--\[no-\]coderabbit-cli/)
   assert.match(deliveryPage.body, /min_blocking_severity:\s*"major"/)
+  assert.match(deliveryPage.body, /--cherry-pick/)
+  assert.match(deliveryPage.body, /eggy watch/)
+  assert.match(deliveryPage.body, /--resolve/)
+  assert.match(depsDoc.body, /deps pool/)
+  assert.match(depsDoc.body, /deps check/)
   assert.match(accountGuidePage.body, /coderabbit/)
+  assert.match(accountGuidePage.body, /upgrade\|cancel/)
+  const vercelGuidePage = pages.find((p) => p.slug === '/cli/vercel')
+  assert.ok(vercelGuidePage)
+  assert.match(vercelGuidePage.body, /--from-env/)
+  const cocTxt = readFileSync(new URL('../CODE_OF_CONDUCT.md', import.meta.url), 'utf8')
+  assert.doesNotMatch(cocTxt, /reported to the \[/)
+  const tokenPolicyTxt = readFileSync(new URL('../.github/eggy-token-policy.json', import.meta.url), 'utf8')
+  assert.match(tokenPolicyTxt, /"workflow_dispatch"/)
+  const nextCfgTxt = readFileSync(new URL('../next.config.ts', import.meta.url), 'utf8')
+  assert.match(nextCfgTxt, /isPreV1Release/)
 })

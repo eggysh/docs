@@ -64,8 +64,11 @@ export default function PrivacyPage() {
               <p>
                 <strong className="font-medium text-foreground">Eggy Docs</strong> is a public,
                 open-source documentation site that requires no user account, collects zero personal
-                credentials, and sets zero advertising or cross-site tracking cookies. Only local
-                theme and sidebar UI preferences are stored in your browser.
+                credentials, honors Global Privacy Control (<code className="rounded bg-muted px-1 py-0.5 font-mono text-xs text-foreground">Sec-GPC: 1</code>),
+                and sets zero advertising or cross-site tracking cookies. In compliance with EU
+                ePrivacy / CJEU <em>Planet49</em> (C-673/17), non-essential local theme and sidebar
+                UI preference storage defaults to off until you explicitly opt in via Cookie in the
+                footer (<code className="rounded bg-muted px-1 py-0.5 font-mono text-xs text-foreground">eggy_cookie_consent</code>).
               </p>
             </div>
 
