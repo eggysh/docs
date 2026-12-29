@@ -1,6 +1,6 @@
 ---
 title: "Eggy CLI Overview & Master Index"
-description: "Complete architecture and master 38-command index for @eggysh/cli with global options, automation flags, and direct links to every command and flag reference."
+description: "Complete architecture and master 39-command index for @eggysh/cli with global options, automation flags, and direct links to every command and flag reference."
 slug: "/guides/cli"
 order: 9
 ---
@@ -11,7 +11,7 @@ order: 9
 
 ## Installation & Quick Invocation
 
-Run directly via `npx` (always pin `@^0.1.0` or `@latest` to avoid stale caches) or install globally:
+Run directly via `npx` (always pin `@latest` to avoid stale caches) or install globally:
 
 ```sh
 # Zero-install execution
@@ -39,7 +39,7 @@ eggy version --doctor
 - **Idempotent Task Provisioning & Default Release Freeze**: Never create branches manually with `git checkout -b` or `git switch -c`. Running `eggy task` idempotently creates or reuses the 1:1 GitHub Issue and checks out `<type>/<slug>` from `origin/dev`. Ephemeral `release/*` and `hotfix/v*` lanes strictly accept non-breaking `fix/*` branches only, newer `dev` commits stay frozen out of active releases by default, and merged topic branches are automatically pruned so idle local clones keep only standing `main` and `dev` branches.
 - **Secure Local Credentials**: Eggy SaaS Cloud sessions live at `~/.config/eggy/credentials.json` with 0600 permissions inside a 0700 directory; secrets for integrations and passwords are read strictly from environment variables.
 
-## Master 38-Command Index
+## Master 39-Command Index
 
 ### Setup & Governance Adoption
 
@@ -59,7 +59,8 @@ eggy version --doctor
 | **`eggy status`** | `st`, `info` | Show active branch, linked Issue, dev queue lock state, ahead/behind delta, & next SemVer tag | [`eggy status`](/cli/delivery#eggy-status) |
 | **`eggy sync`** | `pull` | Fetch-first zero-stash sync, prune remotes & merged branches, sweep redundant stashes, & carry WIP | [`eggy sync`](/cli/delivery#eggy-sync) |
 | **`eggy stash`** | `stashes` | Inspect, clean 100%-redundant stashes, apply/pop/drop, or promote to a governed Issue & branch | [`eggy stash`](/cli/delivery#eggy-stash) |
-| **`eggy deps`** | `dependabot` | Inspect, initialize, rebase, & promote Dependabot pool PRs into `dev` | [`eggy deps`](/cli/deps#promote) / [`eggy dependabot`](/cli/dependabot#promote) |
+| **`eggy deps`** | — | Inspect, initialize, pool, check, rebase, & promote Dependabot pool PRs into `dev` | [`eggy deps`](/cli/deps#promote) |
+| **`eggy dependabot`** | — | Canonical Dependabot pool alias supporting identical 2-stage pool & promotion workflows | [`eggy dependabot`](/cli/dependabot#promote) |
 
 ### Staging, Production & Recovery
 

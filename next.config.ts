@@ -123,6 +123,9 @@ const isNonProdStage = (() => {
   return false
 })()
 
+const isPreV1Release =
+  /^v?0\./i.test(resolvedDocsVersion) || /-(?:alpha|beta|rc)\./i.test(resolvedDocsVersion)
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -186,7 +189,14 @@ const nextConfig: NextConfig = {
               value: "noindex, nofollow, noarchive, nosnippet",
             },
           ]
-        : []),
+        : isPreV1Release
+          ? [
+              {
+                key: "X-Robots-Tag",
+                value: "noindex, nofollow",
+              },
+            ]
+          : []),
     ]
 
     return [

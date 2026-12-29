@@ -196,6 +196,26 @@ describe("build-docs.mjs deterministic Markdown, SemVer, stage, and manifest eng
     assert.match(richRendered, /<td>Action \(<code>mode: auto \| token<\/code>\)<\/td>/)
     assert.doesNotMatch(richRendered, /<p>---<\/p>/)
 
+    // Blockquotes, ordered lists, deduplicated heading IDs, and static .html link rewriting (P3-12)
+    const staticRendered = renderSafeMarkdownHtml(
+      [
+        "## Overview",
+        "> Important blockquote note.",
+        "1. First ordered step",
+        "2. Second ordered step",
+        "## `Overview`",
+        "See [Home](/#overview) and [CLI](/guides/cli#master-39-command-index) and [Terms](/terms).",
+      ].join("\n"),
+      { staticHtmlLinks: true, docSlugs: new Set(["/", "/guides/cli"]) }
+    )
+    assert.match(staticRendered, /<h2 id="overview">Overview<\/h2>/)
+    assert.match(staticRendered, /<h2 id="overview-2"><code>Overview<\/code><\/h2>/)
+    assert.match(staticRendered, /<blockquote><p>Important blockquote note\.<\/p><\/blockquote>/)
+    assert.match(staticRendered, /<ol>\n<li>First ordered step<\/li>\n<li>Second ordered step<\/li>\n<\/ol>/)
+    assert.match(staticRendered, /href="\/index\.html#overview"/)
+    assert.match(staticRendered, /href="\/guides\/cli\.html#master-39-command-index"/)
+    assert.match(staticRendered, /href="\/terms"/)
+
     assert.throws(
       () => parseFrontmatterDocument("---\nmalformed_line\n---\nbody", "bad-line.md"),
       /invalid frontmatter line/
