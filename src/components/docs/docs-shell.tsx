@@ -59,6 +59,10 @@ import {
   NpmBrandIcon,
 } from "@/components/third-party-brand-icons"
 import { SiteLegalFooter } from "@/components/site-legal-footer"
+import {
+  clearNonEssentialPreferenceStorage,
+  readStoredPreferenceFlag,
+} from "@/components/cookie-preferences-action-link"
 import { resolveDocIcon } from "@/components/docs/doc-nav-icons"
 import {
   DocsRightTocContent,
@@ -264,9 +268,17 @@ export function DocsShell({
   const stageLabel = useRuntimeStage(initialStage)
   const [searchOpen, setSearchOpen] = React.useState(false)
   const [mobileTocOpen, setMobileTocOpen] = React.useState(false)
+  const [sidebarOpen, setSidebarOpen] = React.useState(true)
+
+  const handleSidebarOpenChange = React.useCallback((nextOpen: boolean) => {
+    setSidebarOpen(nextOpen)
+    if (!readStoredPreferenceFlag()) {
+      queueMicrotask(() => clearNonEssentialPreferenceStorage())
+    }
+  }, [])
 
   return (
-    <SidebarProvider>
+    <SidebarProvider open={sidebarOpen} onOpenChange={handleSidebarOpenChange}>
       <DocsSearchDialog
         open={searchOpen}
         onOpenChange={setSearchOpen}
@@ -407,9 +419,12 @@ export function DocsShell({
                   <Button
                     variant="outline"
                     size="icon-sm"
-                    onClick={() =>
+                    onClick={() => {
                       setTheme(resolvedTheme === "dark" ? "light" : "dark")
-                    }
+                      if (!readStoredPreferenceFlag()) {
+                        queueMicrotask(() => clearNonEssentialPreferenceStorage())
+                      }
+                    }}
                     aria-label="Toggle color theme"
                   >
                     <MoonIcon className="dark:hidden" />

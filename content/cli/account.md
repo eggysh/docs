@@ -120,10 +120,10 @@ Manages your Eggy account profile, 14 Social OAuth connections, WebAuthn Passkey
 **Alias:** `plan`
 
 ```sh
-eggy billing <status|plans|upgrade> [options]
+eggy billing <status|plans|upgrade|cancel> [options]
 ```
 
-Inspects your active Eggy SaaS subscription tier, repository seat entitlements, or generates a secure checkout session URL.
+Inspects your active Eggy SaaS subscription tier, repository seat entitlements, generates a secure checkout session URL, or cancels an active subscription via self-service Click-to-Cancel (`cancel`).
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |

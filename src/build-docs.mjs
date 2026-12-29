@@ -462,7 +462,19 @@ function findClosingEmphasis(raw, startIndex, marker) {
   return -1
 }
 
-function renderInlineMarkdown(rawLine) {
+function rewriteStaticHtmlHref(rawHref, options = {}) {
+  if (!options?.staticHtmlLinks) return rawHref
+  const href = String(rawHref ?? '').trim()
+  if (!href.startsWith('/') || href.startsWith('//')) return href
+  const hashIdx = href.indexOf('#')
+  const pathPart = (hashIdx >= 0 ? href.slice(0, hashIdx) : href) || '/'
+  const hashPart = hashIdx >= 0 ? href.slice(hashIdx) : ''
+  if (pathPart.endsWith('.html')) return href
+  if (options.docSlugs instanceof Set && !options.docSlugs.has(pathPart)) return href
+  return `${pathPart === '/' ? '/index.html' : `${pathPart}.html`}${hashPart}`
+}
+
+function renderInlineMarkdown(rawLine, options = {}) {
   const input = String(rawLine ?? '')
   let out = ''
   let i = 0
@@ -489,7 +501,8 @@ function renderInlineMarkdown(rawLine) {
       const linkMatch = matchMarkdownLinkAt(input, i)
       if (linkMatch) {
         if (isSafeLinkHref(linkMatch.href)) {
-          out += `<a href="${escapeHtml(linkMatch.href)}">${renderInlineMarkdown(linkMatch.rawLabel)}</a>`
+          const finalHref = rewriteStaticHtmlHref(linkMatch.href, options)
+          out += `<a href="${escapeHtml(finalHref)}">${renderInlineMarkdown(linkMatch.rawLabel, options)}</a>`
         } else {
           out += escapeHtml(input.slice(i, linkMatch.endIndex))
         }
@@ -502,7 +515,7 @@ function renderInlineMarkdown(rawLine) {
       const closeIdx = findClosingEmphasis(input, i + 2, '**')
       if (closeIdx !== -1) {
         const inner = input.slice(i + 2, closeIdx)
-        out += `<strong>${renderInlineMarkdown(inner)}</strong>`
+        out += `<strong>${renderInlineMarkdown(inner, options)}</strong>`
         i = closeIdx + 2
         continue
       }
@@ -512,7 +525,7 @@ function renderInlineMarkdown(rawLine) {
       const closeIdx = findClosingEmphasis(input, i + 1, '*')
       if (closeIdx !== -1) {
         const inner = input.slice(i + 1, closeIdx)
-        out += `<em>${renderInlineMarkdown(inner)}</em>`
+        out += `<em>${renderInlineMarkdown(inner, options)}</em>`
         i = closeIdx + 1
         continue
       }
@@ -598,19 +611,27 @@ function isTableSeparatorLine(line) {
   return cells.length >= 2 && cells.every((cell) => /^:?-{3,}:?$/.test(cell))
 }
 
-export function renderSafeMarkdownHtml(markdown) {
+export function renderSafeMarkdownHtml(markdown, options = {}) {
   const lines = String(markdown ?? '').split(/\r?\n/)
   const html = []
+  const seenIds = new Map()
   let inCodeBlock = false
   let codeFenceLen = 0
   let codeLang = ''
   let codeLines = []
-  let inList = false
+  let listTag = ''
+  let quoteLines = []
 
   const closeList = () => {
-    if (inList) {
-      html.push('</ul>')
-      inList = false
+    if (listTag) {
+      html.push(`</${listTag}>`)
+      listTag = ''
+    }
+  }
+  const closeQuote = () => {
+    if (quoteLines.length > 0) {
+      html.push(`<blockquote><p>${quoteLines.map((q) => renderInlineMarkdown(q, options)).join(' ')}</p></blockquote>`)
+      quoteLines = []
     }
   }
 
@@ -620,6 +641,7 @@ export function renderSafeMarkdownHtml(markdown) {
       const openFence = /^(`{3,})([A-Za-z0-9_-]*)\s*$/.exec(line)
       if (openFence) {
         closeList()
+        closeQuote()
         inCodeBlock = true
         codeFenceLen = openFence[1].length
         codeLang = openFence[2] || ''
@@ -644,8 +666,21 @@ export function renderSafeMarkdownHtml(markdown) {
     const trimmed = line.trim()
     if (!trimmed) {
       closeList()
+      closeQuote()
       continue
     }
+
+    const quoteMatch = /^>\s?(.*)$/.exec(trimmed)
+    if (quoteMatch) {
+      closeList()
+      if (quoteMatch[1].trim()) {
+        quoteLines.push(quoteMatch[1].trim())
+      } else {
+        closeQuote()
+      }
+      continue
+    }
+    closeQuote()
 
     if (trimmed.includes('|') && i + 1 < lines.length && isTableSeparatorLine(lines[i + 1])) {
       closeList()
@@ -659,9 +694,9 @@ export function renderSafeMarkdownHtml(markdown) {
         i += 1
       }
       i -= 1
-      const thead = `<thead><tr>${headers.map((h) => `<th>${renderInlineMarkdown(h)}</th>`).join('')}</tr></thead>`
+      const thead = `<thead><tr>${headers.map((h) => `<th>${renderInlineMarkdown(h, options)}</th>`).join('')}</tr></thead>`
       const tbody = `<tbody>${rows
-        .map((row) => `<tr>${row.map((cell) => `<td>${renderInlineMarkdown(cell)}</td>`).join('')}</tr>`)
+        .map((row) => `<tr>${row.map((cell) => `<td>${renderInlineMarkdown(cell, options)}</td>`).join('')}</tr>`)
         .join('')}</tbody>`
       html.push(`<table>${thead}${tbody}</table>`)
       continue
@@ -677,27 +712,46 @@ export function renderSafeMarkdownHtml(markdown) {
     if (heading) {
       closeList()
       const level = heading[1].length
-      const id = slugifyHeading(heading[2])
+      const baseId = slugifyHeading(stripMarkdownFormatting(heading[2]))
+      let id = baseId
+      if (baseId) {
+        const count = seenIds.get(baseId) ?? 0
+        seenIds.set(baseId, count + 1)
+        id = count === 0 ? baseId : `${baseId}-${count + 1}`
+      }
       const idAttr = id ? ` id="${escapeHtml(id)}"` : ''
-      html.push(`<h${level}${idAttr}>${renderInlineMarkdown(heading[2])}</h${level}>`)
+      html.push(`<h${level}${idAttr}>${renderInlineMarkdown(heading[2], options)}</h${level}>`)
       continue
     }
 
-    const listItem = /^[-*]\s+(.+)$/.exec(trimmed)
-    if (listItem) {
-      if (!inList) {
+    const ulItem = /^[-*]\s+(.+)$/.exec(trimmed)
+    if (ulItem) {
+      if (listTag !== 'ul') {
+        closeList()
         html.push('<ul>')
-        inList = true
+        listTag = 'ul'
       }
-      html.push(`<li>${renderInlineMarkdown(listItem[1])}</li>`)
+      html.push(`<li>${renderInlineMarkdown(ulItem[1], options)}</li>`)
+      continue
+    }
+
+    const olItem = /^\d+\.\s+(.+)$/.exec(trimmed)
+    if (olItem) {
+      if (listTag !== 'ol') {
+        closeList()
+        html.push('<ol>')
+        listTag = 'ol'
+      }
+      html.push(`<li>${renderInlineMarkdown(olItem[1], options)}</li>`)
       continue
     }
 
     closeList()
-    html.push(`<p>${renderInlineMarkdown(trimmed)}</p>`)
+    html.push(`<p>${renderInlineMarkdown(trimmed, options)}</p>`)
   }
 
   closeList()
+  closeQuote()
   if (inCodeBlock) {
     const langAttr = codeLang ? ` class="language-${escapeHtml(codeLang)}"` : ''
     html.push(`<pre><code${langAttr}>${escapeHtml(codeLines.join('\n'))}</code></pre>`)
@@ -706,6 +760,7 @@ export function renderSafeMarkdownHtml(markdown) {
 }
 
 function renderStaticHtmlPage(page, allPages, releaseVersion) {
+  const docSlugs = new Set(allPages.map((p) => p.slug))
   const navItems = allPages
     .map(
       (p) =>
@@ -733,7 +788,7 @@ function renderStaticHtmlPage(page, allPages, releaseVersion) {
     <main>
       <h1>${escapeHtml(page.title)}</h1>
       <p>${escapeHtml(page.description)}</p>
-      <article>${renderSafeMarkdownHtml(page.body)}</article>
+      <article>${renderSafeMarkdownHtml(page.body, { staticHtmlLinks: true, docSlugs })}</article>
     </main>
     <footer>
       <div>

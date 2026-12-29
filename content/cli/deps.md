@@ -12,7 +12,7 @@ Manage, retarget, rebase, and safely promote trusted dependency bot PRs (`depend
 > **Prerequisite:** Requires `@eggysh/cli` **v0.3.0+**; use `@eggysh/cli@latest` so `npx` always resolves the latest published release.
 
 ```sh
-eggy deps [status|init-pool|rebase|promote] [<pr-number>] [options]
+eggy deps [status|init-pool|pool|check|rebase|promote] [<pr-number>] [options]
 ```
 
 ## Status
@@ -31,6 +31,16 @@ npx @eggysh/cli@latest deps init-pool
 ```
 
 - Provisions the `chore: dependabot` tracking Issue (labeled `dependencies`, `do-not-close`, with native GitHub Issue Field `Priority: Low`), links `chore/dependabot` 1:1 from `dev`, and ensures the 6th Ruleset (`Eggy dependabot Pool Protection`) is active.
+
+## Pool & Check (2-Stage Branch-Pool Verification)
+
+```sh
+npx @eggysh/cli@latest deps pool --all
+npx @eggysh/cli@latest deps check
+```
+
+- **`deps pool [--all | <pr-number>]`**: Stage 1 of branch-pool mode — merges open trusted bot PRs into `chore/dependabot`.
+- **`deps check`**: Verifies remote CI on `chore/dependabot` plus an isolated credential-scrubbed local `pnpm verify` worktree check before running `eggy deps promote --pool`.
 
 ## Rebase
 

@@ -11,7 +11,7 @@ order: 15
 
 ```sh
 eggy vercel [options]
-eggy vercel env set <KEY> [--project <name>] [--team <slug>] [--target <csv>] [--plain] [--dry-run] [--json]
+eggy vercel env set <KEY> [--from-env] [--project <name>] [--team <slug>] [--target <csv>] [--plain] [--dry-run] [--json]
 eggy vercel harden-secrets [--project <name> | --all] [--team <slug>] [--dry-run] [--json]
 eggy vercel deepsec [--max-cost-usd <n>] [--max-duration <dur>] [--agent <claude|codex>] [--model-auth <gateway|direct|local>] [--diff <working|staged|branch>] [--package-manager <pnpm|npm>] [--headless] [--dry-run] [--json]
 ```
@@ -62,7 +62,7 @@ eggy vercel deepsec --max-cost-usd 10 --max-duration 30m
 
 ## Subcommands & Pre-Release AI Security Auditing (`deepsec`)
 
-- **`eggy vercel env set <KEY>`**: Upserts a Vercel environment variable over `stdin`/prompt/env (never `--value`/`--secret` CLI flags), blocks `--plain` or `NEXT_PUBLIC_*` on secret keys, and enforces `type: "sensitive"` with isolated `production` target groups.
+- **`eggy vercel env set <KEY> [--from-env]`**: Upserts a Vercel environment variable over piped `stdin`, interactive prompt, or `--from-env` (failing closed if `process.env[KEY]` is unset or empty; never accepting `--value`/`--secret` CLI flags), blocks `--plain` or `NEXT_PUBLIC_*` on secret keys, and enforces `type: "sensitive"` with isolated `production` target groups.
 - **`eggy vercel harden-secrets [--project <name> | --all]`**: Scans linked Vercel projects for `readable-secret` or non-`sensitive` secrets and converts them in memory to `type: "sensitive"` without triggering deployments.
 - **`eggy vercel deepsec` (Vercel Labs Deepsec)**: Ensures `.deepsec/` is present in `.gitignore`, then runs `pnpm dlx deepsec init --max-cost-usd 10 --max-duration 30m` (using `pnpm dlx` on `pnpm` repos to avoid `npx` `EBADDEVENGINES` and capping spend). Also available via `pnpm security:deepsec` in scaffolded Next.js/Vercel repositories.
   - **Recommended Phased Workflow:** Run free local `pnpm deepsec scan` ($0) -> budgeted `eggy vercel deepsec` (`process`, auto-resumes from checkpoints) -> `pnpm deepsec revalidate` (false-positive check) -> optional Vercel Sandboxes fanout (`pnpm deepsec sandbox process --sandboxes 10 --concurrency 4`) -> export reports locally with `pnpm deepsec export --format md-dir --out .deepsec/findings`.
