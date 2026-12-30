@@ -660,7 +660,10 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   const vercelGuidePage = pages.find((p) => p.slug === '/cli/vercel')
   assert.ok(vercelGuidePage)
   assert.match(vercelGuidePage.body, /--from-env/)
-  assert.match(vercelGuidePage.body, /--\[no-\]isolate-production-secrets/)
+  assert.match(
+    vercelGuidePage.body,
+    /\|\s*`--\[no-\]isolate-production-secrets`\s*\|\s*`false`\s*\|/
+  )
   assert.equal(readFileSync(new URL('../.nvmrc', import.meta.url), 'utf8').trim(), '24')
   assert.equal(readFileSync(new URL('../.node-version', import.meta.url), 'utf8').trim(), '24')
   const invariantsTxt = readFileSync(
