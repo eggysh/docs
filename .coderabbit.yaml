@@ -79,7 +79,8 @@ knowledge_base:
     enabled: true
     filePatterns:
       - ".coderabbit/CODE_INVARIANTS.md"
-      - "eggy/SECRET_ENV_POLICY.md"
+      - "eggy/PRODUCTION_READINESS.md"
+      - "eggy/DESIGN_SYSTEM.md"
   learnings:
     scope: "global"
   issues:
