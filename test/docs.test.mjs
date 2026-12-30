@@ -524,10 +524,10 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   assert.match(oidcPage.body, /"policies":\s*\[/)
   assert.doesNotMatch(oidcPage.body, /"requireMainOrProtectedRef"/)
 
-  // 3. All 26 inputs, 13 outputs, and v0.5.1 SHA pin in /guides/gitops
+  // 3. All 26 inputs, 13 outputs, and v0.5.7 SHA pin in /guides/gitops
   const gitopsPage = pages.find((p) => p.slug === '/guides/gitops')
   assert.ok(gitopsPage)
-  assert.match(gitopsPage.body, /eggysh\/gitops@c7a28513035d93109d00357f83d6977b7dd30aa8 # v0\.5\.5/)
+  assert.match(gitopsPage.body, /eggysh\/gitops@a9af374888f36c26d101409d7e481c197dab7cdc # v0\.5\.7/)
   assert.match(gitopsPage.body, /All 26 Inputs/)
   assert.match(gitopsPage.body, /All 13 Outputs/)
   for (const token of ['ssh-signing-key', 'tagger-name', 'tagger-email', 'skipped', 'dev-sync-status']) {
@@ -660,6 +660,20 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   const vercelGuidePage = pages.find((p) => p.slug === '/cli/vercel')
   assert.ok(vercelGuidePage)
   assert.match(vercelGuidePage.body, /--from-env/)
+  assert.match(vercelGuidePage.body, /--\[no-\]isolate-production-secrets/)
+  assert.equal(readFileSync(new URL('../.nvmrc', import.meta.url), 'utf8').trim(), '24')
+  assert.equal(readFileSync(new URL('../.node-version', import.meta.url), 'utf8').trim(), '24')
+  const invariantsTxt = readFileSync(
+    new URL('../.coderabbit/CODE_INVARIANTS.md', import.meta.url),
+    'utf8'
+  )
+  assert.match(invariantsTxt, /EGGYSH_LATEST_VERSION_POLICY\.md/)
+  const secVerifierTxt = readFileSync(
+    new URL('../scripts/verify-security.mjs', import.meta.url),
+    'utf8'
+  )
+  assert.match(secVerifierTxt, /64\s*\*\s*1024\s*\*\s*1024/)
+  assert.match(secVerifierTxt, /\\\.env\[\^\/\]\*/)
   const cocTxt = readFileSync(new URL('../CODE_OF_CONDUCT.md', import.meta.url), 'utf8')
   assert.doesNotMatch(cocTxt, /reported to the \[/)
   const tokenPolicyTxt = readFileSync(new URL('../.github/eggy-token-policy.json', import.meta.url), 'utf8')
