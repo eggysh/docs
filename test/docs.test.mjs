@@ -527,7 +527,7 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   // 3. All 26 inputs, 13 outputs, and v0.5.1 SHA pin in /guides/gitops
   const gitopsPage = pages.find((p) => p.slug === '/guides/gitops')
   assert.ok(gitopsPage)
-  assert.match(gitopsPage.body, /eggysh\/gitops@2ba7447c5114cff9dc00f7e9686745cacfbbc713 # v0\.5\.2/)
+  assert.match(gitopsPage.body, /eggysh\/gitops@c7a28513035d93109d00357f83d6977b7dd30aa8 # v0\.5\.5/)
   assert.match(gitopsPage.body, /All 26 Inputs/)
   assert.match(gitopsPage.body, /All 13 Outputs/)
   for (const token of ['ssh-signing-key', 'tagger-name', 'tagger-email', 'skipped', 'dev-sync-status']) {
