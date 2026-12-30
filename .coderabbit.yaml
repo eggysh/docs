@@ -1,9 +1,9 @@
 # Copyright (c) 2026 Eggy
 # Author: Muhammad Rendra (https://github.com/mnrendra)
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
-# Managed by Eggy (https://eggy.sh) — CodeRabbit
+# Managed by Eggy (https://eggy.sh) — Zero-Ping-Pong Production Profile
 language: "en-US"
-tone_instructions: "Focus strictly on high-impact security, broken links, parser correctness, and factual regressions. Respect Eggy AGENTS.md and eggy/*.md; skip minor prose nitpicks."
+tone_instructions: "Report ONLY deterministic security, broken-link, parser-correctness, or factual contract bugs. Respect Eggy architectural invariants; skip minor prose or style nitpicks."
 early_access: false
 reviews:
   profile: "quiet"
@@ -11,14 +11,29 @@ reviews:
     enabled: true
     min_blocking_severity: "major"
     approve_on_skipped_review: false
+  pre_merge_checks:
+    title:
+      mode: "off"
+    description:
+      mode: "off"
+    issue_assessment:
+      mode: "off"
   high_level_summary: true
   poem: false
   review_status: true
   collapse_walkthrough: true
   abort_on_close: true
+  assess_linked_issues: false
+  enable_prompt_for_ai_agents: false
+  finishing_touches:
+    simplify:
+      enabled: false
+    unit_tests:
+      enabled: false
   path_filters:
     - "!**/dist/**"
     - "!**/.next/**"
+    - "!**/.turbo/**"
     - "!**/coverage/**"
     - "!**/pnpm-lock.yaml"
     - "!**/package-lock.json"
@@ -26,32 +41,46 @@ reviews:
   path_instructions:
     - path: "**/*"
       instructions: >-
-        Obey AGENTS.md and eggy/*.md. Eggy ships topologically (gitops -> core -> cli -> docs); CLI guides MUST use
-        `npx @eggysh/cli@latest` per eggy/EGGYSH_LATEST_VERSION_POLICY.md and may document commands already merged in
-        sibling eggysh/* repos prior to npm tarball publication. Preserve Unprotected Private Repo Warn-and-Allow
-        documentation and 100% Cloud-Signed Tag guides (never demand local user GPG keys).
-    - path: "{test/**,**/*.test.*}"
+        Reserve Critical and Major severities STRICTLY for deterministic security, broken-link, parser-correctness,
+        or factual contract bugs in modified lines. Eggy ships topologically (gitops -> core -> cli -> docs); CLI
+        guides MUST use `npx @eggysh/cli@latest` per eggy/EGGYSH_LATEST_VERSION_POLICY.md and may document commands
+        already merged in sibling eggysh/* repos prior to npm tarball publication. Preserve Unprotected Private Repo
+        Warn-and-Allow documentation and 100% Cloud-Signed Tag guides (never demand local user GPG keys).
+    - path: "{test/**,**/test/**,**/*.test.*,**/*.spec.*}"
       instructions: >-
         Test files intentionally use synthetic RFC 2606 domains, loopback HTTP, and dummy fixture tokens; do not flag
         synthetic test fixtures as leaked live credentials.
   auto_review:
     enabled: true
     drafts: false
+    auto_pause_after_reviewed_commits: 5
     base_branches:
       - "^main$"
       - "^dev$"
       - "^release/v.+$"
       - "^hotfix/v.+$"
   tools:
+    biome:
+      enabled: false
+    oxc:
+      enabled: false
     dotenvLint:
       enabled: false
     languagetool:
+      enabled: false
+    markdownlint:
+      enabled: false
+    yamllint:
       enabled: false
 chat:
   auto_reply: true
 knowledge_base:
   code_guidelines:
     enabled: true
+    filePatterns:
+      - ".coderabbit/CODE_INVARIANTS.md"
+      - "eggy/PRODUCTION_READINESS.md"
+      - "eggy/DESIGN_SYSTEM.md"
   learnings:
     scope: "global"
   issues:
