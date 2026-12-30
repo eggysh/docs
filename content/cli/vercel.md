@@ -1,6 +1,6 @@
 ---
 title: "eggy vercel — Serverless Provisioner"
-description: "Complete CLI reference and all 18 flags for eggy vercel — turnkey Vercel Serverless, Supabase Supavisor / Neon, NestJS suite, $0 Serverless Backoffice Tailscale OAuth, and encrypted/sensitive 3rd-party environment provisioning."
+description: "Complete CLI reference and all 19 flags for eggy vercel — turnkey Vercel Serverless, Supabase Supavisor / Neon, NestJS suite, $0 Serverless Backoffice Tailscale OAuth, and encrypted/sensitive 3rd-party environment provisioning."
 slug: "/cli/vercel"
 order: 15
 ---
@@ -39,6 +39,7 @@ Turnkey Non-Self-Hosted Vercel + Full 3rd-Party Cloud Provisioner. Automatically
 | `--[no-]nestjs-mau` | `false` | Toggle Official NestJS Mau hybrid/cloud API deployment. |
 | `--[no-]dedupe-builds` | `false` | Disable duplicate native Vercel Git builds so `vercel-deploy.yml` orchestrates single builds. |
 | `--[no-]backoffice` | Auto-detected | Enable/disable turnkey Backoffice `$0` Serverless Tailscale OAuth verification (`TAILSCALE_OAUTH_CLIENT_SECRET`), sensitive secret sync, First-Time Owner bootstrap email, and `backoffice.<domain>` attachment. |
+| `--[no-]isolate-production-secrets` | `true` | Enforce value-aware isolation of production-only secrets (`OWNER_PRODUCTION_ONLY_SECRET_KEYS`, live payment/webhook secrets, and production DB credentials) out of Vercel `preview` and `development` targets (`--no-isolate-production-secrets` to opt out). |
 | `--repo <owner/repo>` | Auto-detected from `origin` | GitHub repository slug override. |
 | `--main-branch <name>` | `main` | Production release branch name. |
 | `--scaffold-only` | `false` | Emit Vercel + NestJS files locally without calling external APIs. |
