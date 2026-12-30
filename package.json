@@ -49,7 +49,9 @@
     "test:component": "node --import ./test/tsx-loader.mjs --test test/component/docs-components.component.test.tsx",
     "test:integration": "node --import ./test/tsx-loader.mjs --test test/integration/docs-api-and-routes.integration.test.ts",
     "test:e2e": "node --import ./test/tsx-loader.mjs --test test/e2e/docs-journeys.e2e.test.tsx",
+    "test:coverage": "mkdir -p coverage && NODE_ENV=test node --import ./test/tsx-loader.mjs --test --experimental-test-coverage --test-coverage-exclude=\"**/test/**\" --test-reporter=lcov --test-reporter-destination=coverage/lcov.info test/unit/docs-lib-and-build.unit.test.tsx test/component/docs-components.component.test.tsx test/integration/docs-api-and-routes.integration.test.ts test/e2e/docs-journeys.e2e.test.tsx test/docs.test.mjs",
     "test": "pnpm test:unit && pnpm test:component && pnpm test:integration && pnpm test:e2e && node --import ./test/tsx-loader.mjs --test test/docs.test.mjs",
+    "verify:fast": "pnpm check:security && pnpm check:ui && pnpm check:nextjs && pnpm check && pnpm lint && pnpm typecheck && pnpm test",
     "verify": "pnpm check:security && pnpm check:ui && pnpm check:nextjs && pnpm check && pnpm lint && pnpm typecheck && pnpm build && pnpm test"
   },
   "dependencies": {
