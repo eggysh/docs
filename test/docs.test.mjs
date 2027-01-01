@@ -700,4 +700,19 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   assert.match(tokenPolicyTxt, /"workflow_dispatch"/)
   const nextCfgTxt = readFileSync(new URL('../next.config.ts', import.meta.url), 'utf8')
   assert.match(nextCfgTxt, /isPreV1Release/)
+
+  // 11. Wave 17 2-layer progressive-disclosure governance & Singapore/SIAC legal sync
+  const legalComplianceTxt = readFileSync(
+    new URL('../eggy/LEGAL_COMPLIANCE.md', import.meta.url),
+    'utf8'
+  )
+  assert.match(legalComplianceTxt, /laws of the Republic of Singapore/)
+  assert.match(legalComplianceTxt, /SIAC Rules/)
+  assert.doesNotMatch(legalComplianceTxt, /BANI Jakarta/)
+  assert.equal(existsSync(new URL('../eggy/SECRET_ENV_POLICY.md', import.meta.url)), true)
+  for (const entrypoint of ['../CLAUDE.md', '../GEMINI.md']) {
+    const entryTxt = readFileSync(new URL(entrypoint, import.meta.url), 'utf8')
+    assert.match(entryTxt, /\[AGENTS\.md\]\(\.\/AGENTS\.md\)/)
+    assert.doesNotMatch(entryTxt, /^@AGENTS\.md/m)
+  }
 })
