@@ -17,6 +17,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { LegalPageHeader } from "@/components/legal-page-header"
 import { SiteLegalFooter } from "@/components/site-legal-footer"
+import { StatutoryIndonesianAnnex } from "@/components/statutory-indonesian-annex"
 import {
   getStudioUrl,
   getSupportUrl,
@@ -133,6 +134,10 @@ export default function PrivacyPage() {
                 .
               </p>
             </div>
+
+            <Separator />
+
+            <StatutoryIndonesianAnnex kind="privacy" />
           </CardContent>
           <CardFooter className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
             <span className="text-xs text-muted-foreground">
