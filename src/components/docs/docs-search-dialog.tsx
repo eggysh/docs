@@ -87,6 +87,19 @@ export function normalizeSearchManifestEntries(payload: unknown): DocSearchEntry
   return out
 }
 
+export async function fetchSearchManifestEntries(
+  fetchImpl: typeof fetch = fetch,
+  signal?: AbortSignal
+): Promise<DocSearchEntry[]> {
+  if (cachedSearchManifestEntries !== null) return cachedSearchManifestEntries
+  const res = await fetchImpl("/search-manifest.json", { signal })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const payload = (await res.json()) as unknown
+  const parsed = normalizeSearchManifestEntries(payload)
+  cachedSearchManifestEntries = parsed
+  return parsed
+}
+
 export function DocsSearchDialog({
   open,
   onOpenChange,
@@ -123,14 +136,8 @@ export function DocsSearchDialog({
   React.useEffect(() => {
     if (!needsManifestFetch) return
     const controller = new AbortController()
-    fetch("/search-manifest.json", { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        return res.json() as Promise<unknown>
-      })
-      .then((payload) => {
-        const parsed = normalizeSearchManifestEntries(payload)
-        cachedSearchManifestEntries = parsed
+    fetchSearchManifestEntries(fetch, controller.signal)
+      .then((parsed) => {
         setManifestError(false)
         setLoadedEntries(parsed)
       })
