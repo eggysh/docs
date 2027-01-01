@@ -152,7 +152,7 @@ test('@eggysh/docs extracts Right-Nav ToC headings, renders GFM tables, resolves
   }
 })
 
-test('@eggysh/docs covers all 21 ecosystem guides & 38 CLI commands and enforces transparent Eggy Studio & official 3rd-party icons', () => {
+test('@eggysh/docs covers all 21 ecosystem guides & 40 CLI commands and enforces transparent Eggy Studio & official 3rd-party icons', () => {
   const pages = loadAndValidateDocs()
   assert.equal(pages.length, 21)
 
@@ -540,16 +540,22 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   assert.match(scaffoldingPage.body, /@eggysh\/core\/mfa-webauthn/)
   assert.match(scaffoldingPage.body, /sync-consumers\.mjs/)
 
-  // 5. CLI command count reconciled to 39 on index.md, cli.md, distribution.md, and opengraph-image.tsx
+  // 5. CLI command count reconciled to 40 on README.md, index.md, cli.md, distribution.md, and opengraph-image.tsx
+  const readmeTxt = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
+  const ogImgTxt = readFileSync(new URL('../src/app/opengraph-image.tsx', import.meta.url), 'utf8')
   const indexPage = pages.find((p) => p.slug === '/')
   const cliGuidePage = pages.find((p) => p.slug === '/guides/cli')
   const distGuidePage = pages.find((p) => p.slug === '/guides/distribution')
   assert.ok(indexPage && cliGuidePage && distGuidePage)
-  assert.match(indexPage.body, /all 39 commands/)
-  assert.match(cliGuidePage.body, /Master 39-Command Index/)
-  assert.match(distGuidePage.body, /39-Command Index/)
+  assert.match(readmeTxt, /40 CLI Commands/)
+  assert.match(readmeTxt, /all \*\*40 commands\*\*/)
+  assert.match(ogImgTxt, /40-command CLI reference/)
+  assert.match(indexPage.body, /all 40 commands/)
+  assert.match(cliGuidePage.body, /Master 40-Command Index/)
+  assert.match(cliGuidePage.body, /\*\*`eggy watch`\*\*/)
+  assert.match(distGuidePage.body, /40-Command Index/)
   for (const p of [indexPage, cliGuidePage, distGuidePage]) {
-    assert.doesNotMatch(p.body, /38-[Cc]ommand|all 38|37-[Cc]ommand|all 37|36-[Cc]ommand|all 36/)
+    assert.doesNotMatch(p.body, /39-[Cc]ommand|all 39|38-[Cc]ommand|all 38|37-[Cc]ommand|all 37|36-[Cc]ommand|all 36/)
     assert.doesNotMatch(p.body, /@\^0\.1\./)
   }
 
@@ -646,15 +652,26 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   assert.match(gitflowPage.body, /CODE_REVIEW_ZERO_PING_PONG\.md/)
   assert.match(gitflowPage.body, /min_blocking_severity:\s*"major"/)
   const setupGuidePage = pages.find((p) => p.slug === '/cli/setup')
+  const releaseGuidePage = pages.find((p) => p.slug === '/cli/release')
   const accountGuidePage = pages.find((p) => p.slug === '/cli/account')
-  assert.ok(setupGuidePage && accountGuidePage)
+  assert.ok(setupGuidePage && releaseGuidePage && accountGuidePage)
   assert.match(setupGuidePage.body, /--\[no-\]coderabbit-cli/)
+  assert.match(setupGuidePage.body, /--reviewer <csv>/)
+  assert.match(setupGuidePage.body, /greptile\.json/)
   assert.match(deliveryPage.body, /min_blocking_severity:\s*"major"/)
   assert.match(deliveryPage.body, /--cherry-pick/)
-  assert.match(deliveryPage.body, /eggy watch/)
-  assert.match(deliveryPage.body, /--resolve/)
+  assert.match(deliveryPage.body, /## `eggy watch`/)
+  assert.match(deliveryPage.body, /--offline/)
+  assert.match(deliveryPage.body, /gemini-3\.5-flash-lite/)
+  assert.match(deliveryPage.body, /--resolve \[auto\\\|ours\\\|theirs\]/)
+  assert.doesNotMatch(deliveryPage.body, /--resolve <theirs\\\|ours>/)
   assert.match(depsDoc.body, /deps pool/)
   assert.match(depsDoc.body, /deps check/)
+  assert.match(depsDoc.body, /pause-dependabot/)
+  assert.match(depsDoc.body, /hold-dependencies/)
+  assert.match(releaseGuidePage.body, /fix\/rollback-to-<tag>/)
+  assert.match(releaseGuidePage.body, /--revert-commit/)
+  assert.match(gitflowPage.body, /fix\/rollback-to-<tag>/)
   assert.match(accountGuidePage.body, /coderabbit/)
   assert.match(accountGuidePage.body, /upgrade\|cancel/)
   const vercelGuidePage = pages.find((p) => p.slug === '/cli/vercel')

@@ -51,6 +51,7 @@ Supported conventions: `feat`, `fix` (default `dev`, or `--hotfix` / `--release`
 | `--release-branch <name>` | — | (`eggy task fix` only) Explicit `release/v<semver>` branch target. |
 | `--cherry-pick <sha>` | — | (`eggy task fix --release\|--hotfix` only, `[NOT RECOMMENDED]`) Cherry-pick a non-breaking fix commit onto the newly created branch before full CI/CodeRabbit verification. |
 | `--carry`, `--pop-stash` | `true` *(default)* | Automatically re-apply stashed local changes onto the newly checked-out branch (`--no-carry` keeps stash). |
+| `--offline` | `false` | Create a governed local `<type>/<slug>` branch offline and defer 1:1 GitHub Issue creation until the first online `eggy push`. |
 | `-d, --desc <text\|file\|@file>` | — | Issue description text or path to a Markdown/text file (alias: `--description`). |
 | `--desc-file <path>` | — | Explicitly read Issue description from a file path. |
 | `--repo <owner/repo>` | Auto-detected | Explicit GitHub repository override. |
@@ -83,11 +84,11 @@ Executes governed local staging, remote-first `origin/<base>` sync with offline 
 | `-s, --scope <scope-name>` | Inherited when relevant | Explicit Conventional Commit scope override. |
 | `--no-scope` | `false` | Omit Conventional Commit scope even when task branch has a scope. |
 | `-b, --breaking` | `false` | Mark commit as breaking change (`!` + `BREAKING CHANGE:` footer). |
-| `--ai` | `false` | Synthesize commit summary & description via configured AI provider (with secret redaction & multi-key failover). |
+| `--ai` | `false` | Synthesize commit summary & description via configured AI provider (`gemini-3.5-flash-lite` primary, `gemini-4-hydrogen` fallback, `claude-sonnet-4-6`, `gpt-4.1-mini`, with secret redaction, multi-key failover, `--dry-run --ai` preview, and automatic deterministic fallback). |
 | `--staged` | `false` | Commit only pre-staged Git index files instead of running `git add -A`. |
 | `-u, --tracked` | `false` | Stage & commit only modified/deleted tracked files (`git add -u`), leaving untracked files untouched. |
 | `-f, --file <path>` | *(repeatable)* | Stage & commit only the specified repository file/path. |
-| `--check` | `false` | Run full task-completion checks on uncommitted/affected workspaces before committing: TypeScript (`tsc --noEmit`), mandatory code lint (**ESLint** `--max-warnings=0` by default, flat & legacy configs, plus `lint`), 100% unit/integration/component/E2E test suites (zero untested code), zero-risk security checks (`check:security`, `verify-security.mjs`, `verify-production-readiness.mjs`, Trojan-Source/secret scan), and `README.md` / test-presence hygiene (`requireTaskTests`). |
+| `--check` | `false` | Run full task-completion checks on uncommitted/affected workspaces before committing (deduplicating identical test scripts so aliased starter suites execute once): TypeScript (`tsc --noEmit`), mandatory code lint (**ESLint** `--max-warnings=0` by default, flat & legacy configs, plus `lint`), 100% unit/integration/component/E2E test suites (zero untested code), zero-risk security checks (`check:security`, `verify-security.mjs`, `verify-production-readiness.mjs`, Trojan-Source/secret scan), and `README.md` / test-presence hygiene (`requireTaskTests`). |
 | `--skip-verify` | `false` | Skip fast local governance & syntax verifier checks before committing. |
 | `--no-sync` | `false` | Skip fetching/merging latest base branch before committing. |
 | `--allow-empty` | `false` | Allow creating an empty checkpoint commit when no files changed. |
@@ -112,7 +113,7 @@ Executes governed local staging, remote-first `origin/<base>` sync with offline 
 eggy push [options]
 ```
 
-Runs `eggy commit` first, pushes the branch to `origin`, synchronizes `1 Issue = 1 Branch = 1 PR`, opens/updates a **Draft PR**, gates CI & Codecov with live progress heartbeats, promotes to **Ready for Review**, gates **CodeRabbit** AI review on the **exact current `headSha`** (ignoring stale `CHANGES_REQUESTED` reviews from superseded commit SHAs while a fresh review is in flight, blocking strictly on `Critical`/`Major` `CHANGES_REQUESTED` reviews under `min_blocking_severity: "major"`, and treating `Minor`/`Trivial`-only advisory comments as non-blocking; or hands off to Eggy Cloud via `--async`), squash-merges into `<dev-branch>`, deletes the remote branch, checks out `<dev-branch>`, fetches & prunes, and cleans stale local branches.
+Runs `eggy commit` first, pushes the branch to `origin`, synchronizes `1 Issue = 1 Branch = 1 PR`, opens/updates a **Draft PR**, gates CI & Codecov with live progress heartbeats, promotes to **Ready for Review**, gates configured **Universal Multi-Reviewer** AI & human reviews (CodeRabbit default, Greptile, Cursor Bugbot, GitHub Copilot, Gemini Code Assist, Claude, or `none`) on the **exact current `headSha`** using 3-signal verification (completion signal, explicit review state, and active inline thread severity under `min_blocking_severity: "major"`, treating `Minor`/`Trivial` notes as non-blocking and enforcing the Hard 2-Round Circuit Breaker; or hands off to Eggy Cloud via `--async`), squash-merges into `<dev-branch>`, deletes the remote branch, checks out `<dev-branch>`, fetches & prunes, and cleans stale local branches.
 
 ### All `eggy push` Flags
 
@@ -173,6 +174,28 @@ Displays active local branch, working-tree cleanliness, linked GitHub Issue, ahe
 
 ---
 
+## `eggy watch`
+
+```sh
+eggy watch <pr-number> [options]
+```
+
+Streams zero-token Pull Request CI checks and 3-signal Universal Multi-Reviewer gates (CodeRabbit, Greptile, Cursor Bugbot, GitHub Copilot, Gemini Code Assist, Claude) until the Pull Request is merged, ready, or blocked — exiting non-zero whenever CI fails or active `Critical`/`Major` review findings remain, with Anti-Flip-Flop resolved-thread memory and Hard 2-Round Circuit Breaker enforcement.
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `--pr <number>` | Positional `<pr-number>` | Explicit Pull Request number to monitor. |
+| `--repo <owner/repo>` | Auto-detected | Target GitHub repository override. |
+| `--reviewer <csv>` | From `.github/eggy.json` or `coderabbit` | Comma-separated active AI PR reviewer providers (`coderabbit`, `greptile`, `cursor`, `copilot`, `gemini`, `claude`, or `none`). |
+| `--auto-trigger` | `false` | Automatically post the configured reviewer trigger comment once CI passes and the PR is Ready for Review. |
+| `--interval-sec <sec>` | `5` | Polling interval in seconds. |
+| `--timeout-sec <sec>` | `1800` | Maximum watch duration in seconds before timing out. |
+| `-y, --yes` | `false` | Non-interactive parity flag. |
+| `--json` | `false` | Output structured JSON result including blocking findings and resolved-file memory. |
+| `-h, --help` | `false` | Show command help. |
+
+---
+
 ## `eggy sync`
 
 **Alias:** `pull`
@@ -191,7 +214,7 @@ Fetches and prunes remote-tracking refs & tags across `origin`, prunes stale wor
 | `--clean` | `false` | Also prune never-pushed local branches with 0 unmerged changes and 100%-redundant manual stashes while preserving any unique unmerged work. |
 | `--prune-remote` | `true` (online) | Prune stale merged/orphan/already-released remote branches on `origin` that have 0 open PRs and 0 open linked Issues. |
 | `--no-prune-remote` | `false` | Skip remote garbage-branch pruning on `origin`. |
-| `--resolve <theirs\|ours>` | — | Deterministic conflict resolution strategy during base synchronization. |
+| `--resolve [auto\|ours\|theirs]` | — | Check out active Tier-3 `chore/sync-<main>-*` branch and linearly cherry-pick remaining `dev` commits (optional mode: `auto`, `ours`, or `theirs`). |
 | `--dry-run` | `false` | Preview local branch & stash plan without fetching or mutating refs. |
 | `--json` | `false` | Output structured JSON result. |
 | `-h, --help` | `false` | Show command help. |
@@ -222,6 +245,6 @@ Pure non-AI local Zero-Orphan-Stash manager powered by read-only 3-parent (`S` w
 | `-f, --force` | `false` | With `drop`: allow dropping a non-redundant manual stash non-interactively. |
 | `-s, --scope <scope>` | — | With `branch`: optional Conventional Commit scope. |
 | `-b, --breaking` | `false` | With `branch`: create a breaking (`<type>-breaking/*`) governed branch. |
-| `--dry-run` | `false` | With `clean`: preview redundant stashes without dropping them. |
+| `--dry-run` | `false` | With `clean`, `apply`, `pop`, `drop`, or `branch`: preview planned stash actions locally without mutating Git refs or stashes. |
 | `--json` | `false` | Output structured JSON result. |
 | `-h, --help` | `false` | Show command help. |

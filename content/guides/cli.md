@@ -1,6 +1,6 @@
 ---
 title: "Eggy CLI Overview & Master Index"
-description: "Complete architecture and master 39-command index for @eggysh/cli with global options, automation flags, and direct links to every command and flag reference."
+description: "Complete architecture and master 40-command index for @eggysh/cli with global options, automation flags, and direct links to every command and flag reference."
 slug: "/guides/cli"
 order: 9
 ---
@@ -39,7 +39,7 @@ eggy version --doctor
 - **Idempotent Task Provisioning & Default Release Freeze**: Never create branches manually with `git checkout -b` or `git switch -c`. Running `eggy task` idempotently creates or reuses the 1:1 GitHub Issue and checks out `<type>/<slug>` from `origin/dev`. Ephemeral `release/*` and `hotfix/v*` lanes strictly accept non-breaking `fix/*` branches only, newer `dev` commits stay frozen out of active releases by default, and merged topic branches are automatically pruned so idle local clones keep only standing `main` and `dev` branches.
 - **Secure Local Credentials**: Eggy SaaS Cloud sessions live at `~/.config/eggy/credentials.json` with 0600 permissions inside a 0700 directory; secrets for integrations and passwords are read strictly from environment variables.
 
-## Master 39-Command Index
+## Master 40-Command Index
 
 ### Setup & Governance Adoption
 
@@ -55,8 +55,9 @@ eggy version --doctor
 | :--- | :--- | :--- | :--- |
 | **`eggy task`** | `branch`, `issue` | Create or reuse 1:1 Issue & work branch from `dev` (or non-breaking `fix/*` on release/hotfix) | [`eggy task`](/cli/delivery#eggy-task) |
 | **`eggy commit`** | `ci-local`, `checkpoint` | Sync remote/local base, run uncommitted checks, scan staged files, & commit locally | [`eggy commit`](/cli/delivery#eggy-commit) |
-| **`eggy push`** | `pr`, `ship` | Run commit checks, push, open Draft PR, gate CI/Codecov & CodeRabbit, & squash-merge | [`eggy push`](/cli/delivery#eggy-push) |
+| **`eggy push`** | `pr`, `ship` | Run commit checks, push, open Draft PR, gate CI/Codecov & Universal Multi-Reviewer, & squash-merge | [`eggy push`](/cli/delivery#eggy-push) |
 | **`eggy status`** | `st`, `info` | Show active branch, linked Issue, dev queue lock state, ahead/behind delta, & next SemVer tag | [`eggy status`](/cli/delivery#eggy-status) |
+| **`eggy watch`** | — | Stream zero-token PR CI checks & 3-signal Universal Multi-Reviewer gates until merged or blocked | [`eggy watch`](/cli/delivery#eggy-watch) |
 | **`eggy sync`** | `pull` | Fetch-first zero-stash sync, prune remotes & merged branches, sweep redundant stashes, & carry WIP | [`eggy sync`](/cli/delivery#eggy-sync) |
 | **`eggy stash`** | `stashes` | Inspect, clean 100%-redundant stashes, apply/pop/drop, or promote to a governed Issue & branch | [`eggy stash`](/cli/delivery#eggy-stash) |
 | **`eggy deps`** | — | Inspect, initialize, pool, check, rebase, & promote Dependabot pool PRs into `dev` | [`eggy deps`](/cli/deps#promote) |

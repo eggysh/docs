@@ -75,7 +75,7 @@ npx @eggysh/cli@latest deps promote --all
 | `--dry-run` | `false` | Preview planned actions without mutating GitHub PRs. |
 | `--repo <owner/name>` | Auto-detected from `origin` | Target GitHub repository override. |
 | `--dev-branch <name>` | `dev` | Override target integration branch. |
-| `--timeout-ms <ms>` | `30000` | GitHub API / wait timeout in milliseconds. |
+| `--timeout-ms <ms>` | `30000` | GitHub API / promotion poll timeout in milliseconds (configurable up to `3600000` ms while preserving a `>= 120000` ms Git subprocess timeout floor). |
 | `--json` | `false` | Emit machine-readable JSON output. |
 | `-h, --help` | `false` | Show command help. |
 
@@ -84,7 +84,7 @@ npx @eggysh/cli@latest deps promote --all
 - **Layer 1 — 7-Day Supply-Chain Cooldown**: Scaffolded `.github/dependabot.yml` waits 7 days before opening non-security updates so malicious releases can be detected and yanked first.
 - **Layer 2 — Default Weekly Rolling PR**: Every Wednesday at 09:00 UTC (if `chore/dependabot` is ahead of `dev`), Eggy opens or refreshes a single idempotent Rolling PR from `chore/dependabot` to `dev`, promotes it from Draft to Ready for Review once CI passes, and stops before merge so maintainers retain final approval. Security advisories fast-track immediately outside the Wednesday window with a `security` label.
 - **Layer 3 — Opt-In Guarded Auto-Merge**: Configure `"dependabotPromote": { "mode": "auto-merge" }` in `.github/eggy.json` to enable automated squash-merge protected by 6 hard guardrails:
-  1. Kill-switch labels (`do-not-merge`, `pause-automerge`) immediately block auto-merge.
+  1. Kill-switch labels (`do-not-merge`, `pause-dependabot`, `hold-dependencies`, `wip`, `pause-automerge`) immediately block auto-merge.
   2. Strict allowlist of dependency manifests, lockfiles, and workflow YAML files.
   3. Minor/patch-only enforcement (major bumps / `BREAKING CHANGE` stay held for human review).
   4. Workflow 40-char SHA-pinning & `package.json` install-script (`preinstall`/`install`/`postinstall`/`prepare`/`prepublishOnly`) guard.
