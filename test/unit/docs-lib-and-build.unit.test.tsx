@@ -632,5 +632,16 @@ describe("100% filesystem test coverage gate across docs/src/**", () => {
     assert.equal(refTxContent.includes("<<EOF"), false, "reference-transaction must avoid unquoted heredoc expansion")
     const prePushContent = readFileSync(join(repoRoot, ".githooks", "pre-push"), "utf8")
     assert.match(prePushContent, /eggy task fix/)
+
+    const preCommitAwk = spawnSync(
+      "awk",
+      ["/^diff --git /{in_hunk=0;next} /^@@ /{in_hunk=1;next} in_hunk && /^\\+/{print substr($0,2)}"],
+      {
+        input: "diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -1,1 +1,2 @@\n---counter;\n+++counter;\n+secret_after=1\n",
+        encoding: "utf8",
+      }
+    )
+    assert.equal(preCommitAwk.status, 0)
+    assert.equal(preCommitAwk.stdout, "++counter;\nsecret_after=1\n")
   })
 })
