@@ -3,7 +3,6 @@
  * @author Muhammad Rendra <https://github.com/mnrendra>
  * @license MIT
  */
-import * as React from "react"
 import { Separator } from "@/components/ui/separator"
 
 export interface StatutoryIndonesianSection {

@@ -709,10 +709,43 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   assert.match(legalComplianceTxt, /laws of the Republic of Singapore/)
   assert.match(legalComplianceTxt, /SIAC Rules/)
   assert.doesNotMatch(legalComplianceTxt, /BANI Jakarta/)
-  assert.equal(existsSync(new URL('../eggy/SECRET_ENV_POLICY.md', import.meta.url)), true)
+  const secretPolicyTxt = readFileSync(
+    new URL('../eggy/SECRET_ENV_POLICY.md', import.meta.url),
+    'utf8'
+  )
+  assert.ok(secretPolicyTxt.includes('Allowlist-Only Plaintext (`PUBLIC_PLAIN_ENV_KEYS`)'))
+  assert.ok(
+    secretPolicyTxt.includes(
+      'https://github.com/eggysh/core/blob/main/src/blueprints/secret-env-policy.ts'
+    )
+  )
+  assert.ok(secretPolicyTxt.includes('synced to `@eggysh/cli` and `@eggysh/platform`'))
   for (const entrypoint of ['../CLAUDE.md', '../GEMINI.md']) {
     const entryTxt = readFileSync(new URL(entrypoint, import.meta.url), 'utf8')
     assert.match(entryTxt, /\[AGENTS\.md\]\(\.\/AGENTS\.md\)/)
     assert.doesNotMatch(entryTxt, /^@AGENTS\.md/m)
   }
+})
+
+test('PR-Q1 H-24: @eggysh/docs ESLint enforces TypeScript AST rules across .ts and .tsx files', async () => {
+  const { ESLint } = await import('eslint')
+  const { fileURLToPath } = await import('node:url')
+  const { dirname, join, resolve } = await import('node:path')
+  const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+  const eslint = new ESLint({ cwd: docsRoot })
+
+  const badResults = await eslint.lintText(
+    [
+      'const unusedDocsFlag = 1',
+      'enum DuplicateDocTab { Guides = "g", Cli = "g" }',
+      'export const activeTab = DuplicateDocTab.Guides',
+    ].join('\n'),
+    { filePath: join(docsRoot, 'src/lib/__eslint_probe__.ts') }
+  )
+  const ruleIds = new Set((badResults[0]?.messages ?? []).map((m) => m.ruleId))
+  assert.ok(ruleIds.has('no-unused-vars'), `Expected no-unused-vars in ${[...ruleIds].join(', ')}`)
+  assert.ok(
+    ruleIds.has('@typescript-eslint/no-duplicate-enum-values'),
+    `Expected @typescript-eslint/no-duplicate-enum-values in ${[...ruleIds].join(', ')}`
+  )
 })
