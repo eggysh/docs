@@ -11,7 +11,6 @@ import {
   getAllDocs,
   getDocBySlug,
   getDocNavGroups,
-  getDocSearchEntries,
 } from "@/lib/docs-server"
 import {
   APP_VERSION,
@@ -46,7 +45,6 @@ export default function DocsHomePage() {
   if (!doc) notFound()
 
   const navGroups = getDocNavGroups()
-  const searchEntries = getDocSearchEntries()
   const guideCards = getAllDocs()
     .filter((d) => d.slug !== "/")
     .map(({ slug, title, description, sourcePath, group, order, headings }) => ({
@@ -70,7 +68,6 @@ export default function DocsHomePage() {
         currentPage={doc}
         headings={doc.headings}
         navGroups={navGroups}
-        searchEntries={searchEntries}
         previous={doc.previous}
         next={doc.next}
         initialStage={initialStage}

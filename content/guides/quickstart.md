@@ -44,7 +44,7 @@ npx @eggysh/cli@latest clone <owner>/<repo>
 Create a governed repository directly from your terminal with an Eggy Preset-Token or explicit flags:
 
 ```sh
-npx @eggysh/cli@latest create my-app --eggy-preset e09m --yes
+npx @eggysh/cli@latest create my-app --eggy-preset eWcaxXOyy --yes
 ```
 
 Or specify your exact architecture inline (see all 135+ flags in [`eggy create`](/cli/setup#eggy-create)):

@@ -114,6 +114,29 @@ jobs:
 
 Stage-scoped routing across `issues`, `push`, `pull_request`, `pull_request_review`, `check_suite`, `check_run`, `issue_comment`, and `release` events is enforced via `EGGY_WEBHOOK_STAGE_SCOPE=auto` with multi-app `bypass_actors` only on `dev`, `release`, and `chore/dependabot` rulesets (keeping `main` and tags strictly at 0 bypasses).
 
+## Repository Configuration (`.github/eggy.json`)
+
+Both the Eggy GitHub App and `@eggysh/gitops` read `.github/eggy.json` as the repository-level governance contract (explicit workflow inputs override matching fields when set):
+
+| Key | Default | Description |
+| :--- | :--- | :--- |
+| **`mainBranch`** | `"main"` | Production release branch accepting `release: v<version>` PRs. |
+| **`devBranch`** | `"dev"` | Integration branch accepting `<type>/*` work PRs (`development` accepted as alias). |
+| **`releaseBranch`** | `"release/v*"` | Versioned staging release branch pattern. |
+| **`hotfixBranch`** | `"hotfix/v*"` | Hotfix branch or pattern (`"none"` or `null` disables hotfix routing). |
+| **`gitopsMode`** | `"app"` | Active GitOps engine mode (`"app"`, `"actions"`, or `"unified-action"`). |
+| **`accountType`** | `"personal"` | Ruleset review preset (`"personal"` or `"organization"`). |
+| **`botReviewer`** | `"coderabbit"` | Automated PR reviewer slug (or `"none"` to disable). |
+| **`devQueueLock`** | `"all"` | Serializes active feature PRs into `dev` (`"all"`, `"ready-only"`, or `"off"`). |
+| **`dependabotMode`** | `"branch-pool"` | Dependency bot routing (`"branch-pool"`, `"draft-pool"`, or `"auto-merge"`). |
+| **`dependabotPoolBranch`** | `"chore/dependabot"` | Isolated bot-only pool branch when `dependabotMode` is `"branch-pool"`. |
+| **`dependabotPromote`** | `{ mode: "rolling-pr", schedule: "weekly", day: "wednesday" }` | Pool promotion policy (`mode`, `schedule`, `day`, `cooldownDays`, `poolSoakHours`, `dormancyDays`, `autoMergeOnlyMinorPatch`, `blockOnWorkflowScriptChange`). |
+| **`allowedTypes`** | 12 canonical types | Allowed Conventional Commit `<type>` prefixes for Issues, branches, and PR titles. |
+| **`requiredChecks`** | `[]` | Required CI check-run or commit-status names gated before `/release` or `/production` merges. |
+| **`syncFloatingTags`** | `true` | Keep floating `v<major>` and `v<major>.<minor>` tags synced on stable releases. |
+| **`autoMerge`** | `true` | Enable automated merge once required checks and reviews succeed. |
+| **`branchMatrix`** | Built-in GitFlow matrix | Optional per-target branch allowlist override (`allowedSources`, `allowedPrefixes`, `allowedBots`). |
+
 Read [Zero-PAT OIDC Security & Cloud Tag Signing](/guides/security-oidc) for token-broker and cloud tag signing details.
 
 ---

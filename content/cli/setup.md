@@ -46,6 +46,7 @@ eggy create [name|owner/name] [options]
 | `--bot-assignee <login>` | — | Optional GitHub bot account login to assign automated init issues to. |
 | `--eggy <slug\|none>` | `eggysh` | Eggy GitHub App slug to auto-install (`none` switches to standalone Actions mode). |
 | `--gitops-mode <app\|actions>` | `app` *(with `--eggy`)* | Scaffolding engine mode: `app` or standalone `actions`. |
+| `--broker-url <https://...>` | `https://api.eggy.sh` | Override the Eggy Cloud / OIDC Token Broker HTTPS origin URL (origin-only, no path/query/fragment). |
 | `--reviewer <csv>` | `coderabbit` | Automated AI PR reviewer provider(s): `coderabbit` (default), `greptile`, `cursor`, `copilot`, `gemini`, `claude`, `none`, or comma-separated multi-reviewer sets (e.g., `coderabbit,cursor`), scaffolding native zero-ping-pong reviewer configs (`.coderabbit.yaml` with `profile: "quiet"` & `min_blocking_severity: "major"`, `greptile.json`, `.cursor/BUGBOT.md`, `.gemini/config.yaml`, plus `eggy/CODE_REVIEW_ZERO_PING_PONG.md`). |
 | `--reviewer-plan <free\|pro>` | `free` | CodeRabbit plan tier. |
 | `--[no-]reviewer-drafts` | `false` | Auto-review Draft PRs before Ready for Review. |
@@ -302,6 +303,7 @@ Adopts any existing brownfield or polyglot GitHub repository (Node.js, Go, Rust,
 | `--dev-branch <name>` | `dev` | Integration development branch name. |
 | `--account-type <personal\|organization>` | `personal` | Governance review preset. |
 | `--eggy <slug\|none>` | `eggysh` | Eggy GitHub App slug to verify/install. |
+| `--broker-url <https://...>` | `https://api.eggy.sh` | Override the Eggy Cloud / OIDC Token Broker HTTPS origin URL (origin-only, no path/query/fragment). |
 | `--reviewer <csv>` | `coderabbit` | Automated AI PR reviewer provider(s): `coderabbit`, `greptile`, `cursor`, `copilot`, `gemini`, `claude`, `none`, or comma-separated multi-reviewer sets. |
 | `--reviewer-plan <free\|pro>` | `free` | Reviewer plan tier. |
 | `--[no-]reviewer-drafts` | `false` | Auto-review Draft PRs before Ready for Review. |
