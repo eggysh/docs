@@ -247,7 +247,7 @@ export interface DocsShellProps {
   currentPage: DocPageSummary
   headings: DocHeadingItem[]
   navGroups: DocNavGroup[]
-  searchEntries: DocSearchEntry[]
+  searchEntries?: DocSearchEntry[]
   previous: DocPageSummary | null
   next: DocPageSummary | null
   initialStage: RuntimeStageLabel

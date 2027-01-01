@@ -19,7 +19,7 @@ Eggy spans five tightly synchronized open-source and SaaS packages built around 
 | **Eggy CLI** | `@eggysh/cli` | Zero-dependency Node 24 terminal CLI covering all 40 commands: repository creation, brownfield adoption, daily governed commits/PRs, universal multi-reviewer PR watching, Dependabot pool promotion, SemVer releases, Vercel, Coolify, & Slack Operations Hub provisioning, and Eggy Studio Cloud parity. |
 | **GitHub Marketplace Action** | `@eggysh/gitops` | Zero-dependency Node 24 GitHub Action supporting `auto`, `token`, `issue`, `pr-validate`, `pr-merge`, `pr-close`, and `release` modes with single-step OIDC token exchange and automatic post-job revocation. |
 | **Eggy Studio** | [`eggy.sh`](https://eggy.sh) & `api.eggy.sh` | Visual `/create` architecture builder, GitHub-style Spaces, SVG Git Graph, 12-category 3rd-Party Integrations Hub & encrypted Vault, PR/OIDC Policy Simulator, OIDC Token Broker, and Cloud Ed25519 SSHSIG tag signer. |
-| **Eggy Docs** | `docs.eggy.sh` | Strict 3-pane Next.js 16 + shadcn/ui documentation suite across Production, Staging, Hotfix, Development, and Local environments, enforced by 100% test coverage, zero-warning ESLint, and security verification. |
+| **Eggy Docs** | `docs.eggy.sh` | Strict 3-pane Next.js 16 + shadcn/ui documentation suite across Production, Staging, Hotfix, Development, and Local environments, enforced by unit, component, integration, and E2E test suites, zero-warning ESLint, and security verification. |
 
 ## End-to-End Governed Lifecycle
 

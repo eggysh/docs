@@ -836,20 +836,48 @@ export function buildDocumentationSite({
     }
   }
 
+  const classifyDocGroup = (slug) => {
+    if (slug === '/' || slug === '/guides/quickstart') return 'Overview'
+    if (slug.startsWith('/cli/')) return 'CLI Commands'
+    return 'Core Guides'
+  }
+  const buildSearchKeywords = ({ title, description, body }, headings) => {
+    const raw = `${title} ${description} ${headings.map((h) => h.text).join(' ')} ${body}`
+      .toLowerCase()
+      .replace(/[`*_#[\]()>|~]/g, ' ')
+    const seen = new Set()
+    const tokens = []
+    let totalLen = 0
+    for (const token of raw.split(/\s+/)) {
+      if (!token || token.length < 2 || seen.has(token)) continue
+      seen.add(token)
+      const nextLen = totalLen + token.length + (tokens.length > 0 ? 1 : 0)
+      if (nextLen > 4000) break
+      tokens.push(token)
+      totalLen = nextLen
+    }
+    return tokens.join(' ')
+  }
+
   const manifest = {
     site: 'https://docs.eggy.sh',
     package: '@eggysh/docs',
     version,
     release_version: releaseVersion,
     pageCount: pages.length,
-    pages: pages.map(({ title, description, slug, order, sourcePath, body }) => ({
-      title,
-      description,
-      slug,
-      order,
-      sourcePath,
-      headings: extractMarkdownHeadings(body),
-    })),
+    pages: pages.map(({ title, description, slug, order, sourcePath, body }) => {
+      const headings = extractMarkdownHeadings(body)
+      return {
+        title,
+        description,
+        slug,
+        group: classifyDocGroup(slug),
+        order,
+        sourcePath,
+        headings,
+        keywords: buildSearchKeywords({ title, description, body }, headings),
+      }
+    }),
   }
   const healthPayload = {
     ok: true,

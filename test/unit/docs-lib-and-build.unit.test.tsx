@@ -4,6 +4,7 @@
  * @license MIT
  */
 import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
 import {
   existsSync,
   mkdtempSync,
@@ -607,5 +608,29 @@ describe("100% filesystem test coverage gate across docs/src/**", () => {
       [],
       `Zero untested code policy violated — uncovered docs/src files: ${uncovered.join(", ")}`
     )
+  })
+
+  test("docs .githooks block main deletion, local merges into main, and shell expansion in reference-transaction", () => {
+    const repoRoot = resolve(SRC_ROOT, "..")
+    const prePush = spawnSync("sh", [join(repoRoot, ".githooks", "pre-push")], {
+      cwd: repoRoot,
+      input: `refs/heads/main ${"0".repeat(40)} refs/heads/main ${"1".repeat(40)}\n`,
+      encoding: "utf8",
+    })
+    assert.equal(prePush.status, 1)
+    assert.match(prePush.stderr, /protected branch 'main'/)
+
+    const refTx = spawnSync("sh", [join(repoRoot, ".githooks", "reference-transaction"), "prepared"], {
+      cwd: repoRoot,
+      input: `${"1".repeat(40)} ${"2".repeat(40)} refs/heads/main\n`,
+      encoding: "utf8",
+    })
+    assert.equal(refTx.status, 1)
+    assert.match(refTx.stderr, /local branch 'main' is locked/)
+
+    const refTxContent = readFileSync(join(repoRoot, ".githooks", "reference-transaction"), "utf8")
+    assert.equal(refTxContent.includes("<<EOF"), false, "reference-transaction must avoid unquoted heredoc expansion")
+    const prePushContent = readFileSync(join(repoRoot, ".githooks", "pre-push"), "utf8")
+    assert.match(prePushContent, /eggy task fix/)
   })
 })

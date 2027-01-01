@@ -49,15 +49,45 @@ describe("End-to-end documentation build -> search manifest -> all 21 pages -> l
         readFileSync(join(pubTemp, "search-manifest.json"), "utf8")
       ) as {
         pageCount: number
-        pages: Array<{ slug: string; title: string; headings: unknown[] }>
+        pages: Array<{ slug: string; title: string; group: string; keywords: string; headings: unknown[] }>
       }
       assert.equal(parsedSearchManifest.pageCount, 21)
+      assert.ok(
+        parsedSearchManifest.pages.every(
+          (p) =>
+            (p.group === "Overview" || p.group === "Core Guides" || p.group === "CLI Commands") &&
+            typeof p.keywords === "string" &&
+            p.keywords.length > 20
+        ),
+        "search-manifest.json must provide group and keywords for lazy client search"
+      )
 
       // 2. Search index parity between public search-manifest.json and server getDocSearchEntries()
       const liveSearchEntries = getDocSearchEntries()
       assert.deepEqual(
         liveSearchEntries.map((e) => e.slug),
         parsedSearchManifest.pages.map((p) => p.slug)
+      )
+
+      // 2b. Verify DocsHomePage and DocsSlugPage omit serialized searchEntries from DocsShell RSC props
+      const homeTree = DocsHomePage()
+      const homeChildren = React.Children.toArray(
+        (homeTree.props as { children?: React.ReactNode }).children
+      )
+      const homeShellEl = homeChildren.find(
+        (child) => React.isValidElement(child) && "navGroups" in (child.props as Record<string, unknown>)
+      ) as React.ReactElement<{ searchEntries?: unknown }> | undefined
+      assert.ok(homeShellEl, "DocsHomePage must render DocsShell")
+      assert.equal(
+        homeShellEl.props.searchEntries,
+        undefined,
+        "DocsHomePage must lazy-load /search-manifest.json instead of serializing searchEntries into RSC props"
+      )
+      const slugTree = await DocsSlugPage({ params: Promise.resolve({ slug: ["guides", "quickstart"] }) })
+      assert.equal(
+        (slugTree.props as { searchEntries?: unknown }).searchEntries,
+        undefined,
+        "DocsSlugPage must omit serialized searchEntries from DocsShell RSC props"
       )
 
       // 3. Render Home Page (/) and all 20 [...slug] guide/CLI routes end-to-end

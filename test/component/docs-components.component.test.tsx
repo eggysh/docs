@@ -44,7 +44,12 @@ import {
   DocsRightTocContent,
   DocsRightTocRail,
 } from "@/components/docs/docs-right-toc"
-import { DocsSearchDialog } from "@/components/docs/docs-search-dialog"
+import {
+  buildSearchHeadingHref,
+  DocsSearchDialog,
+  normalizeSearchManifestEntries,
+  resetCachedSearchManifestEntries,
+} from "@/components/docs/docs-search-dialog"
 import { DocsShell } from "@/components/docs/docs-shell"
 import {
   EggyBrandIcon,
@@ -498,6 +503,38 @@ describe("All 14 custom UI components under docs/src/components/**", () => {
     )
     assert.match(tocEmptyHtml, /jump to the top or bottom/)
 
+    assert.equal(buildSearchHeadingHref("/", "platform-architecture"), "/#platform-architecture")
+    assert.equal(
+      buildSearchHeadingHref("/guides/gitflow", "3-tier-zero-sync-commit-protocol"),
+      "/guides/gitflow#3-tier-zero-sync-commit-protocol"
+    )
+    const normalizedManifest = normalizeSearchManifestEntries({
+      pages: [
+        {
+          slug: "/",
+          title: "Eggy Documentation",
+          description: "Overview",
+          headings: [{ id: "platform-architecture", text: "Platform Architecture", level: 2 }],
+        },
+        {
+          slug: "/cli/deps",
+          title: "eggy deps",
+          description: "Dependabot pool",
+          group: "CLI Commands",
+          headings: [{ id: "status", text: "Status", level: 2 }],
+          keywords: "eggy deps no-local-verify",
+        },
+        { slug: "", title: "Invalid" },
+      ],
+    })
+    assert.equal(normalizedManifest.length, 2)
+    assert.equal(normalizedManifest[0]?.group, "Overview")
+    assert.match(normalizedManifest[0]?.keywords ?? "", /platform architecture/)
+    assert.equal(normalizedManifest[1]?.group, "CLI Commands")
+    assert.equal(normalizedManifest[1]?.keywords, "eggy deps no-local-verify")
+    assert.deepEqual(normalizeSearchManifestEntries(null), [])
+    resetCachedSearchManifestEntries()
+
     const searchEntries = getDocSearchEntries()
     const searchClosedHtml = renderToStaticMarkup(
       <DocsSearchDialog
@@ -508,6 +545,11 @@ describe("All 14 custom UI components under docs/src/components/**", () => {
     )
     assert.equal(typeof searchClosedHtml, "string")
 
+    const searchLazyClosedHtml = renderToStaticMarkup(
+      <DocsSearchDialog open={false} onOpenChange={() => {}} />
+    )
+    assert.equal(typeof searchLazyClosedHtml, "string")
+
     const quickstartDoc = getDocBySlug("/guides/quickstart")!
     const navGroups = getDocNavGroups()
 
@@ -517,7 +559,6 @@ describe("All 14 custom UI components under docs/src/components/**", () => {
           currentPage={quickstartDoc}
           headings={quickstartDoc.headings}
           navGroups={navGroups}
-          searchEntries={searchEntries}
           previous={quickstartDoc.previous}
           next={quickstartDoc.next}
           initialStage="PROD"
@@ -536,7 +577,6 @@ describe("All 14 custom UI components under docs/src/components/**", () => {
           currentPage={quickstartDoc}
           headings={quickstartDoc.headings}
           navGroups={navGroups}
-          searchEntries={searchEntries}
           previous={null}
           next={quickstartDoc.next}
           initialStage="DEV"

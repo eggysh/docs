@@ -11,7 +11,6 @@ import {
   getAllDocs,
   getDocBySlug,
   getDocNavGroups,
-  getDocSearchEntries,
 } from "@/lib/docs-server"
 import { resolveRuntimeStageLabel } from "@/lib/site-config"
 
@@ -54,7 +53,6 @@ export default async function DocsSlugPage({
   }
 
   const navGroups = getDocNavGroups()
-  const searchEntries = getDocSearchEntries()
   const initialStage = resolveRuntimeStageLabel()
 
   return (
@@ -62,7 +60,6 @@ export default async function DocsSlugPage({
       currentPage={doc}
       headings={doc.headings}
       navGroups={navGroups}
-      searchEntries={searchEntries}
       previous={doc.previous}
       next={doc.next}
       initialStage={initialStage}
