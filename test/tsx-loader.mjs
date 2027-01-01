@@ -269,6 +269,7 @@ registerHooks({
         const source = readFileSync(filePath, "utf8")
         const transpiled = nextSwc.transformSync(source, {
           filename: filePath,
+          sourceMaps: "inline",
           jsc: {
             parser: {
               syntax: "typescript",
