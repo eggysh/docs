@@ -46,8 +46,8 @@ for (const lockName of ["package-lock.json", "yarn.lock"]) {
 
 for (const [docPath, marker] of [
   ["AGENTS.md", "eggy/DESIGN_SYSTEM.md"],
-  ["CLAUDE.md", "@eggy/DESIGN_SYSTEM.md"],
-  ["GEMINI.md", "@eggy/DESIGN_SYSTEM.md"],
+  ["CLAUDE.md", "eggy/DESIGN_SYSTEM.md"],
+  ["GEMINI.md", "eggy/DESIGN_SYSTEM.md"],
   [".github/copilot-instructions.md", "eggy/DESIGN_SYSTEM.md"],
 ]) {
   const full = join(ROOT_DIR, docPath);

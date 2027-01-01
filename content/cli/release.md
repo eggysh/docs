@@ -128,13 +128,14 @@ Prepares an isolated, GitHub-signed production hotfix without requiring local GP
 eggy rollback [vX.Y.Z] [options]
 ```
 
-Prepares an auditable, signed monotonic patch rollback without force-pushing protected branches or deleting immutable SemVer tags: resolves the target release tag (defaulting to latest `vX.Y.Z`), creates & assigns a governed rollback Issue and linked branch `fix/rollback-<tag>`, and prepares a clean revert commit targeting the next monotonic patch release.
+Prepares an auditable, signed monotonic patch rollback without force-pushing protected branches or deleting immutable SemVer tags: resolves the target release tag to restore (defaulting to the **prior stable `vX.Y.Z` tag**), creates & assigns a governed rollback Issue and linked branch `fix/rollback-to-<tag>`, and restores the exact repository tree of `<vX.Y.Z>` (or reverts only that single release commit when `--revert-commit` is passed) targeting the next monotonic patch release.
 
 ### All `eggy rollback` Flags
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
 | `--repo <owner/repo>` | Auto-detected | Target GitHub repository override. |
+| `--revert-commit` | `false` | Revert only the single release commit `<vX.Y.Z>` instead of restoring `<vX.Y.Z>`'s full repository tree. |
 | `--dry-run` | `false` | Preview target release tag, next monotonic patch version, and rollback branch locally. |
 | `--timeout-ms <ms>` | `15000` | Per-request HTTP timeout in milliseconds. |
 | `--json` | `false` | Output structured JSON result. |

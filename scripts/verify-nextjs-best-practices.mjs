@@ -71,8 +71,8 @@ for (const lockName of ["package-lock.json", "yarn.lock"]) {
 
 const docMarkers = [
   ["AGENTS.md", "eggy/NEXTJS_BEST_PRACTICES.md"],
-  ["CLAUDE.md", "@eggy/NEXTJS_BEST_PRACTICES.md"],
-  ["GEMINI.md", "@eggy/NEXTJS_BEST_PRACTICES.md"],
+  ["CLAUDE.md", "eggy/NEXTJS_BEST_PRACTICES.md"],
+  ["GEMINI.md", "eggy/NEXTJS_BEST_PRACTICES.md"],
   [".github/copilot-instructions.md", "eggy/NEXTJS_BEST_PRACTICES.md"],
   ...(IS_MONOREPO ? [["apps/web/AGENTS.md", "eggy/NEXTJS_BEST_PRACTICES.md"]] : []),
 ];

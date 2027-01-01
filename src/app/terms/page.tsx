@@ -17,6 +17,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { LegalPageHeader } from "@/components/legal-page-header"
 import { SiteLegalFooter } from "@/components/site-legal-footer"
+import { StatutoryIndonesianAnnex } from "@/components/statutory-indonesian-annex"
 import {
   getStatusUrl,
   getStudioUrl,
@@ -132,9 +133,10 @@ export default function TermsPage() {
                 >
                   Eggy Terms of Service
                 </a>{" "}
-                (English-first governing international commercial terms with 1958 New York
-                Convention SIAC/UNCITRAL arbitration and mandatory international consumer
-                carve-outs). For customer assistance, visit{" "}
+                (English-first international commercial terms governed by the laws of the
+                Republic of Singapore, excluding the UN CISG, with 1958 New York Convention
+                arbitration seated in Singapore under SIAC Rules and mandatory international
+                consumer carve-outs). For customer assistance, visit{" "}
                 <a
                   href={supportUrl}
                   target="_blank"
@@ -173,6 +175,10 @@ export default function TermsPage() {
                 .
               </p>
             </div>
+
+            <Separator />
+
+            <StatutoryIndonesianAnnex kind="terms" />
           </CardContent>
           <CardFooter className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
             <span className="text-xs text-muted-foreground">

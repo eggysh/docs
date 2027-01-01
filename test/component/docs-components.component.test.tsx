@@ -31,9 +31,11 @@ import TermsPage, {
 } from "@/app/terms/page"
 import { AppProviders } from "@/components/app-providers"
 import {
+  clearNonEssentialPreferenceStorage,
   CookiePreferencesActionLink,
   isBrowserGlobalPrivacyControlEnabled,
   readStoredPreferenceFlag,
+  writeStoredPreferenceFlag,
 } from "@/components/cookie-preferences-action-link"
 import { CodeBlockCard } from "@/components/docs/code-block-card"
 import { resolveDocIcon } from "@/components/docs/doc-nav-icons"
@@ -51,8 +53,12 @@ import {
 } from "@/components/eggy-brand-mark"
 import { FeedbackActionLink } from "@/components/feedback-action-dialog"
 import { HistoryBackButton } from "@/components/history-back-button"
-import { LegalPageHeader } from "@/components/legal-page-header"
+import {
+  LegalPageHeader,
+  toggleLegalPageTheme,
+} from "@/components/legal-page-header"
 import { SiteLegalFooter } from "@/components/site-legal-footer"
+import { StatutoryIndonesianAnnex } from "@/components/statutory-indonesian-annex"
 import { ThemeProvider } from "@/components/theme-provider"
 import * as ThirdPartyBrandIcons from "@/components/third-party-brand-icons"
 import {
@@ -854,5 +860,112 @@ describe("All 9 Next.js App Router views & boundaries under docs/src/app/**", ()
     )
     assert.match(globalErrorHtml, /Eggy Docs Encountered an Error/)
     assert.match(globalErrorHtml, /Reload Docs/)
+
+    assert.match(termsHtml, /Laws of the Republic of Singapore|laws of the Republic of Singapore/)
+    assert.match(termsHtml, /Ketentuan Layanan Eggy Docs/)
+    assert.match(privacyHtml, /Kebijakan Privasi Eggy Docs/)
+    assert.match(
+      renderToStaticMarkup(<StatutoryIndonesianAnnex kind="terms" />),
+      /Hukum Republik Singapura/
+    )
+    assert.match(
+      renderToStaticMarkup(<StatutoryIndonesianAnnex kind="privacy" />),
+      /UU PDP No\. 27 Tahun 2022/
+    )
+  })
+
+  test("enforces Planet49 preference cleanup on LegalPageHeader theme toggle and runtime Sec-GPC: 1 lock", async () => {
+    const prevWindow = (globalThis as Record<string, unknown>).window
+    const prevDocument = (globalThis as Record<string, unknown>).document
+    const prevNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator")
+
+    const storage = new Map<string, string>([["theme", "dark"]])
+    let cookieJar = ""
+    const dispatched: Array<{ type: string; detail?: unknown }> = []
+
+    const mockWindow = {
+      location: { protocol: "https:", hostname: "docs.eggy.sh" },
+      localStorage: {
+        getItem: (k: string) => storage.get(k) ?? null,
+        setItem: (k: string, v: string) => storage.set(k, v),
+        removeItem: (k: string) => storage.delete(k),
+      },
+      dispatchEvent: (ev: Event & { detail?: unknown }) => {
+        dispatched.push({ type: ev.type, detail: ev.detail })
+        return true
+      },
+    }
+    const mockDocument = {
+      get cookie() {
+        return cookieJar
+      },
+      set cookie(val: string) {
+        const pair = val.split(";")[0] ?? ""
+        if (val.includes("Max-Age=0")) {
+          const key = pair.split("=")[0]
+          cookieJar = cookieJar
+            .split(";")
+            .map((s) => s.trim())
+            .filter((s) => s && !s.startsWith(`${key}=`))
+            .join("; ")
+        } else {
+          cookieJar = pair
+        }
+      },
+    }
+
+    try {
+      ;(globalThis as Record<string, unknown>).window = mockWindow
+      ;(globalThis as Record<string, unknown>).document = mockDocument
+      Object.defineProperty(globalThis, "navigator", {
+        value: { globalPrivacyControl: false },
+        configurable: true,
+      })
+
+      // 1. Without preference consent, LegalPageHeader theme toggle clears localStorage.theme
+      let chosenTheme = ""
+      toggleLegalPageTheme("dark", (next) => {
+        chosenTheme = next
+        storage.set("theme", next)
+      })
+      await Promise.resolve()
+      assert.equal(chosenTheme, "light")
+      assert.equal(storage.has("theme"), false)
+
+      // 2. Opting in stores v1.p1 and retains theme storage
+      writeStoredPreferenceFlag(true)
+      assert.equal(readStoredPreferenceFlag(), true)
+      storage.set("theme", "dark")
+      toggleLegalPageTheme("light", (next) => {
+        chosenTheme = next
+        storage.set("theme", next)
+      })
+      await Promise.resolve()
+      assert.equal(chosenTheme, "dark")
+      assert.equal(storage.get("theme"), "dark")
+
+      // 3. When browser signals Sec-GPC: 1 (globalPrivacyControl: true), runtime locks preferences off
+      Object.defineProperty(globalThis, "navigator", {
+        value: { globalPrivacyControl: true },
+        configurable: true,
+      })
+      assert.equal(isBrowserGlobalPrivacyControlEnabled(), true)
+      assert.equal(readStoredPreferenceFlag(), false)
+      writeStoredPreferenceFlag(true)
+      assert.match(cookieJar, /eggy_cookie_consent=v1\.p0\.a0\./)
+      assert.equal(storage.has("theme"), false)
+      const gpcInlineHtml = renderToStaticMarkup(
+        <CookiePreferencesActionLink renderInlineForTest />
+      )
+      assert.match(gpcInlineHtml, /aria-checked="false"/)
+      assert.match(gpcInlineHtml, /disabled/)
+      clearNonEssentialPreferenceStorage()
+    } finally {
+      if (prevWindow === undefined) delete (globalThis as Record<string, unknown>).window
+      else (globalThis as Record<string, unknown>).window = prevWindow
+      if (prevDocument === undefined) delete (globalThis as Record<string, unknown>).document
+      else (globalThis as Record<string, unknown>).document = prevDocument
+      if (prevNavigator) Object.defineProperty(globalThis, "navigator", prevNavigator)
+    }
   })
 })

@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - id: gitops
-        uses: eggysh/gitops@a9af374888f36c26d101409d7e481c197dab7cdc # v0.5.7
+        uses: eggysh/gitops@1a4adf7bddc958de5c9b4945b8fcf40de97064f1 # v0.5.8
         with:
           use-oidc: "true"
           github-token: ${{ github.token }}
@@ -64,22 +64,22 @@ jobs:
 | **`main-branch`** | `""` *(`.github/eggy.json` or `main`)* | Production branch into which release PRs merge via `release: v<version>`. |
 | **`dev-branch`** | `""` *(`.github/eggy.json` or `dev`)* | Integration branch (`development` accepted automatically as an alias). |
 | **`release-branch`** | `""` *(`.github/eggy.json` or `release/v*`)* | Versioned staging release branch pattern. |
-| **`hotfix-branch`** | `""` *(`.github/eggy.json` or `hotfix/v*`)* | Versioned hotfix target branch pattern (`hotfix/v*`); set to `none` to disable. |
+| **`hotfix-branch`** | `""` *(`.github/eggy.json` or `hotfix` / `hotfix/v*`)* | Hotfix target branch or pattern such as `hotfix/v*`; set to `none` to disable. |
 | **`main-allowed-sources`** | `""` *(`[hotfix]` when `hotfix-branch` is enabled; `[]` when `none` or set empty in `.github/eggy.json`)* | Comma-separated exact same-repo branches allowed to open PRs into `main-branch` (scaffolded `.github/eggy.json` sets `mainAllowedSources: []` so `dev -> main` is forbidden and promotions use `release/v*` or `hotfix/v*`). |
 | **`main-allowed-prefixes`** | `""` *(`release/,hotfix/`)* | Comma-separated same-repo branch prefixes allowed to open PRs into `main-branch`. |
 | **`dev-allowed-sources`** | `""` *(`main`)* | Comma-separated exact same-repo branches allowed to open special-case PRs into `dev-branch` (`none` to disable). |
 | **`dev-allowed-prefixes`** | `""` *(`<type>/`, `<type>-breaking/`)* | Comma-separated source prefixes allowed for work PRs into `dev-branch`. |
-| **`hotfix-allowed-prefixes`** | `""` *(`fix/` — immutable)* | Source prefix allowed to open PRs into `release/v*` and `hotfix/v*` (hard-clamped to non-breaking `fix/` only). |
+| **`hotfix-allowed-prefixes`** | `""` *(`.github/eggy.json` or `fix/` — immutable)* | Comma-separated source prefixes allowed to open PRs into `release/v*` and `hotfix-branch` (hard-clamped to non-breaking `fix/` only). |
 | **`dev-allowed-bots`** | `""` *(`dependabot[bot]:dependabot/,renovate[bot]:renovate/,step-security-bot[bot]:stepsecurity/`)* | Comma-separated trusted bot rules (`bot-login:prefix/` or `prefix/`); set to `none` to disable. |
 | **`branch-matrix`** | `""` | Optional JSON object overriding or adding custom target-branch rules. |
 | **`allowed-types`** | `""` *(12 canonical types)* | Comma-separated Conventional Commit types allowed for work Issues and PRs. |
 | **`sync-floating-tags`** | `""` *(`true`)* | Automatically create/update floating `v<major>` and `v<major>.<minor>` tags on stable releases (`true` or `false`). |
 | **`branch-author-associations`** | `""` *(`OWNER,MEMBER,COLLABORATOR`)* | Comma-separated `author_association` values allowed to auto-create branches on Issue creation, or `ALL`. |
 | **`required-checks`** | `""` | Optional comma-separated CI check-run or commit-status names required before `/release` merges. |
-| **`timeout-ms`** | `15000` | HTTP request timeout in milliseconds (1000–120000). |
+| **`timeout-ms`** | `"15000"` | HTTP request timeout in milliseconds (1000–120000). |
 | **`ssh-signing-key`** | `""` | Optional Ed25519 SSH/PKCS#8 private key (masked line-by-line in logs) for direct cloud-signed annotated Git tags when not using Eggy OIDC `/api/tag-sign`. |
-| **`tagger-name`** | `"Eggysh Bot"` | Optional Git tagger display name when using `ssh-signing-key`. |
-| **`tagger-email`** | `""` | Optional verified GitHub email matching the SSH signing key account when using `ssh-signing-key`. |
+| **`tagger-name`** | `"Eggy Bot"` | Optional Git tagger display name when using `ssh-signing-key`. |
+| **`tagger-email`** | `""` | Verified GitHub email matching the SSH signing key account (required when `ssh-signing-key` is supplied unless `EGGY_TAG_SIGNER_EMAIL` is set). |
 
 ## Complete Action Outputs Reference (All 13 Outputs)
 
@@ -95,8 +95,8 @@ jobs:
 | **`major-tag`** | `release`, `pr-merge` | Floating major tag updated on stable release (e.g., `v1` or `v0`). |
 | **`minor-tag`** | `release`, `pr-merge` | Floating minor tag updated on stable release (e.g., `v1.2` or `v0.2`). |
 | **`release-url`** | `release` | HTML URL of the published GitHub Release. |
-| **`merged-sha`** | `pr-merge` | Merge commit SHA created on `main-branch`. |
-| **`skipped`** | All modes | Set to `"true"` when the event was intentionally skipped without performing mutations. |
+| **`merged-sha`** | `pr-merge` | Merge commit SHA created on `main-branch` (for `/release` or `/production`), or synchronized `dev-branch` SHA (for `/sync-dev`). |
+| **`skipped`** | All modes | Set to `"true"` (or `"gitops-mode-app"` when `auto` mode skips a repository configured with `gitopsMode="app"`) when the event was intentionally skipped without performing mutations. |
 | **`dev-sync-status`** | `release`, `pr-merge` | Result status of the 3-Tier Zero-Sync-Commit `main -> dev` synchronization. |
 
 ## Dependabot Pool & 5-Environment GitHub App Matrix

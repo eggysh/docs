@@ -16,7 +16,7 @@ When you run `eggy create` or generate a project from [Eggy Studio](https://eggy
 | Provider | Category | Default Active Scope | Free-Tier Allowance | Config / Artifact | Override / Disable Flag |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Eggy GitHub App** | GitOps Governance | **All Repos** | Free for public & solo | `.github/eggy.json` + 6 Rulesets | `--eggy <slug\|none>`, `--gitops-mode <app\|actions>` |
-| **CodeRabbit** | AI PR Reviewer | **All Repos** | Free Plan | `.coderabbit.yaml` | `--reviewer <coderabbit\|none>`, `--reviewer-plan`, `--[no-]reviewer-drafts` |
+| **CodeRabbit & Multi-Reviewer Adapters** | AI PR Reviewer | **All Repos** | Free Plan (CodeRabbit default; supports Greptile, Cursor Bugbot, Copilot, Gemini, Claude) | `.coderabbit.yaml` / `greptile.json` / `.cursor/BUGBOT.md` / `.gemini/config.yaml` | `--reviewer <csv\|none>`, `--reviewer-plan`, `--[no-]reviewer-drafts` |
 | **Codecov** | Test Coverage Gate | **All Repos** | Free Plan + Tokenless OIDC (80% patch) | `codecov.yml` + `ci.yml` | `--tester <codecov\|none>`, `--tester-plan` |
 | **GitHub CodeQL & Dependency Review** | SAST & Supply Chain | **All Repos** | Free for public repos | `.github/workflows/codeql.yml` & `ci.yml` | Always enforced by `verify-production-readiness.mjs` |
 | **GitHub Dependabot** | Dependency Updates | **All Repos** | Free (7-day cooldown + `chore/dependabot` pool) | `.github/dependabot.yml` + 6th Ruleset | Configured in `.github/eggy.json` |

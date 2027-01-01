@@ -17,6 +17,10 @@ import {
 import { EggyBrandMark } from "@/components/eggy-brand-mark"
 import { HistoryBackButton } from "@/components/history-back-button"
 import {
+  clearNonEssentialPreferenceStorage,
+  readStoredPreferenceFlag,
+} from "@/components/cookie-preferences-action-link"
+import {
   EGGY_STUDIO_STAGE_URLS,
   resolveRuntimeStageLabel,
   resolveStudioLandingNavigationUrl,
@@ -63,6 +67,16 @@ function useRuntimeStage(fallbackStage: RuntimeStageLabel): RuntimeStageLabel {
         : fallbackStage,
     () => fallbackStage
   )
+}
+
+export function toggleLegalPageTheme(
+  resolvedTheme: string | undefined,
+  setTheme: (theme: string) => void
+): void {
+  setTheme(resolvedTheme === "dark" ? "light" : "dark")
+  if (!readStoredPreferenceFlag()) {
+    queueMicrotask(() => clearNonEssentialPreferenceStorage())
+  }
 }
 
 export interface LegalPageHeaderProps {
@@ -140,7 +154,7 @@ export function LegalPageHeader({
                   variant="outline"
                   size="icon-sm"
                   onClick={() =>
-                    setTheme(resolvedTheme === "dark" ? "light" : "dark")
+                    toggleLegalPageTheme(resolvedTheme, setTheme)
                   }
                   aria-label="Toggle color theme"
                 >

@@ -148,7 +148,7 @@ Every scaffolded repository includes a standardized governance layer protected b
   pre-merge-commit            # Blocks unauthorized local merges onto protected branches
   pre-push                    # Protected ref & force-push guard
   reference-transaction       # Guards local ref history rewrites
-.coderabbit.yaml              # Automated AI code review config (profile: "quiet", min_blocking_severity: "major")
+.coderabbit.yaml              # Zero-ping-pong AI reviewer config (or greptile.json / .cursor/BUGBOT.md / .gemini/config.yaml via --reviewer)
 codecov.yml                   # OIDC coverage thresholds (default 80% patch target)
 eslint.config.mjs             # Strict zero-warning ESLint v10 flat config (--max-warnings=0)
 AGENTS.md / CLAUDE.md / GEMINI.md  # Universal AI agent entrypoints referencing eggy/*.md

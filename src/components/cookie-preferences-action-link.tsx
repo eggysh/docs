@@ -45,6 +45,7 @@ export function clearNonEssentialPreferenceStorage(): void {
 }
 
 export function readStoredPreferenceFlag(): boolean {
+  if (isBrowserGlobalPrivacyControlEnabled()) return false
   if (typeof document === "undefined") return false
   const prefix = `${COOKIE_CONSENT_NAME}=`
   for (const part of document.cookie.split(";")) {
@@ -58,18 +59,25 @@ export function readStoredPreferenceFlag(): boolean {
 }
 
 export function writeStoredPreferenceFlag(preferences: boolean): void {
+  const effectivePreferences = isBrowserGlobalPrivacyControlEnabled()
+    ? false
+    : preferences
   if (typeof document === "undefined") return
   const unixSec = Math.floor(Date.now() / 1000)
   const secure =
     typeof window !== "undefined" && window.location.protocol === "https:"
       ? "; Secure"
       : ""
-  document.cookie = `${COOKIE_CONSENT_NAME}=v1.p${preferences ? "1" : "0"}.a0.${unixSec}; Path=/; Max-Age=${COOKIE_CONSENT_MAX_AGE_SECONDS}; SameSite=Lax${secure}`
-  if (!preferences) {
+  document.cookie = `${COOKIE_CONSENT_NAME}=v1.p${effectivePreferences ? "1" : "0"}.a0.${unixSec}; Path=/; Max-Age=${COOKIE_CONSENT_MAX_AGE_SECONDS}; SameSite=Lax${secure}`
+  if (!effectivePreferences) {
     clearNonEssentialPreferenceStorage()
   }
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_UPDATED_EVENT, { detail: { preferences } }))
+    window.dispatchEvent(
+      new CustomEvent(COOKIE_CONSENT_UPDATED_EVENT, {
+        detail: { preferences: effectivePreferences },
+      })
+    )
   }
 }
 
@@ -83,16 +91,18 @@ export function CookiePreferencesActionLink({
 }: CookiePreferencesActionLinkProps) {
   const [open, setOpen] = React.useState(false)
   const [preferencesEnabled, setPreferencesEnabled] = React.useState(false)
+  const gpcActive = isBrowserGlobalPrivacyControlEnabled()
 
   function handleOpen(event: React.MouseEvent<HTMLAnchorElement>) {
     event.preventDefault()
-    setPreferencesEnabled(readStoredPreferenceFlag())
+    setPreferencesEnabled(gpcActive ? false : readStoredPreferenceFlag())
     setOpen(true)
   }
 
   function handleSave(nextPreferences: boolean, message: string) {
-    writeStoredPreferenceFlag(nextPreferences)
-    setPreferencesEnabled(nextPreferences)
+    const effective = gpcActive ? false : nextPreferences
+    writeStoredPreferenceFlag(effective)
+    setPreferencesEnabled(effective)
     setOpen(false)
     toast.success(message)
   }
@@ -128,13 +138,16 @@ export function CookiePreferencesActionLink({
         <Button
           type="button"
           size="xs"
-          variant={preferencesEnabled ? "secondary" : "outline"}
+          variant={!gpcActive && preferencesEnabled ? "secondary" : "outline"}
           role="switch"
-          aria-checked={preferencesEnabled}
+          disabled={gpcActive}
+          aria-checked={!gpcActive && preferencesEnabled}
           aria-label="UI and theme preference cookies"
-          onClick={() => setPreferencesEnabled((prev) => !prev)}
+          onClick={() => {
+            if (!gpcActive) setPreferencesEnabled((prev) => !prev)
+          }}
         >
-          {preferencesEnabled ? "On" : "Off"}
+          {!gpcActive && preferencesEnabled ? "On" : "Off"}
         </Button>
       </div>
 
