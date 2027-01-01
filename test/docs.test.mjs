@@ -737,15 +737,63 @@ test('PR-Q1 H-24: @eggysh/docs ESLint enforces TypeScript AST rules across .ts a
   const badResults = await eslint.lintText(
     [
       'const unusedDocsFlag = 1',
-      'enum DuplicateDocTab { Guides = "g", Cli = "g" }',
+      'enum DuplicateDocTab { Unset, Guides = "g", Cli = `g`, NegA = -2, NegB = -2 }',
+      'const maybeDoc: { meta?: { slug?: string } } = {}',
+      'const titleVal: string | null = "Docs"',
+      'export const extraBang = titleVal!!',
+      'export const optBang = maybeDoc?.meta?.slug!',
+      'export const strCast = "docs" as "docs"',
+      'export const numCast = 3 as 3',
       'export const activeTab = DuplicateDocTab.Guides',
     ].join('\n'),
     { filePath: join(docsRoot, 'src/lib/__eslint_probe__.ts') }
   )
-  const ruleIds = new Set((badResults[0]?.messages ?? []).map((m) => m.ruleId))
+  const messages = badResults[0]?.messages ?? []
+  const ruleIds = new Set(messages.map((m) => m.ruleId))
   assert.ok(ruleIds.has('no-unused-vars'), `Expected no-unused-vars in ${[...ruleIds].join(', ')}`)
-  assert.ok(
-    ruleIds.has('@typescript-eslint/no-duplicate-enum-values'),
-    `Expected @typescript-eslint/no-duplicate-enum-values in ${[...ruleIds].join(', ')}`
+  assert.ok(ruleIds.has('@typescript-eslint/no-duplicate-enum-values'))
+  assert.equal(
+    messages.filter((m) => m.ruleId === '@typescript-eslint/no-duplicate-enum-values').length,
+    2
   )
+  assert.ok(ruleIds.has('@typescript-eslint/no-extra-non-null-assertion'))
+  assert.ok(ruleIds.has('@typescript-eslint/no-non-null-asserted-optional-chain'))
+  assert.ok(ruleIds.has('@typescript-eslint/prefer-as-const'))
+
+  const cleanTs = await eslint.lintText(
+    [
+      'import type { ReactNode } from "react"',
+      'const docDefaults = { toc: true }',
+      'namespace DocsNs { export interface Section { ok: boolean } }',
+      'interface BaseMeta { slug: string }',
+      'interface PageMeta extends BaseMeta { slot?: ReactNode }',
+      'const makeDynBase = () => class {}',
+      'class BaseEntry {}',
+      'class DocEntry extends BaseEntry implements DocsNs.Section {',
+      '  ok = true',
+      '  constructor(public readonly order: number, public readonly status = 200) { super() }',
+      '}',
+      'class DynEntry extends makeDynBase() {}',
+      'type DefaultsType = typeof docDefaults',
+      'function buildEntry(_meta: PageMeta, _d: DefaultsType): DocEntry {',
+      '  void DynEntry',
+      '  return new DocEntry(1)',
+      '}',
+      'export { buildEntry }',
+    ].join('\n'),
+    { filePath: join(docsRoot, 'src/lib/__eslint_clean_probe__.ts') }
+  )
+  assert.deepEqual(cleanTs[0]?.messages ?? [], [])
+
+  const cleanTsx = await eslint.lintText(
+    [
+      'function DocsPill() { return null }',
+      'const DocsUi = { Card: () => null }',
+      'export function DocsProbeView() {',
+      '  return <div><DocsPill /><DocsUi.Card /></div>',
+      '}',
+    ].join('\n'),
+    { filePath: join(docsRoot, 'src/components/__eslint_tsx_probe__.tsx') }
+  )
+  assert.deepEqual(cleanTsx[0]?.messages ?? [], [])
 })
