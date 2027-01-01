@@ -68,7 +68,7 @@ export default function OpenGraphImage() {
               color: "hsl(0, 0%, 72%)",
             }}
           >
-            Guides, 39-command CLI reference, Eggy GitOps Action, Zero-PAT OIDC
+            Guides, 40-command CLI reference, Eggy GitOps Action, Zero-PAT OIDC
             Token Broker, and Cloud Ed25519 Tag Signing.
           </div>
         </div>

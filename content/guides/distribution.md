@@ -67,4 +67,4 @@ When shipping coordinated releases across all 5 `@eggysh` ecosystem repositories
 4. **`@eggysh/cli`** — ships updated CLI commands consuming `@eggysh/core` and pinned `@eggysh/gitops`.
 5. **`@eggysh/docs`** — publishes synchronized public documentation and CLI references.
 
-Continue to [Eggy CLI Overview & Master 39-Command Index](/guides/cli) or return to [Eggy Documentation](/).
+Continue to [Eggy CLI Overview & Master 40-Command Index](/guides/cli) or return to [Eggy Documentation](/).
