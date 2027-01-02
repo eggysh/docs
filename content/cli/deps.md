@@ -71,6 +71,7 @@ npx @eggysh/cli@latest deps promote --all
 | :--- | :--- | :--- |
 | `--all` | `false` | Apply `rebase` or `promote` sequentially to all open trusted bot PRs. |
 | `--pool` | `false` | Promote the pooled `chore/dependabot` branch into `dev` (branch-pool mode). |
+| `--no-local-verify` | `false` | Skip the isolated local worktree `pnpm verify` run during `eggy deps check`. |
 | `--no-wait` | `false` | Mark Ready & trigger CI checks/review without waiting to merge. |
 | `--dry-run` | `false` | Preview planned actions without mutating GitHub PRs. |
 | `--repo <owner/name>` | Auto-detected from `origin` | Target GitHub repository override. |

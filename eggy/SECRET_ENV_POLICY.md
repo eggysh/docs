@@ -5,7 +5,7 @@
 ## 1. Fail-Closed Default-Private Rule
 
 1. **Allowlist-Only Plaintext (`PUBLIC_PLAIN_ENV_KEYS`):** Only explicitly verified non-secret configuration keys (URLs, feature flags, model names, public IDs) and safe client-prefixed variables (`NEXT_PUBLIC_*`, `VITE_*`, `EXPO_PUBLIC_*`, `PUBLIC_*` without secret suffixes) may be stored as plain environment variables.
-2. **Everything Else Defaults to Private:** Any key matching secret patterns (including `POSTHOG_PROJECT_API_KEY`, `SLACK_BOT_TOKEN`, `*_WEBHOOK_SECRET`, `*_CLIENT_SECRET`, `*_API_KEY`, `DATABASE_URL`, `DIRECT_URL`, `RESEND_API_KEY`) or any unrecognized server-side environment variable **MUST** default to private/secret (`type: "sensitive"` on Vercel, encrypted Secret on GitHub Actions, write-only runtime Secret on Coolify, `secret_text` on Cloudflare, `--visibility secret` on Expo EAS, `is_secret: true` on Netlify).
+2. **Everything Else Defaults to Private:** Any key matching secret patterns (including `POSTHOG_PROJECT_API_KEY`, `SLACK_BOT_TOKEN`, `*_WEBHOOK_SECRET`, `*_CLIENT_SECRET`, `*_API_KEY`, `DATABASE_URL`, `DIRECT_URL`) or any unrecognized server-side environment variable **MUST** default to private/secret (`type: "sensitive"` on Vercel, encrypted Secret on GitHub Actions, write-only runtime Secret on Coolify, `secret_text` on Cloudflare, `--visibility secret` on Expo EAS, `is_secret: true` on Netlify).
 3. **Zero Secrets in Client Prefixes:** NEVER place secrets in `NEXT_PUBLIC_*`, `VITE_*`, `EXPO_PUBLIC_*`, `NUXT_PUBLIC_*`, or `PUBLIC_*` (enforced by `assertNoClientExposedSecret`, preventing client bundle leaks and Vercel `env-vars-exposed-web-app-fwk` alerts).
 
 ---
@@ -14,7 +14,7 @@
 
 | 3rd-Party Provider | Secret Storage Mode | Mandatory Isolation & Security Best Practices |
 | --- | --- | --- |
-| **Vercel** | `type: "sensitive"` (NEVER `encrypted` or `plain` for secrets) | Split `["production"]` into its own env group (`[["production"], ["preview", "development"]]`); reconcile legacy combined entries via 1-call in-place `PATCH`; audit with `vercel security check env-vars-non-sensitive` & `eggy vercel harden-secrets --all`. |
+| **Vercel** | `type: "sensitive"` (NEVER `encrypted` or `plain` for secrets) | Split `["production"]` into its own env group (`[["production"], ["preview", "development"]]`); reconcile legacy combined entries before upsert; audit with `vercel security check env-vars-non-sensitive` & `eggy vercel harden-secrets --all`. |
 | **Vercel Labs Deepsec (`.deepsec/`)** | Local gitignored `.deepsec/` + Vercel AI Gateway / private LLM keys | NEVER commit `.deepsec/` (contains vulnerability findings, scan logs, & AI Gateway links); run opt-in pre-release audits with budget caps (`pnpm security:deepsec` / `eggy vercel deepsec --max-cost-usd 10 --max-duration 30m`), NEVER in per-commit hooks or unbudgeted CI. |
 | **GitHub Actions** | `gh secret set` over `stdin` (Libsodium encrypted Secrets) | NEVER use `gh variable set` or CLI flags for secrets; scope per environment (`--env production`); rewrite reserved `GITHUB_*` -> `GH_*`; pass secrets via `env:` rather than inline `${{ secrets.* }}` in shell `run:`. |
 | **Coolify v4 (Self-Hosted)** | `is_shown_once: true`, `is_build_time: false`, `is_literal: true`, `is_preview: false` | Keep secrets write-only in the UI, inject at runtime only (never baked into Docker build layers), preserve `$` literals, and isolate production secrets from PR preview deployments. |

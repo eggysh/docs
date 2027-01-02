@@ -524,10 +524,17 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   assert.match(oidcPage.body, /"policies":\s*\[/)
   assert.doesNotMatch(oidcPage.body, /"requireMainOrProtectedRef"/)
 
-  // 3. All 26 inputs, 13 outputs, and v0.5.8 SHA pin in /guides/gitops
+  // 3. All 26 inputs, 13 outputs, v0.5.9 SHA pin in /guides/gitops, and C-05 pr.yml workflow parity
   const gitopsPage = pages.find((p) => p.slug === '/guides/gitops')
   assert.ok(gitopsPage)
-  assert.match(gitopsPage.body, /eggysh\/gitops@1a4adf7bddc958de5c9b4945b8fcf40de97064f1 # v0\.5\.8/)
+  assert.match(gitopsPage.body, /eggysh\/gitops@d232969124fee2dea3498468ff3d29c65cf1ee8c # v0\.5\.9/)
+  const prYml = readFileSync(new URL('../.github/workflows/pr.yml', import.meta.url), 'utf8')
+  assert.match(prYml, /eggysh\/gitops@d232969124fee2dea3498468ff3d29c65cf1ee8c # v0\.5\.9/)
+  assert.match(prYml, /ready_for_review,\s*converted_to_draft/)
+  assert.match(prYml, /\/production/)
+  assert.match(prYml, /\/sync-dev/)
+  assert.match(prYml, /mode:\s*pr-merge\s+use-oidc:\s*"true"/)
+  assert.doesNotMatch(prYml, /pull_request\.merged\s*==\s*true/)
   assert.match(gitopsPage.body, /All 26 Inputs/)
   assert.match(gitopsPage.body, /All 13 Outputs/)
   for (const token of ['ssh-signing-key', 'tagger-name', 'Eggy Bot', 'tagger-email', 'skipped', 'gitops-mode-app', 'dev-sync-status']) {
@@ -709,10 +716,91 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   assert.match(legalComplianceTxt, /laws of the Republic of Singapore/)
   assert.match(legalComplianceTxt, /SIAC Rules/)
   assert.doesNotMatch(legalComplianceTxt, /BANI Jakarta/)
-  assert.equal(existsSync(new URL('../eggy/SECRET_ENV_POLICY.md', import.meta.url)), true)
+  const secretPolicyTxt = readFileSync(
+    new URL('../eggy/SECRET_ENV_POLICY.md', import.meta.url),
+    'utf8'
+  )
+  assert.ok(secretPolicyTxt.includes('Allowlist-Only Plaintext (`PUBLIC_PLAIN_ENV_KEYS`)'))
+  assert.ok(
+    secretPolicyTxt.includes(
+      'https://github.com/eggysh/core/blob/main/src/blueprints/secret-env-policy.ts'
+    )
+  )
+  assert.ok(secretPolicyTxt.includes('synced to `@eggysh/cli` and `@eggysh/platform`'))
   for (const entrypoint of ['../CLAUDE.md', '../GEMINI.md']) {
     const entryTxt = readFileSync(new URL(entrypoint, import.meta.url), 'utf8')
     assert.match(entryTxt, /\[AGENTS\.md\]\(\.\/AGENTS\.md\)/)
     assert.doesNotMatch(entryTxt, /^@AGENTS\.md/m)
   }
+})
+
+test('PR-Q1 H-24: @eggysh/docs ESLint enforces TypeScript AST rules across .ts and .tsx files', async () => {
+  const { ESLint } = await import('eslint')
+  const { fileURLToPath } = await import('node:url')
+  const { dirname, join, resolve } = await import('node:path')
+  const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+  const eslint = new ESLint({ cwd: docsRoot })
+
+  const badResults = await eslint.lintText(
+    [
+      'const unusedDocsFlag = 1',
+      'enum DuplicateDocTab { Unset, Guides = "g", Cli = `g`, NegA = -2, NegB = -2 }',
+      'const maybeDoc: { meta?: { slug?: string } } = {}',
+      'const titleVal: string | null = "Docs"',
+      'export const extraBang = titleVal!!',
+      'export const optBang = maybeDoc?.meta?.slug!',
+      'export const strCast = "docs" as "docs"',
+      'export const numCast = 3 as 3',
+      'export const activeTab = DuplicateDocTab.Guides',
+    ].join('\n'),
+    { filePath: join(docsRoot, 'src/lib/__eslint_probe__.ts') }
+  )
+  const messages = badResults[0]?.messages ?? []
+  const ruleIds = new Set(messages.map((m) => m.ruleId))
+  assert.ok(ruleIds.has('no-unused-vars'), `Expected no-unused-vars in ${[...ruleIds].join(', ')}`)
+  assert.ok(ruleIds.has('@typescript-eslint/no-duplicate-enum-values'))
+  assert.equal(
+    messages.filter((m) => m.ruleId === '@typescript-eslint/no-duplicate-enum-values').length,
+    2
+  )
+  assert.ok(ruleIds.has('@typescript-eslint/no-extra-non-null-assertion'))
+  assert.ok(ruleIds.has('@typescript-eslint/no-non-null-asserted-optional-chain'))
+  assert.ok(ruleIds.has('@typescript-eslint/prefer-as-const'))
+
+  const cleanTs = await eslint.lintText(
+    [
+      'import type { ReactNode } from "react"',
+      'const docDefaults = { toc: true }',
+      'namespace DocsNs { export interface Section { ok: boolean } }',
+      'interface BaseMeta { slug: string }',
+      'interface PageMeta extends BaseMeta { slot?: ReactNode }',
+      'const makeDynBase = () => class {}',
+      'class BaseEntry {}',
+      'class DocEntry extends BaseEntry implements DocsNs.Section {',
+      '  ok = true',
+      '  constructor(public readonly order: number, public readonly status = 200) { super() }',
+      '}',
+      'class DynEntry extends makeDynBase() {}',
+      'type DefaultsType = typeof docDefaults',
+      'function buildEntry(_meta: PageMeta, _d: DefaultsType): DocEntry {',
+      '  void DynEntry',
+      '  return new DocEntry(1)',
+      '}',
+      'export { buildEntry }',
+    ].join('\n'),
+    { filePath: join(docsRoot, 'src/lib/__eslint_clean_probe__.ts') }
+  )
+  assert.deepEqual(cleanTs[0]?.messages ?? [], [])
+
+  const cleanTsx = await eslint.lintText(
+    [
+      'function DocsPill() { return null }',
+      'const DocsUi = { Card: () => null }',
+      'export function DocsProbeView() {',
+      '  return <div><DocsPill /><DocsUi.Card /></div>',
+      '}',
+    ].join('\n'),
+    { filePath: join(docsRoot, 'src/components/__eslint_tsx_probe__.tsx') }
+  )
+  assert.deepEqual(cleanTsx[0]?.messages ?? [], [])
 })
