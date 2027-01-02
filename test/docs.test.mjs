@@ -524,10 +524,17 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   assert.match(oidcPage.body, /"policies":\s*\[/)
   assert.doesNotMatch(oidcPage.body, /"requireMainOrProtectedRef"/)
 
-  // 3. All 26 inputs, 13 outputs, and v0.5.8 SHA pin in /guides/gitops
+  // 3. All 26 inputs, 13 outputs, v0.5.9 SHA pin in /guides/gitops, and C-05 pr.yml workflow parity
   const gitopsPage = pages.find((p) => p.slug === '/guides/gitops')
   assert.ok(gitopsPage)
-  assert.match(gitopsPage.body, /eggysh\/gitops@1a4adf7bddc958de5c9b4945b8fcf40de97064f1 # v0\.5\.8/)
+  assert.match(gitopsPage.body, /eggysh\/gitops@d232969124fee2dea3498468ff3d29c65cf1ee8c # v0\.5\.9/)
+  const prYml = readFileSync(new URL('../.github/workflows/pr.yml', import.meta.url), 'utf8')
+  assert.match(prYml, /eggysh\/gitops@d232969124fee2dea3498468ff3d29c65cf1ee8c # v0\.5\.9/)
+  assert.match(prYml, /ready_for_review,\s*converted_to_draft/)
+  assert.match(prYml, /\/production/)
+  assert.match(prYml, /\/sync-dev/)
+  assert.match(prYml, /mode:\s*pr-merge\s+use-oidc:\s*"true"/)
+  assert.doesNotMatch(prYml, /pull_request\.merged\s*==\s*true/)
   assert.match(gitopsPage.body, /All 26 Inputs/)
   assert.match(gitopsPage.body, /All 13 Outputs/)
   for (const token of ['ssh-signing-key', 'tagger-name', 'Eggy Bot', 'tagger-email', 'skipped', 'gitops-mode-app', 'dev-sync-status']) {
