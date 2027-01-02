@@ -10,9 +10,13 @@ import { DocsShell } from "@/components/docs/docs-shell"
 import {
   getAllDocs,
   getDocBySlug,
-  getDocNavGroups,
+  getDocSlimNavGroups,
+  toDocShellNavLink,
+  toDocShellPageMeta,
 } from "@/lib/docs-server"
 import { resolveRuntimeStageLabel } from "@/lib/site-config"
+
+export const dynamicParams = false
 
 export function generateStaticParams() {
   return getAllDocs()
@@ -52,16 +56,16 @@ export default async function DocsSlugPage({
     notFound()
   }
 
-  const navGroups = getDocNavGroups()
+  const navGroups = getDocSlimNavGroups()
   const initialStage = resolveRuntimeStageLabel()
 
   return (
     <DocsShell
-      currentPage={doc}
+      currentPage={toDocShellPageMeta(doc)}
       headings={doc.headings}
       navGroups={navGroups}
-      previous={doc.previous}
-      next={doc.next}
+      previous={toDocShellNavLink(doc.previous)}
+      next={toDocShellNavLink(doc.next)}
       initialStage={initialStage}
     >
       <DocsMarkdownArticle blocks={doc.blocks} />

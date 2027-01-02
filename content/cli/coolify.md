@@ -44,7 +44,8 @@ Provisions, hardens, and wires a self-hosted Linux VPS running **Coolify v4** wi
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
-| `--user-domain <domain>` | Free `sslip.io` HTTPS | Custom root domain (alias: `--root-domain`) mapping `coolify.<domain>` & `app.<domain>`. |
+| `--user-domain <domain>` | Free `sslip.io` HTTPS | Custom root domain mapping `coolify.<domain>` & `app.<domain>`. |
+| `--root-domain <domain>` | Alias of `--user-domain` | Canonical alias for `--user-domain <domain>`. |
 | `--domain <fqdn>` | `app.<user-domain>` or `app.<ip>.sslip.io` | Production application domain override. |
 | `--coolify-domain <fqdn>` | `coolify.<user-domain>` or `coolify.<ip>.sslip.io` | Coolify HTTPS dashboard domain override (`none` = private Tailscale/SSH-tunnel `:8000`). |
 | `--coolify-url <url>` | — | Explicit Coolify API base URL override. |

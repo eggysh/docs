@@ -9,7 +9,7 @@ order: 13
 
 Manage, retarget, rebase, and safely promote trusted dependency bot PRs (`dependabot[bot]`, `renovate[bot]`, `step-security-bot[bot]`) parked in Eggy's Virtual Draft Pool or bot-only `chore/dependabot` branch pool onto `dev` without polluting `dev` with unsigned bot commits.
 
-> **Prerequisite:** Requires `@eggysh/cli` **v0.3.0+**; use `@eggysh/cli@latest` so `npx` always resolves the latest published release.
+> **Prerequisite:** Use `@eggysh/cli@latest` so `npx` always resolves the latest published release.
 
 ```sh
 eggy deps [status|init-pool|pool|check|rebase|promote] [<pr-number>] [options]

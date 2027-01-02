@@ -57,6 +57,18 @@ export interface DocPageSummary {
   headings: DocHeadingItem[]
 }
 
+export type DocShellPageMeta = Pick<
+  DocPageSummary,
+  "title" | "description" | "slug" | "group"
+>
+
+export type DocShellNavLink = Pick<DocPageSummary, "title" | "slug">
+
+export interface DocSlimNavGroup {
+  label: "Overview" | "Core Guides" | "CLI Commands"
+  items: DocShellNavLink[]
+}
+
 export interface DocPageDocument extends DocPageSummary {
   body: string
   blocks: DocBlock[]
@@ -540,7 +552,12 @@ function parseMarkdownBlocks(markdown: string): DocBlock[] {
   return blocks
 }
 
+let cachedProdDocRecords: DocPageDocument[] | null = null
+
 const loadAllDocRecords = cache((): DocPageDocument[] => {
+  if (process.env.NODE_ENV === "production" && cachedProdDocRecords) {
+    return cachedProdDocRecords
+  }
   const rawPages = loadAndValidateDocs() as Array<{
     title: string
     description: string
@@ -560,7 +577,7 @@ const loadAllDocRecords = cache((): DocPageDocument[] => {
     headings: extractMarkdownHeadings(p.body) as DocHeadingItem[],
   }))
 
-  return rawPages.map((p, idx) => {
+  const records = rawPages.map((p, idx) => {
     const blocks = parseMarkdownBlocks(p.body)
     // Skip duplicate top-level H1 matching the frontmatter title since the shell renders the page header
     const filteredBlocks =
@@ -575,7 +592,32 @@ const loadAllDocRecords = cache((): DocPageDocument[] => {
       next: idx < summaries.length - 1 ? summaries[idx + 1]! : null,
     }
   })
+  if (process.env.NODE_ENV === "production") {
+    cachedProdDocRecords = records
+  }
+  return records
 })
+
+export function toDocShellPageMeta(doc: DocPageSummary): DocShellPageMeta {
+  return {
+    title: doc.title,
+    description: doc.description,
+    slug: doc.slug,
+    group: doc.group,
+  }
+}
+
+export function toDocShellNavLink(doc: DocPageSummary | null): DocShellNavLink | null {
+  if (!doc) return null
+  return { title: doc.title, slug: doc.slug }
+}
+
+export function getDocSlimNavGroups(): DocSlimNavGroup[] {
+  return getDocNavGroups().map((group) => ({
+    label: group.label,
+    items: group.items.map(({ slug, title }) => ({ slug, title })),
+  }))
+}
 
 export function getAllDocs(): DocPageDocument[] {
   return loadAllDocRecords()

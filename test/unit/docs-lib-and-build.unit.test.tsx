@@ -314,6 +314,12 @@ describe("build-docs.mjs deterministic Markdown, SemVer, stage, and manifest eng
       assert.equal(existsSync(join(outDir, "search-manifest.json")), true)
       assert.equal(existsSync(join(outDir, "health.json")), true)
       assert.equal(existsSync(join(outDir, "version.json")), true)
+      const distDistributionHtml = readFileSync(join(outDir, "guides", "distribution.html"), "utf8")
+      assert.doesNotMatch(
+        distDistributionHtml,
+        /<h1>\s*(?:Configure|Verify|Approve|Run)\b/i,
+        "Indented fenced code blocks inside list items must render as <pre><code> instead of leaking # comments as <h1>"
+      )
     } finally {
       rmSync(outDir, { recursive: true, force: true })
     }

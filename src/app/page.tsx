@@ -10,7 +10,9 @@ import { DocsShell } from "@/components/docs/docs-shell"
 import {
   getAllDocs,
   getDocBySlug,
-  getDocNavGroups,
+  getDocSlimNavGroups,
+  toDocShellNavLink,
+  toDocShellPageMeta,
 } from "@/lib/docs-server"
 import {
   APP_VERSION,
@@ -44,17 +46,14 @@ export default function DocsHomePage() {
   const doc = getDocBySlug("/")
   if (!doc) notFound()
 
-  const navGroups = getDocNavGroups()
+  const navGroups = getDocSlimNavGroups()
   const guideCards = getAllDocs()
     .filter((d) => d.slug !== "/")
-    .map(({ slug, title, description, sourcePath, group, order, headings }) => ({
+    .map(({ slug, title, description, group }) => ({
       slug,
       title,
       description,
-      sourcePath,
       group,
-      order,
-      headings,
     }))
   const initialStage = resolveRuntimeStageLabel()
 
@@ -65,11 +64,11 @@ export default function DocsHomePage() {
         dangerouslySetInnerHTML={{ __html: buildDocsJsonLd() }}
       />
       <DocsShell
-        currentPage={doc}
+        currentPage={toDocShellPageMeta(doc)}
         headings={doc.headings}
         navGroups={navGroups}
-        previous={doc.previous}
-        next={doc.next}
+        previous={toDocShellNavLink(doc.previous)}
+        next={toDocShellNavLink(doc.next)}
         initialStage={initialStage}
       >
         <DocsMarkdownArticle

@@ -23,7 +23,7 @@ import { resolveDocIcon } from "@/components/docs/doc-nav-icons"
 import type { DocSearchEntry } from "@/lib/docs-server"
 import { HashIcon, SearchIcon } from "lucide-react"
 
-interface SearchHit {
+export interface SearchHit {
   key: string
   slug: string
   href: string
@@ -31,6 +31,99 @@ interface SearchHit {
   subtitle: string
   group: string
   isHeading: boolean
+}
+
+function tokenizeSearchQuery(rawQuery: string): string[] {
+  return rawQuery
+    .trim()
+    .toLowerCase()
+    .split(/[\s/`"'.,:;()[\]{}]+/)
+    .filter((term) => term.length > 0)
+}
+
+export function searchDocsEntries(
+  activeEntries: DocSearchEntry[],
+  rawQuery: string
+): SearchHit[] {
+  const normalizedQuery = rawQuery.trim().toLowerCase()
+  const terms = tokenizeSearchQuery(rawQuery)
+  if (terms.length === 0) {
+    return activeEntries.slice(0, 24).map((entry) => ({
+      key: `page:${entry.slug}`,
+      slug: entry.slug,
+      href: entry.slug,
+      title: entry.title,
+      subtitle: entry.description,
+      group: entry.group,
+      isHeading: false,
+    }))
+  }
+
+  const scored: Array<{ hit: SearchHit; score: number; order: number }> = []
+  let order = 0
+  for (const entry of activeEntries) {
+    const titleLower = entry.title.toLowerCase()
+    const descLower = entry.description.toLowerCase()
+    const slugLower = entry.slug.toLowerCase()
+    const combinedPage = `${titleLower} ${slugLower} ${descLower} ${entry.keywords}`
+
+    if (terms.every((t) => combinedPage.includes(t))) {
+      let score = 10
+      if (titleLower === normalizedQuery) score += 120
+      else if (titleLower.startsWith(normalizedQuery)) score += 90
+      else if (titleLower.includes(normalizedQuery)) score += 70
+      for (const t of terms) {
+        if (titleLower.includes(t)) score += 25
+        else if (slugLower.includes(t)) score += 18
+        else if (descLower.includes(t)) score += 10
+        else score += 3
+      }
+      scored.push({
+        hit: {
+          key: `page:${entry.slug}`,
+          slug: entry.slug,
+          href: entry.slug,
+          title: entry.title,
+          subtitle: entry.description,
+          group: entry.group,
+          isHeading: false,
+        },
+        score,
+        order: order++,
+      })
+    }
+
+    for (const h of entry.headings) {
+      const headingLower = h.text.toLowerCase()
+      const combinedHeading = `${headingLower} ${titleLower}`
+      if (terms.every((t) => combinedHeading.includes(t)) && terms.some((t) => headingLower.includes(t))) {
+        let score = 8
+        if (headingLower === normalizedQuery) score += 105
+        else if (headingLower.startsWith(normalizedQuery)) score += 80
+        else if (headingLower.includes(normalizedQuery)) score += 60
+        for (const t of terms) {
+          if (headingLower.includes(t)) score += 20
+          else if (titleLower.includes(t)) score += 8
+        }
+        scored.push({
+          hit: {
+            key: `heading:${entry.slug}#${h.id}`,
+            slug: entry.slug,
+            href: buildSearchHeadingHref(entry.slug, h.id),
+            title: h.text,
+            subtitle: entry.title,
+            group: entry.group,
+            isHeading: true,
+          },
+          score,
+          order: order++,
+        })
+      }
+    }
+  }
+
+  scored.sort((a, b) => b.score - a.score || a.order - b.order)
+  return scored.slice(0, 24).map((item) => item.hit)
 }
 
 let cachedSearchManifestEntries: DocSearchEntry[] | null = null
@@ -111,6 +204,7 @@ export function DocsSearchDialog({
 }) {
   const router = useRouter()
   const [query, setQuery] = React.useState("")
+  const [activeIndex, setActiveIndex] = React.useState(0)
   const [loadedEntries, setLoadedEntries] = React.useState<DocSearchEntry[] | null>(
     () => cachedSearchManifestEntries
   )
@@ -150,52 +244,32 @@ export function DocsSearchDialog({
 
   const loadingManifest = needsManifestFetch && !manifestError
   const deferredQuery = React.useDeferredValue(query)
-  const normalizedQuery = deferredQuery.trim().toLowerCase()
   const hits: SearchHit[] = React.useMemo(() => {
     const activeEntries = entries ?? loadedEntries ?? cachedSearchManifestEntries ?? []
-    const out: SearchHit[] = []
-    for (const entry of activeEntries) {
-      const pageMatches =
-        !normalizedQuery ||
-        entry.title.toLowerCase().includes(normalizedQuery) ||
-        entry.description.toLowerCase().includes(normalizedQuery) ||
-        entry.keywords.includes(normalizedQuery)
-
-      if (pageMatches) {
-        out.push({
-          key: `page:${entry.slug}`,
-          slug: entry.slug,
-          href: entry.slug,
-          title: entry.title,
-          subtitle: entry.description,
-          group: entry.group,
-          isHeading: false,
-        })
-      }
-
-      if (normalizedQuery) {
-        for (const h of entry.headings) {
-          if (h.text.toLowerCase().includes(normalizedQuery)) {
-            out.push({
-              key: `heading:${entry.slug}#${h.id}`,
-              slug: entry.slug,
-              href: buildSearchHeadingHref(entry.slug, h.id),
-              title: h.text,
-              subtitle: entry.title,
-              group: entry.group,
-              isHeading: true,
-            })
-          }
-        }
-      }
-    }
-    return out.slice(0, 24)
-  }, [entries, loadedEntries, normalizedQuery])
+    return searchDocsEntries(activeEntries, deferredQuery)
+  }, [entries, loadedEntries, deferredQuery])
+  const clampedActiveIndex = hits.length === 0 ? -1 : Math.min(activeIndex, hits.length - 1)
 
   function handleSelect(href: string) {
     onOpenChange(false)
     setQuery("")
+    setActiveIndex(0)
     router.push(href)
+  }
+
+  function handleInputKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (hits.length === 0) return
+    if (event.key === "ArrowDown") {
+      event.preventDefault()
+      setActiveIndex((prev) => (prev + 1) % hits.length)
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault()
+      setActiveIndex((prev) => (prev <= 0 ? hits.length - 1 : prev - 1))
+    } else if (event.key === "Enter" && clampedActiveIndex >= 0) {
+      event.preventDefault()
+      const selected = hits[clampedActiveIndex]
+      if (selected) handleSelect(selected.href)
+    }
   }
 
   return (
@@ -218,7 +292,11 @@ export function DocsSearchDialog({
               <Input
                 id="docs-search-input"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value)
+                  setActiveIndex(0)
+                }}
+                onKeyDown={handleInputKeyDown}
                 placeholder="Search guides, CLI commands, OIDC, GitFlow..."
                 className="pl-9"
                 autoFocus
@@ -241,13 +319,16 @@ export function DocsSearchDialog({
               </div>
             ) : (
               <div className="flex flex-col gap-1">
-                {hits.map((hit) => {
+                {hits.map((hit, hitIdx) => {
                   const PageIcon = resolveDocIcon(hit.slug)
+                  const isActive = hitIdx === clampedActiveIndex
                   return (
                     <Button
                       key={hit.key}
                       variant="ghost"
-                      className="h-auto w-full justify-start rounded-xl px-3 py-2.5 text-left whitespace-normal"
+                      data-active={isActive ? "true" : undefined}
+                      className={`h-auto w-full justify-start rounded-xl px-3 py-2.5 text-left whitespace-normal${isActive ? " bg-accent text-accent-foreground" : ""}`}
+                      onMouseEnter={() => setActiveIndex(hitIdx)}
                       onClick={() => handleSelect(hit.href)}
                     >
                       <div className="flex w-full min-w-0 items-start gap-2.5">

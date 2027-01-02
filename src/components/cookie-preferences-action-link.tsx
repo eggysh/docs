@@ -58,6 +58,18 @@ export function readStoredPreferenceFlag(): boolean {
   return false
 }
 
+export function readStoredSidebarOpenState(defaultOpen = true): boolean {
+  if (!readStoredPreferenceFlag() || typeof document === "undefined") {
+    return defaultOpen
+  }
+  for (const part of document.cookie.split(";")) {
+    const trimmed = part.trim()
+    if (trimmed === "sidebar_state=false") return false
+    if (trimmed === "sidebar_state=true") return true
+  }
+  return defaultOpen
+}
+
 export function writeStoredPreferenceFlag(preferences: boolean): void {
   const effectivePreferences = isBrowserGlobalPrivacyControlEnabled()
     ? false
