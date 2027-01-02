@@ -384,4 +384,121 @@ describe("docs-server.ts -> DocsMarkdownArticle full content integration", () =>
       assert.doesNotMatch(html, /<script/i)
     }
   })
+
+  test("PR-D1: dynamicParams=false prevents 404->500, slim RSC helpers strip body/blocks/headings, and /api/feedback hardens production origins & Host spoofing", async () => {
+    const slugPageMod = await import("@/app/[...slug]/page")
+    assert.equal(slugPageMod.dynamicParams, false)
+
+    const { getAllDocs, getDocSlimNavGroups, toDocShellPageMeta } = await import("@/lib/docs-server")
+    const sampleDoc = getAllDocs().find((d) => d.slug === "/cli/setup")
+    assert.ok(sampleDoc)
+    const slimMeta = toDocShellPageMeta(sampleDoc) as Record<string, unknown>
+    assert.equal("body" in slimMeta, false, "Slim page meta must not serialize raw markdown body")
+    assert.equal("blocks" in slimMeta, false, "Slim page meta must not serialize parsed AST blocks")
+    assert.equal("headings" in slimMeta, false, "Slim page meta must not duplicate headings")
+    const slimGroups = getDocSlimNavGroups()
+    assert.ok(slimGroups.length >= 3)
+    const firstNavItem = slimGroups[0]!.items[0] as Record<string, unknown>
+    assert.deepEqual(Object.keys(firstNavItem).sort(), ["slug", "title"])
+
+    const prevVercelEnv = process.env.VERCEL_ENV
+    const prevNodeEnv = process.env.NODE_ENV
+    const prevTrustProxy = process.env.TRUST_PROXY
+    const prevResendKey = process.env.RESEND_API_KEY
+    const origFetch = globalThis.fetch
+    try {
+      delete process.env.RESEND_API_KEY
+      process.env.TRUST_PROXY = "1"
+      process.env.VERCEL_ENV = "production"
+      ;(process.env as Record<string, string | undefined>).NODE_ENV = "production"
+
+      // Reject localhost & staging origins in production
+      const localhostProdRes = await postFeedback(
+        new Request("https://docs.eggy.sh/api/feedback", {
+          method: "POST",
+          headers: {
+            host: "docs.eggy.sh",
+            Origin: "http://localhost:3002",
+            "Content-Type": "application/json",
+            "X-Forwarded-For": "198.51.100.71",
+          },
+          body: JSON.stringify({ message: "Cross-origin localhost attempt in prod" }),
+        })
+      )
+      assert.equal(localhostProdRes.status, 403)
+
+      const stagingProdRes = await postFeedback(
+        new Request("https://docs.eggy.sh/api/feedback", {
+          method: "POST",
+          headers: {
+            host: "docs.eggy.sh",
+            Origin: "https://docs-stg.eggy.sh",
+            "Content-Type": "application/json",
+            "X-Forwarded-For": "198.51.100.72",
+          },
+          body: JSON.stringify({ message: "Staging origin attempt in prod" }),
+        })
+      )
+      assert.equal(stagingProdRes.status, 403)
+
+      // Host: localhost:3002 in non-Vercel NODE_ENV=production must NOT relay to localhost or silently dry-run
+      delete process.env.VERCEL_ENV
+      let attemptedUrl = ""
+      globalThis.fetch = (async (input: RequestInfo | URL) => {
+        attemptedUrl = String(input)
+        throw new Error("ECONNREFUSED")
+      }) as typeof fetch
+      const spoofedHostRes = await postFeedback(
+        new Request("https://docs.eggy.sh/api/feedback", {
+          method: "POST",
+          headers: {
+            host: "localhost:3002",
+            Origin: "https://docs.eggy.sh",
+            "Content-Type": "application/json",
+            "X-Forwarded-For": "198.51.100.73",
+          },
+          body: JSON.stringify({ message: "Spoofed Host header probe in prod" }),
+        })
+      )
+      assert.equal(spoofedHostRes.status, 503)
+      assert.equal(new URL(attemptedUrl).origin, "https://eggy.sh")
+
+      // Self-hosted STG (NODE_ENV=production + NEXT_PUBLIC_APP_URL=https://docs-stg.eggy.sh) must relay to STG (not PROD) and ignore spoofed Host
+      const prevAppUrl = process.env.NEXT_PUBLIC_APP_URL
+      try {
+        process.env.NEXT_PUBLIC_APP_URL = "https://docs-stg.eggy.sh"
+        attemptedUrl = ""
+        globalThis.fetch = (async (input: RequestInfo | URL) => {
+          attemptedUrl = String(input)
+          return Response.json({ ok: true }, { status: 200 })
+        }) as typeof fetch
+        const selfHostedStgRes = await postFeedback(
+          new Request("https://docs-stg.eggy.sh/api/feedback", {
+            method: "POST",
+            headers: {
+              host: "localhost:3002",
+              Origin: "https://docs-stg.eggy.sh",
+              "Content-Type": "application/json",
+              "X-Forwarded-For": "198.51.100.74",
+            },
+            body: JSON.stringify({ message: "Self-hosted staging feedback relay probe" }),
+          })
+        )
+        assert.equal(selfHostedStgRes.status, 200)
+        assert.equal(new URL(attemptedUrl).origin, "https://stg.eggy.sh")
+      } finally {
+        if (prevAppUrl === undefined) delete process.env.NEXT_PUBLIC_APP_URL
+        else process.env.NEXT_PUBLIC_APP_URL = prevAppUrl
+      }
+    } finally {
+      globalThis.fetch = origFetch
+      if (prevVercelEnv === undefined) delete process.env.VERCEL_ENV
+      else process.env.VERCEL_ENV = prevVercelEnv
+      ;(process.env as Record<string, string | undefined>).NODE_ENV = prevNodeEnv
+      if (prevTrustProxy === undefined) delete process.env.TRUST_PROXY
+      else process.env.TRUST_PROXY = prevTrustProxy
+      if (prevResendKey === undefined) delete process.env.RESEND_API_KEY
+      else process.env.RESEND_API_KEY = prevResendKey
+    }
+  })
 })

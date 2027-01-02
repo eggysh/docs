@@ -10,12 +10,14 @@ import {
   EGGY_STUDIO_STAGE_URLS,
   getSiteUrl,
   resolveRuntimeStageLabel,
+  type RuntimeStageLabel,
 } from "@/lib/site-config"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 const MAX_FEEDBACK_BODY_BYTES = 16_384
+const MAX_RATE_LIMIT_BUCKETS = 2_000
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000
 const RATE_LIMIT_MAX_REQUESTS = 8
 const REQUEST_ID_RE = /^[A-Za-z0-9._-]{1,128}$/
@@ -100,11 +102,16 @@ function checkRateLimit(
   nowMs = Date.now()
 ): { allowed: boolean; retryAfterSeconds: number } {
   const cutoff = nowMs - RATE_LIMIT_WINDOW_MS
-  if (rateLimitBuckets.size > 2000) {
+  if (rateLimitBuckets.size >= MAX_RATE_LIMIT_BUCKETS) {
     for (const [key, timestamps] of rateLimitBuckets.entries()) {
       const fresh = timestamps.filter((ts) => ts > cutoff)
       if (fresh.length === 0) rateLimitBuckets.delete(key)
       else rateLimitBuckets.set(key, fresh)
+    }
+    while (rateLimitBuckets.size >= MAX_RATE_LIMIT_BUCKETS) {
+      const oldestKey = rateLimitBuckets.keys().next().value
+      if (oldestKey === undefined) break
+      rateLimitBuckets.delete(oldestKey)
     }
   }
 
@@ -117,21 +124,42 @@ function checkRateLimit(
       1,
       Math.ceil((oldest + RATE_LIMIT_WINDOW_MS - nowMs) / 1000)
     )
+    rateLimitBuckets.delete(clientKey)
     rateLimitBuckets.set(clientKey, existing)
     return { allowed: false, retryAfterSeconds }
   }
 
   existing.push(nowMs)
+  rateLimitBuckets.delete(clientKey)
   rateLimitBuckets.set(clientKey, existing)
   return { allowed: true, retryAfterSeconds: 0 }
 }
 
-function isSameOriginMutation(req: Request): boolean {
-  const allowedOrigins = new Set<string>([
-    ...Object.values(EGGY_DOCS_STAGE_URLS),
-    EGGY_LOCAL_DOCS_URL,
-  ])
-  if (process.env.NODE_ENV !== "production" || process.env.VERCEL !== "1") {
+function resolveTrustedFeedbackStage(req: Request): RuntimeStageLabel {
+  if (process.env.VERCEL_ENV === "production") return "PROD"
+  if (process.env.VERCEL === "1") {
+    return resolveRuntimeStageLabel(
+      req.headers.get("x-forwarded-host") || req.headers.get("host") || ""
+    )
+  }
+  if (process.env.NODE_ENV === "production") {
+    return resolveRuntimeStageLabel()
+  }
+  return resolveRuntimeStageLabel(req.headers.get("host") || "")
+}
+
+function isSameOriginMutation(req: Request, stage: RuntimeStageLabel): boolean {
+  const isProdBuild =
+    process.env.VERCEL_ENV === "production" ||
+    process.env.NODE_ENV === "production"
+  const allowedOrigins = new Set<string>(
+    stage === "PROD"
+      ? [EGGY_DOCS_STAGE_URLS.PROD]
+      : isProdBuild && stage !== "LOCAL"
+        ? [EGGY_DOCS_STAGE_URLS[stage]]
+        : [...Object.values(EGGY_DOCS_STAGE_URLS), EGGY_LOCAL_DOCS_URL]
+  )
+  if (stage !== "PROD" && (!isProdBuild || process.env.VERCEL === "1")) {
     try {
       allowedOrigins.add(new URL(req.url).origin)
     } catch {
@@ -212,8 +240,9 @@ function stripDisallowedControlChars(raw: string): string {
 
 export async function POST(req: Request): Promise<Response> {
   const requestId = resolveRequestId(req)
+  const stage = resolveTrustedFeedbackStage(req)
 
-  if (!isSameOriginMutation(req)) {
+  if (!isSameOriginMutation(req, stage)) {
     return jsonNoStore(
       { error: "Cross-origin feedback submission rejected.", requestId },
       403,
@@ -400,11 +429,6 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   // 2. Stage-matched server-to-server relay to Eggy Studio (/api/feedback)
-  const host =
-    (process.env.VERCEL === "1" ? req.headers.get("x-forwarded-host") : null) ||
-    req.headers.get("host") ||
-    ""
-  const stage = resolveRuntimeStageLabel(host)
   const docsOrigin =
     stage === "LOCAL" ? EGGY_LOCAL_DOCS_URL : EGGY_DOCS_STAGE_URLS[stage]
   const studioOrigin = (
@@ -443,17 +467,27 @@ export async function POST(req: Request): Promise<Response> {
         requestId
       )
     }
+    if (relayRes.status === 429) {
+      return jsonNoStore(
+        {
+          error: "Too many feedback submissions. Please wait a few minutes and try again.",
+          requestId,
+        },
+        429,
+        requestId,
+        { "Retry-After": relayRes.headers.get("retry-after") || "60" }
+      )
+    }
   } catch {
     // Fall through to dry-run fallback in non-production / standalone local dev
   }
 
   // 3. Graceful zero-PII dry-run fallback when running standalone locally or outside live production
-  if (
-    process.env.VERCEL_ENV !== "production" &&
-    (stage === "LOCAL" || process.env.NODE_ENV !== "production")
-  ) {
+  if (stage === "LOCAL" || (stage !== "PROD" && process.env.NODE_ENV !== "production")) {
+    const safeSurface = rawSurface.replace(/[\r\n]+/g, " ")
+    const safePagePath = rawPagePath.replace(/[\r\n]+/g, " ")
     console.info(
-      `[eggy-docs][feedback:dry-run] RequestId=${requestId} Category=${category} Surface=${rawSurface} Page=${rawPagePath}`
+      `[eggy-docs][feedback:dry-run] RequestId=${requestId} Category=${category} Surface=${safeSurface} Page=${safePagePath}`
     )
     return jsonNoStore(
       {

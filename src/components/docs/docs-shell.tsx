@@ -78,9 +78,10 @@ import {
 } from "@/lib/site-config"
 import type {
   DocHeadingItem,
-  DocNavGroup,
-  DocPageSummary,
   DocSearchEntry,
+  DocShellNavLink,
+  DocShellPageMeta,
+  DocSlimNavGroup,
 } from "@/lib/docs-server"
 import {
   ArrowLeftIcon,
@@ -111,7 +112,7 @@ function DocsLeftSidebar({
   stageLabel,
   onOpenSearch,
 }: {
-  navGroups: DocNavGroup[]
+  navGroups: DocSlimNavGroup[]
   stageLabel: RuntimeStageLabel
   onOpenSearch: () => void
 }) {
@@ -244,12 +245,12 @@ function DocsLeftSidebar({
 }
 
 export interface DocsShellProps {
-  currentPage: DocPageSummary
+  currentPage: DocShellPageMeta
   headings: DocHeadingItem[]
-  navGroups: DocNavGroup[]
+  navGroups: DocSlimNavGroup[]
   searchEntries?: DocSearchEntry[]
-  previous: DocPageSummary | null
-  next: DocPageSummary | null
+  previous: DocShellNavLink | null
+  next: DocShellNavLink | null
   initialStage: RuntimeStageLabel
   children: React.ReactNode
 }
