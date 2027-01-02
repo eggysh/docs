@@ -524,12 +524,12 @@ test('Wave 3B hardening: protocol-relative link defense, canonical OIDC policy s
   assert.match(oidcPage.body, /"policies":\s*\[/)
   assert.doesNotMatch(oidcPage.body, /"requireMainOrProtectedRef"/)
 
-  // 3. All 26 inputs, 13 outputs, v0.5.9 SHA pin in /guides/gitops, and C-05 pr.yml workflow parity
+  // 3. All 26 inputs, 13 outputs, v0.5.10 SHA pin in /guides/gitops, and C-05 pr.yml workflow parity
   const gitopsPage = pages.find((p) => p.slug === '/guides/gitops')
   assert.ok(gitopsPage)
-  assert.match(gitopsPage.body, /eggysh\/gitops@d232969124fee2dea3498468ff3d29c65cf1ee8c # v0\.5\.9/)
+  assert.match(gitopsPage.body, /eggysh\/gitops@63eaf6b43676872642694ee259d6188c3e43b8f1 # v0\.5\.10/)
   const prYml = readFileSync(new URL('../.github/workflows/pr.yml', import.meta.url), 'utf8')
-  assert.match(prYml, /eggysh\/gitops@d232969124fee2dea3498468ff3d29c65cf1ee8c # v0\.5\.9/)
+  assert.match(prYml, /eggysh\/gitops@63eaf6b43676872642694ee259d6188c3e43b8f1 # v0\.5\.10/)
   assert.match(prYml, /ready_for_review,\s*converted_to_draft/)
   assert.match(prYml, /\/production/)
   assert.match(prYml, /\/sync-dev/)
