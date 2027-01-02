@@ -84,6 +84,9 @@ Inside an Eggy full-stack monorepo, a single `pnpm dev` command boots all local 
 | **Eggy Studio / Web App** | `http://localhost:3000` | Next.js 16 App Router frontend in `apps/web`. |
 | **Platform / Backend API** | `http://localhost:3001` | NestJS 11 API server in `apps/api` with `/api/health`, OIDC broker, and webhooks. |
 | **Eggy Docs UI** | `http://localhost:3002` | Next.js 16 3-pane documentation site, auto-launched when sibling `../docs` exists. |
+| **Eggy Support Hub** | `http://localhost:3003` | Customer support & ticket portal in `apps/support` (first-party Eggy monorepo). |
+| **Eggy Status Page** | `http://localhost:3004` | Real-time service health & incident history in `apps/status` (first-party Eggy monorepo). |
+| **Eggy Backoffice** | `http://localhost:3005` | Zero-Trust internal operations console in `apps/backoffice` (when Backoffice preset is enabled). |
 
 ```sh
 pnpm dev

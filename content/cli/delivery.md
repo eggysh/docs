@@ -1,6 +1,6 @@
 ---
 title: "eggy task, commit, push, status & sync"
-description: "Complete CLI reference and all flags for daily governed delivery: eggy task, eggy commit, eggy push, eggy status, and eggy sync."
+description: "Complete CLI reference and all flags for daily governed delivery: eggy task, eggy commit, eggy push, eggy status, eggy watch, eggy sync, and eggy stash."
 slug: "/cli/delivery"
 order: 11
 ---

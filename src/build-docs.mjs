@@ -617,6 +617,7 @@ export function renderSafeMarkdownHtml(markdown, options = {}) {
   const seenIds = new Map()
   let inCodeBlock = false
   let codeFenceLen = 0
+  let codeFenceIndent = 0
   let codeLang = ''
   let codeLines = []
   let listTag = ''
@@ -638,28 +639,34 @@ export function renderSafeMarkdownHtml(markdown, options = {}) {
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i]
     if (!inCodeBlock) {
-      const openFence = /^(`{3,})([A-Za-z0-9_-]*)\s*$/.exec(line)
+      const openFence = /^(\s*)(`{3,})([A-Za-z0-9_-]*)\s*$/.exec(line)
       if (openFence) {
         closeList()
         closeQuote()
         inCodeBlock = true
-        codeFenceLen = openFence[1].length
-        codeLang = openFence[2] || ''
+        codeFenceIndent = openFence[1].length
+        codeFenceLen = openFence[2].length
+        codeLang = openFence[3] || ''
         codeLines = []
         continue
       }
     } else {
-      const closeFence = /^(`{3,})\s*$/.exec(line)
+      const closeFence = /^\s*(`{3,})\s*$/.exec(line)
       if (closeFence && closeFence[1].length >= codeFenceLen) {
         const langAttr = codeLang ? ` class="language-${escapeHtml(codeLang)}"` : ''
         html.push(`<pre><code${langAttr}>${escapeHtml(codeLines.join('\n'))}</code></pre>`)
         inCodeBlock = false
         codeFenceLen = 0
+        codeFenceIndent = 0
         codeLang = ''
         codeLines = []
         continue
       }
-      codeLines.push(line)
+      const dedented =
+        codeFenceIndent > 0
+          ? line.replace(new RegExp(`^ {0,${codeFenceIndent}}`), '')
+          : line
+      codeLines.push(dedented)
       continue
     }
 

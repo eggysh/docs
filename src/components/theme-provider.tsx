@@ -58,6 +58,7 @@ function ThemeHotkey() {
       if (isTypingTarget(event.target)) return
       setTheme(resolvedTheme === "dark" ? "light" : "dark")
       if (!readStoredPreferenceFlag()) {
+        clearNonEssentialPreferenceStorage()
         queueMicrotask(() => clearNonEssentialPreferenceStorage())
       }
     }
