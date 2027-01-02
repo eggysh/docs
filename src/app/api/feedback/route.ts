@@ -468,6 +468,8 @@ export async function POST(req: Request): Promise<Response> {
       )
     }
     if (relayRes.status === 429) {
+      const rawRetryAfter = (relayRes.headers.get("retry-after") || "").trim()
+      const retryAfter = /^\d{1,6}$/.test(rawRetryAfter) ? rawRetryAfter : "60"
       return jsonNoStore(
         {
           error: "Too many feedback submissions. Please wait a few minutes and try again.",
@@ -475,7 +477,7 @@ export async function POST(req: Request): Promise<Response> {
         },
         429,
         requestId,
-        { "Retry-After": relayRes.headers.get("retry-after") || "60" }
+        { "Retry-After": retryAfter }
       )
     }
   } catch {

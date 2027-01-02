@@ -49,14 +49,11 @@ export default function DocsHomePage() {
   const navGroups = getDocSlimNavGroups()
   const guideCards = getAllDocs()
     .filter((d) => d.slug !== "/")
-    .map(({ slug, title, description, sourcePath, group, order }) => ({
+    .map(({ slug, title, description, group }) => ({
       slug,
       title,
       description,
-      sourcePath,
       group,
-      order,
-      headings: [],
     }))
   const initialStage = resolveRuntimeStageLabel()
 

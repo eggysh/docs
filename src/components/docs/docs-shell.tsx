@@ -442,7 +442,7 @@ export function DocsShell({
         </header>
 
         <div className="flex min-w-0 flex-1 items-start">
-          <main
+          <div
             id="main-content"
             className="min-w-0 flex-1 px-4 py-8 sm:px-8 lg:px-10 xl:px-12"
           >
@@ -511,7 +511,7 @@ export function DocsShell({
                 </nav>
               )}
             </div>
-          </main>
+          </div>
 
           <DocsRightTocRail headings={headings} />
         </div>

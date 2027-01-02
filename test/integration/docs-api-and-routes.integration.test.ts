@@ -501,4 +501,85 @@ describe("docs-server.ts -> DocsMarkdownArticle full content integration", () =>
       else process.env.RESEND_API_KEY = prevResendKey
     }
   })
+
+  test("PR-D2 & MED-21: single <main> landmark, <ul> unordered sub-lists, multi-word search ranking, 24k keyword index, and strict self-only CSP", async () => {
+    const slugPageMod = await import("@/app/[...slug]/page")
+    const slugTree = await slugPageMod.default({
+      params: Promise.resolve({ slug: ["guides", "quickstart"] }),
+    })
+    const slugHtml = renderToStaticMarkup(slugTree)
+    assert.equal(
+      (slugHtml.match(/<main\b/g) ?? []).length,
+      1,
+      "DocsShell must render exactly one <main> landmark without nesting <main> inside SidebarInset"
+    )
+
+    const nestedListHtml = renderToStaticMarkup(
+      React.createElement(DocsMarkdownArticle, {
+        blocks: [
+          {
+            type: "list",
+            ordered: true,
+            items: [
+              {
+                tokens: [{ type: "text", value: "Step 1" }],
+                subItems: {
+                  ordered: false,
+                  items: [[{ type: "text", value: "Unordered nested detail" }]],
+                },
+              },
+            ],
+          },
+        ],
+      })
+    )
+    assert.match(nestedListHtml, /<ol\b[\s\S]*<ul\b[\s\S]*Unordered nested detail[\s\S]*<\/ul>[\s\S]*<\/ol>/)
+
+    const { getDocSearchEntries } = await import("@/lib/docs-server")
+    const { searchDocsEntries } = await import("@/components/docs/docs-search-dialog")
+    const entries = getDocSearchEntries()
+    const multiWordHits = searchDocsEntries(entries, "dependabot pool")
+    assert.ok(
+      multiWordHits.length >= 1,
+      "Tokenized multi-word query 'dependabot pool' must match even when terms are non-adjacent"
+    )
+    const syntheticHits = searchDocsEntries(
+      [
+        {
+          slug: "/guides/body-only",
+          title: "General Architecture",
+          description: "Overview notes",
+          group: "Core Guides",
+          headings: [],
+          keywords: "general architecture overview notes oidc tag signing",
+        },
+        {
+          slug: "/guides/title-match",
+          title: "OIDC Tag Signing",
+          description: "Cloud tag verification",
+          group: "Core Guides",
+          headings: [],
+          keywords: "oidc tag signing cloud verification",
+        },
+      ],
+      "oidc signing"
+    )
+    assert.equal(
+      syntheticHits[0]?.slug,
+      "/guides/title-match",
+      "Relevance ranking must prioritize title matches ahead of body-only keyword matches"
+    )
+
+    const nextConfigMod = await import("../../next.config")
+    const headersFn = nextConfigMod.default.headers
+    assert.equal(typeof headersFn, "function")
+    const headerGroups = await headersFn!()
+    const cspHeader = headerGroups
+      .flatMap((g) => g.headers)
+      .find((h) => h.key.toLowerCase() === "content-security-policy")
+    assert.ok(cspHeader)
+    assert.match(cspHeader.value, /connect-src 'self'(?:;|$)/)
+    assert.doesNotMatch(cspHeader.value, /connect-src[^;]*https:/)
+    assert.doesNotMatch(cspHeader.value, /fonts\.googleapis\.com/)
+  })
 })

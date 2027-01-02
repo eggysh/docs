@@ -852,7 +852,7 @@ export function buildDocumentationSite({
       if (!token || token.length < 2 || seen.has(token)) continue
       seen.add(token)
       const nextLen = totalLen + token.length + (tokens.length > 0 ? 1 : 0)
-      if (nextLen > 4000) break
+      if (nextLen > 24000) break
       tokens.push(token)
       totalLen = nextLen
     }
