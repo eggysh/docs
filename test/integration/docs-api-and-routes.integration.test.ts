@@ -401,12 +401,20 @@ describe("docs-server.ts -> DocsMarkdownArticle full content integration", () =>
     const firstNavItem = slimGroups[0]!.items[0] as Record<string, unknown>
     assert.deepEqual(Object.keys(firstNavItem).sort(), ["slug", "title"])
 
+    const prevVercel = process.env.VERCEL
     const prevVercelEnv = process.env.VERCEL_ENV
+    const prevVercelGitRef = process.env.VERCEL_GIT_COMMIT_REF
+    const prevNextPublicVercelGitRef = process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF
+    const prevGithubRefName = process.env.GITHUB_REF_NAME
     const prevNodeEnv = process.env.NODE_ENV
     const prevTrustProxy = process.env.TRUST_PROXY
     const prevResendKey = process.env.RESEND_API_KEY
     const origFetch = globalThis.fetch
     try {
+      delete process.env.VERCEL
+      delete process.env.VERCEL_GIT_COMMIT_REF
+      delete process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF
+      delete process.env.GITHUB_REF_NAME
       delete process.env.RESEND_API_KEY
       process.env.TRUST_PROXY = "1"
       process.env.VERCEL_ENV = "production"
@@ -492,8 +500,16 @@ describe("docs-server.ts -> DocsMarkdownArticle full content integration", () =>
       }
     } finally {
       globalThis.fetch = origFetch
+      if (prevVercel === undefined) delete process.env.VERCEL
+      else process.env.VERCEL = prevVercel
       if (prevVercelEnv === undefined) delete process.env.VERCEL_ENV
       else process.env.VERCEL_ENV = prevVercelEnv
+      if (prevVercelGitRef === undefined) delete process.env.VERCEL_GIT_COMMIT_REF
+      else process.env.VERCEL_GIT_COMMIT_REF = prevVercelGitRef
+      if (prevNextPublicVercelGitRef === undefined) delete process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF
+      else process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF = prevNextPublicVercelGitRef
+      if (prevGithubRefName === undefined) delete process.env.GITHUB_REF_NAME
+      else process.env.GITHUB_REF_NAME = prevGithubRefName
       ;(process.env as Record<string, string | undefined>).NODE_ENV = prevNodeEnv
       if (prevTrustProxy === undefined) delete process.env.TRUST_PROXY
       else process.env.TRUST_PROXY = prevTrustProxy
