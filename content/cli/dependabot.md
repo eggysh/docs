@@ -9,7 +9,7 @@ order: 14
 
 `eggy dependabot` is the canonical alias for [`eggy deps`](/cli/deps), supporting 100% identical subcommands and flags.
 
-> **Prerequisite:** Requires `@eggysh/cli` **v0.3.0+**; use `@eggysh/cli@latest` so `npx` always resolves the latest published release.
+> **Prerequisite:** Use `@eggysh/cli@latest` so `npx` always resolves the latest published release.
 
 ```sh
 eggy dependabot [status|init-pool|pool|check|rebase|promote] [<pr-number>] [options]
@@ -25,6 +25,14 @@ npx @eggysh/cli@latest dependabot status
 
 ```sh
 npx @eggysh/cli@latest dependabot init-pool
+```
+
+## Pool & Check (2-Stage Branch-Pool Verification)
+
+```sh
+npx @eggysh/cli@latest dependabot pool --all
+npx @eggysh/cli@latest dependabot check
+npx @eggysh/cli@latest dependabot check --no-local-verify
 ```
 
 ## Rebase
@@ -51,6 +59,7 @@ npx @eggysh/cli@latest dependabot promote --all
 | :--- | :--- | :--- |
 | `--all` | `false` | Apply `rebase` or `promote` sequentially to all open trusted bot PRs. |
 | `--pool` | `false` | Promote the pooled `chore/dependabot` branch into `dev`. |
+| `--no-local-verify` | `false` | Verify remote `chore/dependabot` CI checks without running isolated local `pnpm verify`. |
 | `--no-wait` | `false` | Mark Ready & trigger CI checks/review without waiting to merge. |
 | `--dry-run` | `false` | Preview planned actions without mutating GitHub PRs. |
 | `--repo <owner/name>` | Auto-detected | Target GitHub repository override. |

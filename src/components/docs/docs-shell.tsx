@@ -60,8 +60,10 @@ import {
 } from "@/components/third-party-brand-icons"
 import { SiteLegalFooter } from "@/components/site-legal-footer"
 import {
+  COOKIE_CONSENT_UPDATED_EVENT,
   clearNonEssentialPreferenceStorage,
   readStoredPreferenceFlag,
+  readStoredSidebarOpenState,
 } from "@/components/cookie-preferences-action-link"
 import { resolveDocIcon } from "@/components/docs/doc-nav-icons"
 import {
@@ -78,9 +80,10 @@ import {
 } from "@/lib/site-config"
 import type {
   DocHeadingItem,
-  DocNavGroup,
-  DocPageSummary,
   DocSearchEntry,
+  DocShellNavLink,
+  DocShellPageMeta,
+  DocSlimNavGroup,
 } from "@/lib/docs-server"
 import {
   ArrowLeftIcon,
@@ -111,7 +114,7 @@ function DocsLeftSidebar({
   stageLabel,
   onOpenSearch,
 }: {
-  navGroups: DocNavGroup[]
+  navGroups: DocSlimNavGroup[]
   stageLabel: RuntimeStageLabel
   onOpenSearch: () => void
 }) {
@@ -244,12 +247,12 @@ function DocsLeftSidebar({
 }
 
 export interface DocsShellProps {
-  currentPage: DocPageSummary
+  currentPage: DocShellPageMeta
   headings: DocHeadingItem[]
-  navGroups: DocNavGroup[]
+  navGroups: DocSlimNavGroup[]
   searchEntries?: DocSearchEntry[]
-  previous: DocPageSummary | null
-  next: DocPageSummary | null
+  previous: DocShellNavLink | null
+  next: DocShellNavLink | null
   initialStage: RuntimeStageLabel
   children: React.ReactNode
 }
@@ -270,9 +273,24 @@ export function DocsShell({
   const [mobileTocOpen, setMobileTocOpen] = React.useState(false)
   const [sidebarOpen, setSidebarOpen] = React.useState(true)
 
+  React.useEffect(() => {
+    const syncSidebarFromConsent = () => {
+      if (readStoredPreferenceFlag()) {
+        setSidebarOpen(readStoredSidebarOpenState(true))
+      } else {
+        clearNonEssentialPreferenceStorage()
+      }
+    }
+    syncSidebarFromConsent()
+    window.addEventListener(COOKIE_CONSENT_UPDATED_EVENT, syncSidebarFromConsent)
+    return () =>
+      window.removeEventListener(COOKIE_CONSENT_UPDATED_EVENT, syncSidebarFromConsent)
+  }, [])
+
   const handleSidebarOpenChange = React.useCallback((nextOpen: boolean) => {
     setSidebarOpen(nextOpen)
     if (!readStoredPreferenceFlag()) {
+      clearNonEssentialPreferenceStorage()
       queueMicrotask(() => clearNonEssentialPreferenceStorage())
     }
   }, [])
@@ -422,6 +440,7 @@ export function DocsShell({
                     onClick={() => {
                       setTheme(resolvedTheme === "dark" ? "light" : "dark")
                       if (!readStoredPreferenceFlag()) {
+                        clearNonEssentialPreferenceStorage()
                         queueMicrotask(() => clearNonEssentialPreferenceStorage())
                       }
                     }}
@@ -441,7 +460,7 @@ export function DocsShell({
         </header>
 
         <div className="flex min-w-0 flex-1 items-start">
-          <main
+          <div
             id="main-content"
             className="min-w-0 flex-1 px-4 py-8 sm:px-8 lg:px-10 xl:px-12"
           >
@@ -510,7 +529,7 @@ export function DocsShell({
                 </nav>
               )}
             </div>
-          </main>
+          </div>
 
           <DocsRightTocRail headings={headings} />
         </div>

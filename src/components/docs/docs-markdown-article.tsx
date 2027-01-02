@@ -162,7 +162,7 @@ export function DocsMarkdownArticle({
 }: {
   blocks: DocBlock[]
   isHomePage?: boolean
-  guideCards?: DocPageSummary[]
+  guideCards?: Array<Pick<DocPageSummary, "slug" | "title" | "description" | "group">>
 }) {
   return (
     <div className="min-w-0 space-y-5 text-sm leading-7 text-muted-foreground sm:text-[15px]">
@@ -350,24 +350,27 @@ export function DocsMarkdownArticle({
                     lang={cb.lang}
                   />
                 ))}
-                {item.subItems && (
-                  <ol
-                    className={
-                      item.subItems.ordered
-                        ? "mt-2 list-decimal space-y-1.5 pl-5 text-sm"
-                        : "mt-2 list-disc space-y-1.5 pl-5 text-sm"
-                    }
-                  >
-                    {item.subItems.items.map((subTokens, sIdx) => (
-                      <li key={`${key}-li-${itemIdx}-sub-${sIdx}`}>
-                        {renderInlineTokens(
-                          subTokens,
-                          `${key}-li-${itemIdx}-sub-${sIdx}`
-                        )}
-                      </li>
-                    ))}
-                  </ol>
-                )}
+                {item.subItems && (() => {
+                  const SubListTag = item.subItems.ordered ? "ol" : "ul"
+                  return (
+                    <SubListTag
+                      className={
+                        item.subItems.ordered
+                          ? "mt-2 list-decimal space-y-1.5 pl-5 text-sm"
+                          : "mt-2 list-disc space-y-1.5 pl-5 text-sm"
+                      }
+                    >
+                      {item.subItems.items.map((subTokens, sIdx) => (
+                        <li key={`${key}-li-${itemIdx}-sub-${sIdx}`}>
+                          {renderInlineTokens(
+                            subTokens,
+                            `${key}-li-${itemIdx}-sub-${sIdx}`
+                          )}
+                        </li>
+                      ))}
+                    </SubListTag>
+                  )
+                })()}
               </li>
             ))}
           </ListTag>

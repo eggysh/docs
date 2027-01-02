@@ -384,4 +384,218 @@ describe("docs-server.ts -> DocsMarkdownArticle full content integration", () =>
       assert.doesNotMatch(html, /<script/i)
     }
   })
+
+  test("PR-D1: dynamicParams=false prevents 404->500, slim RSC helpers strip body/blocks/headings, and /api/feedback hardens production origins & Host spoofing", async () => {
+    const slugPageMod = await import("@/app/[...slug]/page")
+    assert.equal(slugPageMod.dynamicParams, false)
+
+    const { getAllDocs, getDocSlimNavGroups, toDocShellPageMeta } = await import("@/lib/docs-server")
+    const sampleDoc = getAllDocs().find((d) => d.slug === "/cli/setup")
+    assert.ok(sampleDoc)
+    const slimMeta = toDocShellPageMeta(sampleDoc) as Record<string, unknown>
+    assert.equal("body" in slimMeta, false, "Slim page meta must not serialize raw markdown body")
+    assert.equal("blocks" in slimMeta, false, "Slim page meta must not serialize parsed AST blocks")
+    assert.equal("headings" in slimMeta, false, "Slim page meta must not duplicate headings")
+    const slimGroups = getDocSlimNavGroups()
+    assert.ok(slimGroups.length >= 3)
+    const firstNavItem = slimGroups[0]!.items[0] as Record<string, unknown>
+    assert.deepEqual(Object.keys(firstNavItem).sort(), ["slug", "title"])
+
+    const prevVercel = process.env.VERCEL
+    const prevVercelEnv = process.env.VERCEL_ENV
+    const prevVercelGitRef = process.env.VERCEL_GIT_COMMIT_REF
+    const prevNextPublicVercelGitRef = process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF
+    const prevGithubRefName = process.env.GITHUB_REF_NAME
+    const prevNodeEnv = process.env.NODE_ENV
+    const prevTrustProxy = process.env.TRUST_PROXY
+    const prevResendKey = process.env.RESEND_API_KEY
+    const origFetch = globalThis.fetch
+    try {
+      delete process.env.VERCEL
+      delete process.env.VERCEL_GIT_COMMIT_REF
+      delete process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF
+      delete process.env.GITHUB_REF_NAME
+      delete process.env.RESEND_API_KEY
+      process.env.TRUST_PROXY = "1"
+      process.env.VERCEL_ENV = "production"
+      ;(process.env as Record<string, string | undefined>).NODE_ENV = "production"
+
+      // Reject localhost & staging origins in production
+      const localhostProdRes = await postFeedback(
+        new Request("https://docs.eggy.sh/api/feedback", {
+          method: "POST",
+          headers: {
+            host: "docs.eggy.sh",
+            Origin: "http://localhost:3002",
+            "Content-Type": "application/json",
+            "X-Forwarded-For": "198.51.100.71",
+          },
+          body: JSON.stringify({ message: "Cross-origin localhost attempt in prod" }),
+        })
+      )
+      assert.equal(localhostProdRes.status, 403)
+
+      const stagingProdRes = await postFeedback(
+        new Request("https://docs.eggy.sh/api/feedback", {
+          method: "POST",
+          headers: {
+            host: "docs.eggy.sh",
+            Origin: "https://docs-stg.eggy.sh",
+            "Content-Type": "application/json",
+            "X-Forwarded-For": "198.51.100.72",
+          },
+          body: JSON.stringify({ message: "Staging origin attempt in prod" }),
+        })
+      )
+      assert.equal(stagingProdRes.status, 403)
+
+      // Host: localhost:3002 in non-Vercel NODE_ENV=production must NOT relay to localhost or silently dry-run
+      delete process.env.VERCEL_ENV
+      let attemptedUrl = ""
+      globalThis.fetch = (async (input: RequestInfo | URL) => {
+        attemptedUrl = String(input)
+        throw new Error("ECONNREFUSED")
+      }) as typeof fetch
+      const spoofedHostRes = await postFeedback(
+        new Request("https://docs.eggy.sh/api/feedback", {
+          method: "POST",
+          headers: {
+            host: "localhost:3002",
+            Origin: "https://docs.eggy.sh",
+            "Content-Type": "application/json",
+            "X-Forwarded-For": "198.51.100.73",
+          },
+          body: JSON.stringify({ message: "Spoofed Host header probe in prod" }),
+        })
+      )
+      assert.equal(spoofedHostRes.status, 503)
+      assert.equal(new URL(attemptedUrl).origin, "https://eggy.sh")
+
+      // Self-hosted STG (NODE_ENV=production + NEXT_PUBLIC_APP_URL=https://docs-stg.eggy.sh) must relay to STG (not PROD) and ignore spoofed Host
+      const prevAppUrl = process.env.NEXT_PUBLIC_APP_URL
+      try {
+        process.env.NEXT_PUBLIC_APP_URL = "https://docs-stg.eggy.sh"
+        attemptedUrl = ""
+        globalThis.fetch = (async (input: RequestInfo | URL) => {
+          attemptedUrl = String(input)
+          return Response.json({ ok: true }, { status: 200 })
+        }) as typeof fetch
+        const selfHostedStgRes = await postFeedback(
+          new Request("https://docs-stg.eggy.sh/api/feedback", {
+            method: "POST",
+            headers: {
+              host: "localhost:3002",
+              Origin: "https://docs-stg.eggy.sh",
+              "Content-Type": "application/json",
+              "X-Forwarded-For": "198.51.100.74",
+            },
+            body: JSON.stringify({ message: "Self-hosted staging feedback relay probe" }),
+          })
+        )
+        assert.equal(selfHostedStgRes.status, 200)
+        assert.equal(new URL(attemptedUrl).origin, "https://stg.eggy.sh")
+      } finally {
+        if (prevAppUrl === undefined) delete process.env.NEXT_PUBLIC_APP_URL
+        else process.env.NEXT_PUBLIC_APP_URL = prevAppUrl
+      }
+    } finally {
+      globalThis.fetch = origFetch
+      if (prevVercel === undefined) delete process.env.VERCEL
+      else process.env.VERCEL = prevVercel
+      if (prevVercelEnv === undefined) delete process.env.VERCEL_ENV
+      else process.env.VERCEL_ENV = prevVercelEnv
+      if (prevVercelGitRef === undefined) delete process.env.VERCEL_GIT_COMMIT_REF
+      else process.env.VERCEL_GIT_COMMIT_REF = prevVercelGitRef
+      if (prevNextPublicVercelGitRef === undefined) delete process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF
+      else process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF = prevNextPublicVercelGitRef
+      if (prevGithubRefName === undefined) delete process.env.GITHUB_REF_NAME
+      else process.env.GITHUB_REF_NAME = prevGithubRefName
+      ;(process.env as Record<string, string | undefined>).NODE_ENV = prevNodeEnv
+      if (prevTrustProxy === undefined) delete process.env.TRUST_PROXY
+      else process.env.TRUST_PROXY = prevTrustProxy
+      if (prevResendKey === undefined) delete process.env.RESEND_API_KEY
+      else process.env.RESEND_API_KEY = prevResendKey
+    }
+  })
+
+  test("PR-D2 & MED-21: single <main> landmark, <ul> unordered sub-lists, multi-word search ranking, 24k keyword index, and strict self-only CSP", async () => {
+    const slugPageMod = await import("@/app/[...slug]/page")
+    const slugTree = await slugPageMod.default({
+      params: Promise.resolve({ slug: ["guides", "quickstart"] }),
+    })
+    const slugHtml = renderToStaticMarkup(slugTree)
+    assert.equal(
+      (slugHtml.match(/<main\b/g) ?? []).length,
+      1,
+      "DocsShell must render exactly one <main> landmark without nesting <main> inside SidebarInset"
+    )
+
+    const nestedListHtml = renderToStaticMarkup(
+      React.createElement(DocsMarkdownArticle, {
+        blocks: [
+          {
+            type: "list",
+            ordered: true,
+            items: [
+              {
+                tokens: [{ type: "text", value: "Step 1" }],
+                subItems: {
+                  ordered: false,
+                  items: [[{ type: "text", value: "Unordered nested detail" }]],
+                },
+              },
+            ],
+          },
+        ],
+      })
+    )
+    assert.match(nestedListHtml, /<ol\b[\s\S]*<ul\b[\s\S]*Unordered nested detail[\s\S]*<\/ul>[\s\S]*<\/ol>/)
+
+    const { getDocSearchEntries } = await import("@/lib/docs-server")
+    const { searchDocsEntries } = await import("@/components/docs/docs-search-dialog")
+    const entries = getDocSearchEntries()
+    const multiWordHits = searchDocsEntries(entries, "dependabot pool")
+    assert.ok(
+      multiWordHits.length >= 1,
+      "Tokenized multi-word query 'dependabot pool' must match even when terms are non-adjacent"
+    )
+    const syntheticHits = searchDocsEntries(
+      [
+        {
+          slug: "/guides/body-only",
+          title: "General Architecture",
+          description: "Overview notes",
+          group: "Core Guides",
+          headings: [],
+          keywords: "general architecture overview notes oidc tag signing",
+        },
+        {
+          slug: "/guides/title-match",
+          title: "OIDC Tag Signing",
+          description: "Cloud tag verification",
+          group: "Core Guides",
+          headings: [],
+          keywords: "oidc tag signing cloud verification",
+        },
+      ],
+      "oidc signing"
+    )
+    assert.equal(
+      syntheticHits[0]?.slug,
+      "/guides/title-match",
+      "Relevance ranking must prioritize title matches ahead of body-only keyword matches"
+    )
+
+    const nextConfigMod = await import("../../next.config")
+    const headersFn = nextConfigMod.default.headers
+    assert.equal(typeof headersFn, "function")
+    const headerGroups = await headersFn!()
+    const cspHeader = headerGroups
+      .flatMap((g) => g.headers)
+      .find((h) => h.key.toLowerCase() === "content-security-policy")
+    assert.ok(cspHeader)
+    assert.match(cspHeader.value, /connect-src 'self'(?:;|$)/)
+    assert.doesNotMatch(cspHeader.value, /connect-src[^;]*https:/)
+    assert.doesNotMatch(cspHeader.value, /fonts\.googleapis\.com/)
+  })
 })

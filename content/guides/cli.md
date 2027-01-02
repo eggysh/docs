@@ -41,6 +41,8 @@ eggy version --doctor
 
 ## Master 40-Command Index
 
+All 40 canonical Eggy CLI subcommands (plus the `eggy dependabot` alias row for [`eggy deps`](/cli/deps)):
+
 ### Setup & Governance Adoption
 
 | Command | Aliases | Summary | Full Flags Reference |
